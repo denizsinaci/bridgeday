@@ -8,6 +8,7 @@ import json
 from datetime import date
 from typing import Any
 
+from rich import box
 from rich.console import Console, Group
 from rich.table import Table
 from rich.text import Text
@@ -93,14 +94,22 @@ def _when_cell(trip: Trip) -> Text:
 
 
 def _ground_cell(trip: Trip) -> Text:
-    parts = []
+    if not (trip.destination_transfer or trip.home_transfer):
+        return Text("—", style="dim")
+    text = Text()
     if trip.destination_transfer:
         t = trip.destination_transfer
-        parts.append(f"{t.origin} → {t.destination}\n~{t.road_km_estimate} km by land")
+        text.append(f"{t.origin} → {t.destination} ~{t.road_km_estimate} km", style="bold")
+        text.append(
+            f"\n~{duration(t.minutes)}, ~{money(t.cost, trip.currency)}",
+            style="dim",
+        )
     if trip.home_transfer:
         t = trip.home_transfer
-        parts.append(f"home: {t.origin} → {t.destination}\n~{t.road_km_estimate} km")
-    return Text("\n".join(parts) if parts else "—", style="" if parts else "dim")
+        if trip.destination_transfer:
+            text.append("\n")
+        text.append(f"home: {t.origin} → {t.destination} ~{t.road_km_estimate} km", style="dim")
+    return text
 
 
 def duration(minutes: int) -> str:
@@ -139,7 +148,54 @@ def _hours_cell(trip: Trip) -> Text:
     return text
 
 
+def _segment(text: Text, leg: Leg) -> None:
+    label = f"{leg.origin} {leg.departure:%H:%M} → {leg.destination}"
+    text.append(label, style=f"link {leg.booking_url}" if leg.booking_url else "")
+    if leg.stops:
+        text.append(f" ({_stops(leg)})", style="dim")
+
+
+def _route_cell(trip: Trip) -> Text:
+    text = Text()
+    _segment(text, trip.outbound)
+    text.append(" | ", style="dim")
+    _segment(text, trip.inbound)
+    if trip.destination_transfer:
+        text.append(f" (~{trip.destination_transfer.road_km_estimate} km)", style="dim")
+    return text
+
+
+def _compact_leave(trip: Trip) -> Text:
+    days = trip.leave.leave_days
+    text = Text(str(trip.leave.total), style="bold")
+    if days:
+        text.append(" (" + ", ".join(describe_day(d.day)[:3] for d in days) + ")", style="dim")
+    return text
+
+
+def compact_table(trips: list[Trip]) -> Table:
+    """One line per trip, about 115 characters wide."""
+    table = Table(box=box.SIMPLE_HEAD, header_style="bold cyan", pad_edge=False)
+    table.add_column("#", justify="right", style="dim")
+    table.add_column("Price", justify="right", style="bold green", no_wrap=True)
+    table.add_column("When", no_wrap=True)
+    table.add_column("There", justify="right", no_wrap=True)
+    table.add_column("Leave", no_wrap=True)
+    table.add_column("Route")
+    for i, trip in enumerate(trips, 1):
+        table.add_row(
+            str(i),
+            money(trip.price, trip.currency),
+            f"{describe_day(trip.start)} → {describe_day(trip.end)}",
+            f"{trip.hours_at_destination:.0f} h",
+            _compact_leave(trip),
+            _route_cell(trip),
+        )
+    return table
+
+
 def trips_table(trips: list[Trip]) -> Table:
+    """The --wide table: flights, access, hours, transfers and alternatives."""
     table = Table(show_lines=True, header_style="bold cyan", expand=False, pad_edge=False)
     table.add_column("#", justify="right", style="dim")
     table.add_column("Price", justify="right", style="bold green", no_wrap=True)
@@ -294,7 +350,17 @@ def render_table(
     console.print(header(config, result.plan, db, rules))
     console.print()
     if result.trips:
-        console.print(trips_table(result.trips))
+        if config.wide:
+            console.print(trips_table(result.trips))
+        else:
+            console.print(compact_table(result.trips))
+            console.print(
+                Text(
+                    "Prices include home access and destination transfers (estimates: ~). "
+                    "--wide shows flights, access, transfers and alternatives.",
+                    style="dim",
+                )
+            )
         console.print()
         console.print(summary(result, config))
     else:
@@ -365,6 +431,7 @@ CSV_FIELDS = [
     "flight_price",
     "access_cost",
     "access_estimated",
+    "transfer_cost",
     "currency",
     "start",
     "end",
@@ -391,6 +458,7 @@ CSV_FIELDS = [
     "ret_stops",
     "ret_price",
     "destination_transfer_km",
+    "destination_transfer_minutes",
     "home_transfer_km",
     "out_url",
     "ret_url",
@@ -410,6 +478,7 @@ def to_csv(result: SearchResult) -> str:
                 "flight_price": t.flight_price,
                 "access_cost": t.access_cost,
                 "access_estimated": t.access_estimated,
+                "transfer_cost": t.transfer_cost,
                 "currency": t.currency,
                 "start": t.start.isoformat(),
                 "end": t.end.isoformat(),
@@ -437,6 +506,9 @@ def to_csv(result: SearchResult) -> str:
                 "ret_price": r.price,
                 "destination_transfer_km": (
                     t.destination_transfer.road_km_estimate if t.destination_transfer else ""
+                ),
+                "destination_transfer_minutes": (
+                    t.destination_transfer.minutes if t.destination_transfer else ""
                 ),
                 "home_transfer_km": t.home_transfer.road_km_estimate if t.home_transfer else "",
                 "out_url": o.booking_url or "",

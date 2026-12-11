@@ -136,16 +136,19 @@ def search(
         None,
         "--home-ground-km",
         metavar="KM",
-        help="Allow returning to a different home airport up to this far from the departure "
-        "airport. [b]0[/] = come back to the airport you left from. [dim]\\[default: 0][/]",
+        help="Allow returning to a different home airport up to this many km by road from the "
+        "departure airport (estimated: straight line × 1.3, the figure the table shows). "
+        "[b]0[/] = come back to the airport you left from. [dim]\\[default: 0][/]",
         rich_help_panel=WHERE,
     ),
     dest_ground_km: float | None = typer.Option(
         None,
         "--dest-ground-km",
         metavar="KM",
-        help="Allow flying home from a different destination airport up to this far (straight "
-        "line) from the arrival airport. [dim]\\[default: 300][/]",
+        help="Allow flying home from a different destination airport up to this many km by road "
+        "from the arrival airport (estimated: straight line × 1.3, the figure the table shows). "
+        "The transfer's estimated cost is added to the price and its time taken off the hours "
+        "there. [dim]\\[default: 300][/]",
         rich_help_panel=WHERE,
     ),
     max_ground_km: float | None = typer.Option(None, "--max-ground-km", hidden=True),
@@ -283,6 +286,14 @@ def search(
         help="[b]table[/], [b]json[/] or [b]csv[/]. [dim]\\[default: table][/]",
         rich_help_panel=OUTPUT,
     ),
+    wide: bool = typer.Option(
+        False,
+        "--wide",
+        "-w",
+        help="Full table with flight numbers, access, ground transfers and alternatives "
+        "(needs ~200 columns). The default table fits ~120.",
+        rich_help_panel=OUTPUT,
+    ),
     sort: str | None = typer.Option(
         None,
         "--sort",
@@ -411,6 +422,7 @@ def search(
         "adults": adults,
         "top": top,
         "output_format": output_format,
+        "wide": True if wide else None,
         "sort": sort,
         "candidates": candidates,
         "workers": workers,

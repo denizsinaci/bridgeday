@@ -7,8 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [1.0.0] - 2026-12-11
 
 First release. Not yet published on PyPI; the changes made on GitHub before
-then (home-airport access, time at the destination, split ground limits) are
-folded into this entry.
+then (home-airport access, time at the destination, ground transfers, split
+ground limits, compact table) are folded into this entry.
 
 ### Added
 
@@ -28,10 +28,12 @@ folded into this entry.
 - Time at the destination (landing to return departure) in a There column,
   `--min-hours`, and "best value" / `--sort value` by price per 24 hours there.
 - Open-jaw trips (fly into one airport, home from another), limited to
-  airports connected by land: `--dest-ground-km` (default 300) at the
-  destination, `--home-ground-km` (default 0, i.e. return to the departure
-  airport) at home. Islands and exclaves are kept apart by a curated
-  `ground_groups.toml`.
+  airports connected by land within an estimated road distance (straight line
+  × 1.3, as shown): `--dest-ground-km` (default 300) at the destination,
+  `--home-ground-km` (default 0, i.e. return to the departure airport) at
+  home. Destination transfers are costed like home access: the estimated
+  cost is added to the price and the time taken off the hours there. Islands
+  and exclaves are kept apart by a curated `ground_groups.toml`.
 - Destinations by country code or airport list; home airports within a radius.
 - Three-phase search: calendar sweep, in-memory combination, verification with
   real flights, including pricier flights that save a leave day.
@@ -41,8 +43,10 @@ folded into this entry.
   destination airports one by one (`--refine-airports`).
 - On-disk cache with a 6-hour default TTL, rate limiting, and an early stop
   when Google keeps refusing requests.
-- Output as a Rich table, JSON or CSV; `--sort price|value|leave`; summary of
-  the best trip per number of leave days and the best value.
+- Output as a compact table (~120 columns), a full table (`--wide`), JSON or
+  CSV; `--sort price|value|leave`; summary of the best trip per number of
+  leave days and the best value. Verification keeps going while an unverified
+  candidate could still beat the last listed trip.
 - TOML config files (`--config`), `--dry-run` plan preview, `--clear-cache`,
   `--update-airports`. The early option names `--depart-after` and
   `--max-ground-km` print a hint to their replacements.

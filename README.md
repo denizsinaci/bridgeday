@@ -57,39 +57,54 @@ dependencies are [`flights`](https://pypi.org/project/flights/) (fli),
 
 ## Examples
 
-The query above, run on 11 December 2026 (abridged). It took 95 seconds with an
-empty cache; running it again takes about a second. Getting to Nuremberg
-airport is estimated at about 20 minutes and nothing; the other home airports
-at €27–37 and 2½–3½ hours each way, which keeps all ten results in Nuremberg.
+The query above, run on 11 December 2026. It takes about 1½ minutes with an
+empty cache, and about a second once the answers are cached. Getting to
+Nuremberg airport is estimated at about 20 minutes and nothing; the other home
+airports at €27–37 and 2½–3½ hours each way, which keeps all ten results in
+Nuremberg.
 
 ```text
 From NUE (+ MUC, KLV, STR, ERF, FMM, MHG, FRA within 200 km)  to ES (42 airports)
 Departing 2027-01-01 – 2027-03-31  ·  up to 2 leave days  ·  2–6 nights  ·  holidays DE-BY
 Weekday holidays: Fri 1 Jan New Year's Day; Wed 6 Jan Epiphany; Fri 26 Mar Good Friday; Mon 29 Mar Easter Monday
 Workday rules: work ends 17:00, 90 min check-in · back home by 08:30 · leave home from 06:00
-Home access, each way (~ = estimated from distance to NUE): NUE ~€0/~20 min, MUC ~€27/~2h35, KLV ~€30/~2h50,
-STR ~€32/~3h00, ERF ~€32/~3h00, FMM ~€35/~3h15, MHG ~€36/~3h20, FRA ~€37/~3h25
+Home access, each way (~ = estimated from distance to NUE): NUE ~€0/~20 min, MUC ~€27/~2h35, KLV ~€30/~2h50, STR
+~€32/~3h00, ERF ~€32/~3h00, FMM ~€35/~3h15, MHG ~€36/~3h20, FRA ~€37/~3h25
 Open-jaw: home return to the departure airport · destination ≤ 300 km apart
-Re-searched one by one: VLC, ALC, SVQ, AGP, PMI
+Re-searched one by one: SVQ, VLC, PMI, ALC, AGP
 
- # Price      Access  When                        There  Leave           Outbound                       Return                         Ground
- 1   €53         ~€0  Fri 29 Jan → Mon 1 Feb       73 h  2 days          NUE 17:25 → VLC 19:50          ALC 20:50 → NUE 23:25          VLC → ALC
-             NUE ~20 min  3 nights                 €17/24 h  Fri 29, Mon 1   FR1131 Ryanair · direct · €28  FR7571 Ryanair · direct · €25  ~175 km by land
- 2   €60         ~€0  Fri 15 Jan → Sun 17 Jan      38 h  1 day           NUE 13:25 → PMI 15:40          PMI 06:10 → NUE 08:25          —
-             NUE ~20 min  2 nights                 €37/24 h  Fri 15          FR452 Ryanair · direct · €41   FR440 Ryanair · direct · €19
- 4   €67         ~€0  Fri 19 Feb → Sun 21 Feb      32 h  0 days          NUE 19:40 → PMI 21:55          PMI 06:10 → NUE 08:25          —
-             NUE ~20 min  2 nights                 €50/24 h                  FR439 Ryanair · direct · €35   FR440 Ryanair · direct · €32
- …
+  #   Price   When                      There   Leave          Route
+ ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+  1     €60   Fri 15 Jan → Sun 17 Jan    38 h   1 (Fri)        NUE 13:25 → PMI | PMI 06:10 → NUE
+  2     €60   Fri 29 Jan → Mon 1 Feb     80 h   2 (Fri, Mon)   NUE 10:00 → ALC | ALC 20:50 → NUE
+  3     €67   Fri 19 Feb → Sun 21 Feb    32 h   0              NUE 19:40 → PMI | PMI 06:10 → NUE
+  4     €69   Sat 13 Feb → Tue 16 Feb    69 h   2 (Mon, Tue)   NUE 21:10 → AGP | AGP 21:00 → NUE
+  5     €75   Fri 26 Feb → Tue 2 Mar     82 h   2 (Mon, Tue)   NUE 19:40 → PMI | PMI 07:50 → NUE
+  6     €79   Fri 29 Jan → Mon 1 Feb     70 h   2 (Fri, Mon)   NUE 17:25 → VLC | ALC 20:50 → NUE (~175 km)
+  7     €84   Sat 27 Feb → Tue 2 Mar     66 h   2 (Mon, Tue)   NUE 11:45 → BCN | BCN 07:20 → NUE
+  8     €85   Fri 26 Feb → Tue 2 Mar     72 h   2 (Mon, Tue)   NUE 19:40 → PMI | PMI 21:55 → NUE (1 stop)
+  9     €99   Sun 21 Feb → Tue 23 Feb    48 h   2 (Mon, Tue)   NUE 10:20 → ALC | VLC 15:10 → NUE (~175 km)
+ 10    €100   Sun 14 Feb → Tue 16 Feb    57 h   2 (Mon, Tue)   NUE 06:20 → SVQ | AGP 21:00 → NUE (~195 km)
+
+Prices include home access and destination transfers (estimates: ~). --wide shows flights, access, transfers and
+alternatives.
 
 Best with 0 leave days: €67 · Fri 19 Feb → Sun 21 Feb · NUE → PMI → NUE
 Best with 1 leave day: €60 · Fri 15 Jan → Sun 17 Jan · NUE → PMI → NUE
-Best with 2 leave days: €53 · Fri 29 Jan → Mon 1 Feb · NUE → VLC…ALC → NUE
-Best value: €17.42 per 24 h there · 73 h there for €53 · Fri 29 Jan → Mon 1 Feb · NUE → VLC…ALC → NUE · 2 leave
+Best with 2 leave days: €60 · Fri 29 Jan → Mon 1 Feb · NUE → ALC → NUE
+Best value: €17.94 per 24 h there · 80 h there for €60 · Fri 29 Jan → Mon 1 Feb · NUE → ALC → NUE · 2 leave
 ```
 
-Flight numbers in the table are clickable links to the Google Flights booking
-page in terminals that support links. When a pricier flight would save a leave
-day, the table adds a line such as `or €65 with 0 days`.
+Prices are totals: both flights, getting to and from your home airports, and
+the ground transfer for open-jaw trips. **There** is the time you get at the
+destination. The routes are clickable links to the Google Flights booking
+page in terminals that support links.
+
+The default table fits a 120-column terminal. `--wide` (`-w`) shows the full
+table instead (about 200 columns): flight numbers, airlines and per-leg
+prices, the access cost and time, the ground transfer's distance, time and
+cost, the price per 24 hours there, and pricier flights that would save a
+leave day (`or €65 with 0 days`).
 
 More examples:
 
@@ -225,11 +240,25 @@ airport than the one you flew into, and land at a different home airport than
 the one you left from. bridgeday allows this when the two airports are:
 
 - in the same **ground group** (same landmass), and
-- within a straight-line distance: `--dest-ground-km` at the destination
-  (default 300 km) and `--home-ground-km` at home (default **0**: you come
-  back to the airport you left from, where your car is).
+- within an estimated **road distance**: `--dest-ground-km` at the
+  destination (default 300 km) and `--home-ground-km` at home (default **0**:
+  you come back to the airport you left from, where your car is).
 
-The table shows a rough road distance (straight line × 1.3).
+The road distance is the straight-line distance × 1.3, rounded to 5 km, the
+same figure the table shows. Both limits compare against it, so
+`--dest-ground-km 175` allows Valencia → Alicante (~175 km) and
+`--dest-ground-km 170` doesn't.
+
+A transfer at the destination uses the same estimate as home access (see
+[How leave days are counted](#how-leave-days-are-counted)): road km at 80
+km/h plus 20 minutes, and 0.15 per road km. For Valencia → Alicante that is
+~2h30 and ~€26. The cost is **added to the trip's price** (and to the ranking),
+and the time is **taken off the hours at the destination**; a trip whose return
+leaves before you could get there, or with less than `--min-hours` left, is
+dropped. The wide table's Ground column shows it, e.g.
+`VLC → ALC ~175 km` / `~2h30, ~€26`. A transfer at home (with
+`--home-ground-km`) has no separate cost: getting home from the return airport
+is already that airport's access cost.
 
 Ground groups come from [`bridgeday/data/ground_groups.toml`](bridgeday/data/ground_groups.toml):
 islands such as Mallorca, Tenerife (TFS + TFN), Sardinia, Sicily, Crete,
@@ -334,11 +363,12 @@ Run `bridgeday --help` for the full list. The most important ones:
 | `--earliest-start` | 06:00 | Never leave home before this |
 | `--workdays` | mon-fri | Your working days |
 | `--extra-days-off` | | Dates and ranges you already have off |
-| `--home-ground-km` | 0 | Open-jaw at home: 0 = return to the departure airport |
-| `--dest-ground-km` | 300 | Open-jaw at the destination |
+| `--home-ground-km` | 0 | Open-jaw at home, estimated road km: 0 = return to the departure airport |
+| `--dest-ground-km` | 300 | Open-jaw at the destination, estimated road km |
 | `--max-stops` | 1 | Stops per direction (0–2) |
 | `--currency`, `--adults` | EUR, 1 | Pricing |
 | `--top`, `--format`, `--sort` | 10, table, price | Output; `--sort value` = price per 24 h there |
+| `--wide`, `-w` | | Full table (~200 columns) instead of the compact one (~120) |
 | `--config` | | TOML file with any of the above |
 | `--dry-run` | | Show the plan and request count, then stop |
 | `--sweep` | auto | `country` or `airports` (see above) |
@@ -398,8 +428,9 @@ bridgeday --config bridgeday.toml --leave 1   # override one value
 - **Prices are for the search moment** and exclude checked bags, seat
   selection and other extras. Low-cost carriers dominate the cheapest results.
 - **Open-jaw trips are two separate tickets.** There is no connection
-  protection, and the ground transfer (time and cost) is up to you; distances
-  are straight-line estimates, not routes.
+  protection. The ground transfer's distance, time and cost are estimates
+  from the straight-line distance (× 1.3, by car at 80 km/h, 0.15 per km),
+  not routes or timetables.
 - **Open-jaw at home** (out from Nuremberg, back to Memmingen; off unless you
   set `--home-ground-km`) means getting back to your car from another airport.
   The access cost and time are taken from each airport's own `--home-access`.

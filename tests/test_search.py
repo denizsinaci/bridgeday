@@ -130,10 +130,13 @@ def test_open_jaw_at_destination(db):
     ]
     trip = make(db, legs)[0].run().trips[0]
     assert (trip.outbound.destination, trip.inbound.origin) == ("VLC", "ALC")
-    assert trip.price == 45
     assert trip.destination_transfer is not None
     assert 110 < trip.destination_transfer.straight_km < 140
-    assert "VLC → ALC" in trip.destination_transfer.describe()
+    # VLC → ALC ~175 road km: ~2h30 and ~€26, added to the €45 of flights.
+    assert trip.transfer_cost == 26 and trip.flight_price == 45 and trip.price == 71
+    assert trip.hours_between_flights == pytest.approx(57.5)  # Fri 20:30 → Mon 06:00
+    assert trip.hours_at_destination == pytest.approx(55)
+    assert "VLC → ALC ~175 km" in trip.destination_transfer.describe()
 
 
 def test_open_jaw_at_home_needs_home_ground_km(db):
@@ -155,8 +158,49 @@ def test_destination_ground_km_limits_open_jaw(db):
         leg("NUE", "VLC", "2027-01-22T19:00", "2027-01-22T20:30", 20),
         leg("ALC", "NUE", "2027-01-24T20:00", "2027-01-24T22:20", 25),
     ]
-    assert make(db, legs)[0].run().trips[0].price == 45
-    assert make(db, legs, dest_ground_km=100)[0].run().trips == []
+    assert make(db, legs)[0].run().trips[0].price == 71  # incl. ~€26 transfer
+    assert make(db, legs, dest_ground_km=175)[0].run().trips  # ~175 road km
+    assert make(db, legs, dest_ground_km=170)[0].run().trips == []
+
+
+def test_transfer_cost_can_make_the_same_airport_cheaper(db):
+    legs = [
+        leg("NUE", "VLC", "2027-01-22T19:00", "2027-01-22T20:30", 20),
+        leg("ALC", "NUE", "2027-01-24T20:00", "2027-01-24T22:20", 25),
+        leg("VLC", "NUE", "2027-01-24T20:00", "2027-01-24T22:20", 40),
+    ]
+    result = make(db, legs)[0].run()
+    assert result.trips[0].inbound.origin == "VLC" and result.trips[0].price == 60
+    open_jaw = next(t for t in result.trips if t.destination_transfer)
+    assert open_jaw.price == 71  # €45 of flights + ~€26 to get from VLC to ALC
+
+
+def test_verification_continues_while_cheaper_candidates_remain(db):
+    legs = [
+        # PMI looks cheapest in the sweep (€10 at 07:00), but with no leave the
+        # only usable outbound is the €100 evening flight.
+        leg("NUE", "PMI", "2027-01-22T07:00", "2027-01-22T09:15", 10, "FR1"),
+        leg("NUE", "PMI", "2027-01-22T19:00", "2027-01-22T21:15", 100, "FR2"),
+        leg("PMI", "NUE", "2027-01-24T20:00", "2027-01-24T22:15", 10, "FR3"),
+        leg("NUE", "AGP", "2027-01-22T19:00", "2027-01-22T22:15", 30, "FR4"),
+        leg("AGP", "NUE", "2027-01-24T20:00", "2027-01-24T23:15", 30, "FR5"),
+    ]
+    provider = FakeProvider(legs, area_limit=1)
+    result = make(db, legs, provider=provider, leave=0, top=1, candidates=1)[0].run()
+    # Round 1 verifies PMI (€110); AGP's estimate (€60) is lower, so round 2 runs.
+    assert result.trips[0].outbound.destination == "AGP" and result.trips[0].price == 60
+
+
+def test_transfer_time_counts_against_min_hours(db):
+    legs = [
+        leg("NUE", "VLC", "2027-01-22T19:00", "2027-01-22T20:30", 20),
+        leg("ALC", "NUE", "2027-01-24T20:00", "2027-01-24T22:20", 10),
+        leg("VLC", "NUE", "2027-01-24T20:00", "2027-01-24T22:20", 90),
+    ]
+    # 47.5 h between flights; the open-jaw trip loses 2.5 h to the transfer.
+    trips = make(db, legs, min_hours=46)[0].run().trips
+    assert [t.inbound.origin for t in trips] == ["VLC"]
+    assert trips[0].hours_at_destination == pytest.approx(47.5)
 
 
 def test_islands_are_never_combined(db):

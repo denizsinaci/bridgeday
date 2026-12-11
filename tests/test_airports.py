@@ -62,9 +62,14 @@ def test_ground_connected(db, a, b, expected):
     assert db.ground_connected(a, b, 300) is expected
 
 
-def test_max_km_is_respected(db):
-    assert db.ground_connected("VLC", "ALC", 150)
-    assert not db.ground_connected("VLC", "ALC", 100)
+def test_max_km_is_the_road_estimate(db):
+    # VLC–ALC is ~134 km in a straight line, shown as ~175 km by road.
+    assert db.road_km("VLC", "ALC") == 175
+    assert db.ground_connected("VLC", "ALC", 175)
+    assert not db.ground_connected("VLC", "ALC", 170)
+    # VLC–BCN: ~296 km straight, ~385 km by road, so outside the 300 km default.
+    assert db.road_km("VLC", "BCN") == 385
+    assert not db.ground_connected("VLC", "BCN", 300)
 
 
 def test_ground_group_resolution():

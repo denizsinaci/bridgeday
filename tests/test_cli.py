@@ -68,14 +68,28 @@ def test_removed_flags_point_to_replacements(flag, hint):
     assert hint in plain(result.output)
 
 
+def test_compact_table_fits_120_columns():
+    result = runner.invoke(cli.app, [*ARGS, "--top", "5"], env={"COLUMNS": "120"})
+    assert result.exit_code == 0, result.output
+    lines = plain(result.stdout).splitlines()
+    header = next(line for line in lines if "Price" in line)
+    for column in ("When", "There", "Leave", "Route"):
+        assert column in header
+    assert "Access" not in header and "Outbound" not in header
+    rows = [line for line in lines if re.match(r"^\s*\d+\s+€", line)]
+    assert len(rows) == 5  # one line per trip, nothing wrapped
+    assert all(len(row) <= 120 and " | " in row and row.count("→") >= 2 for row in rows)
+    assert "--wide shows flights" in plain(result.stdout)
+
+
 def test_access_and_hours_columns():
     wide = {"COLUMNS": "220"}
-    result = runner.invoke(cli.app, [*ARGS, "--top", "3"], env=wide)
+    result = runner.invoke(cli.app, [*ARGS, "--top", "3", "--wide"], env=wide)
     out = plain(result.stdout)
-    assert "Access" in out and "There" in out and "/24 h" in out
+    assert "Access" in out and "There" in out and "/24 h" in out and "Outbound" in out
     assert "(~ = estimated from distance to NUE): NUE ~€0/~20 min, MUC ~€27/~2h35" in out
     result = runner.invoke(
-        cli.app, [*ARGS, "--top", "3", "--home-access", "NUE=5:30,MUC=15:60"], env=wide
+        cli.app, [*ARGS, "--top", "3", "--wide", "--home-access", "NUE=5:30,MUC=15:60"], env=wide
     )
     assert result.exit_code == 0, result.output
     out = plain(result.stdout)

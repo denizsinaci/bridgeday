@@ -18,6 +18,8 @@ from functools import cached_property
 from importlib import resources
 from pathlib import Path
 
+from bridgeday.models import road_km_estimate
+
 if sys.version_info >= (3, 11):
     import tomllib
 else:  # pragma: no cover
@@ -227,13 +229,18 @@ class AirportDB:
         airport = self.get(iata)
         return self.groups.group_of(airport.iata, airport.country)
 
+    def road_km(self, a: str, b: str) -> int:
+        """Estimated road distance (straight line × 1.3, rounded to 5 km), as shown in output."""
+        return road_km_estimate(self.distance_km(a, b))
+
     def ground_connected(self, a: str, b: str, max_km: float) -> bool:
-        """True if a traveller can get from ``a`` to ``b`` by land within ``max_km``."""
+        """True if ``a`` and ``b`` share a landmass and the estimated road distance
+        between them is at most ``max_km``."""
         if a == b:
             return True
         if a not in self or b not in self:
             return False
-        return self.ground_group(a) == self.ground_group(b) and self.distance_km(a, b) <= max_km
+        return self.ground_group(a) == self.ground_group(b) and self.road_km(a, b) <= max_km
 
     def connected_sets(self, airports: Sequence[str], max_km: float) -> dict[str, frozenset[str]]:
         """For each airport, the airports in ``airports`` reachable from it by land."""

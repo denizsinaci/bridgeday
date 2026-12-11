@@ -59,4 +59,7 @@ def test_rate_limiter_spaces_requests():
 def test_ground_transfer_estimate():
     t = GroundTransfer("VLC", "ALC", 125.0)
     assert t.road_km_estimate == 165  # 125 km * 1.3, rounded to 5
-    assert t.describe() == "VLC → ALC, ~165 km by land"
+    assert t.minutes == 145  # 165 km at 80 km/h = 123.75 min, + 20, rounded to 5
+    assert t.cost == 25  # 165 * 0.15 = 24.75
+    assert t.describe() == "VLC → ALC ~165 km, ~2h25, ~25 EUR"
+    assert t.to_dict()["estimated_minutes"] == 145

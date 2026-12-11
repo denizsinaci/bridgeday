@@ -9,8 +9,8 @@
 from = ["NUE"]            # home airport(s)
 home-radius = 200         # also use commercial airports within 200 km of home
 to = "ES"                 # a country code, airports (e.g. ["AGP", "ALC"]), or a mix
-dest-ground-km = 300      # open-jaw at the destination: max straight-line km between airports
-home-ground-km = 0        # 0 = return to the airport you left from
+dest-ground-km = 300      # open-jaw at the destination: max estimated road km between airports
+home-ground-km = 0        # 0 = return to the airport you left from (also road km)
 # Door-to-airport cost (each way, in `currency`) and minutes, per home airport.
 # Airports not listed are estimated from their distance to the first `from`
 # airport (straight line × 1.3 by road, 80 km/h + 20 min, 0.15 per road km).
@@ -45,3 +45,4 @@ adults = 1
 # Output
 top = 10
 format = "table"          # table, json or csv
+wide = false              # true = full table (~200 columns) instead of the compact one

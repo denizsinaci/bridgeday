@@ -11,8 +11,27 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 
-#: Typical road distance / straight-line distance.
+#: Ground-travel estimate shared by home access and destination transfers:
+#: road km = straight line × ROAD_FACTOR (rounded to 5 km, the figure shown),
+#: time = road km at GROUND_SPEED_KMH + GROUND_BASE_MINUTES (rounded to 5 min),
+#: cost = GROUND_COST_PER_KM per road km (rounded to whole units).
 ROAD_FACTOR = 1.3
+GROUND_SPEED_KMH = 80
+GROUND_BASE_MINUTES = 20
+GROUND_COST_PER_KM = 0.15
+
+
+def road_km_estimate(straight_km: float) -> int:
+    """Estimated road distance for a straight-line distance, rounded to 5 km."""
+    return int(max(straight_km, 0.0) * ROAD_FACTOR / 5 + 0.5) * 5
+
+
+def ground_minutes(road_km: float) -> int:
+    return int((road_km / GROUND_SPEED_KMH * 60 + GROUND_BASE_MINUTES) / 5 + 0.5) * 5
+
+
+def ground_cost(road_km: float) -> float:
+    return float(int(road_km * GROUND_COST_PER_KM + 0.5))
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,7 +212,8 @@ NO_ACCESS = HomeAccess()
 
 @dataclass(frozen=True, slots=True)
 class GroundTransfer:
-    """A land connection between two airports (open-jaw)."""
+    """A land connection between two airports (open-jaw), with estimated
+    road distance, travel time and cost (see :func:`road_km_estimate`)."""
 
     origin: str
     destination: str
@@ -201,11 +221,22 @@ class GroundTransfer:
 
     @property
     def road_km_estimate(self) -> int:
-        # Straight-line distance times a typical detour factor.
-        return int(self.straight_km * ROAD_FACTOR / 5 + 0.5) * 5
+        return road_km_estimate(self.straight_km)
 
-    def describe(self) -> str:
-        return f"{self.origin} → {self.destination}, ~{self.road_km_estimate} km by land"
+    @property
+    def minutes(self) -> int:
+        return ground_minutes(self.road_km_estimate)
+
+    @property
+    def cost(self) -> float:
+        return ground_cost(self.road_km_estimate)
+
+    def describe(self, currency: str = "EUR") -> str:
+        hours, rest = divmod(self.minutes, 60)
+        return (
+            f"{self.origin} → {self.destination} ~{self.road_km_estimate} km, "
+            f"~{hours}h{rest:02d}, ~{self.cost:g} {currency}"
+        )
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -213,6 +244,8 @@ class GroundTransfer:
             "to": self.destination,
             "straight_line_km": round(self.straight_km),
             "estimated_road_km": self.road_km_estimate,
+            "estimated_minutes": self.minutes,
+            "estimated_cost": self.cost,
         }
 
 
@@ -249,9 +282,14 @@ class Trip:
         return round(sum(self.access_costs), 2)
 
     @property
+    def transfer_cost(self) -> float:
+        """Estimated cost of the ground transfer at the destination (open-jaw)."""
+        return self.destination_transfer.cost if self.destination_transfer else 0.0
+
+    @property
     def price(self) -> float:
-        """Total: both flights plus home-airport access."""
-        return round(self.flight_price + self.access_cost, 2)
+        """Total: both flights, home-airport access and the destination transfer."""
+        return round(self.flight_price + self.access_cost + self.transfer_cost, 2)
 
     @property
     def currency(self) -> str:
@@ -274,9 +312,15 @@ class Trip:
         return (self.end - self.start).days + 1
 
     @property
-    def hours_at_destination(self) -> float:
+    def hours_between_flights(self) -> float:
         """Hours between landing and the return departure (local clock times)."""
         return (self.inbound.departure - self.outbound.arrival).total_seconds() / 3600
+
+    @property
+    def hours_at_destination(self) -> float:
+        """Hours between flights minus the destination ground transfer."""
+        transfer = self.destination_transfer.minutes if self.destination_transfer else 0
+        return self.hours_between_flights - transfer / 60
 
     @property
     def price_per_24h(self) -> float:
@@ -297,11 +341,13 @@ class Trip:
             "price": self.price,
             "flight_price": self.flight_price,
             "access_cost": self.access_cost,
+            "transfer_cost": self.transfer_cost,
             "currency": self.currency,
             "start": self.start.isoformat(),
             "end": self.end.isoformat(),
             "nights": self.nights,
             "days_away": self.days_away,
+            "hours_between_flights": round(self.hours_between_flights, 1),
             "hours_at_destination": round(self.hours_at_destination, 1),
             "price_per_24h": round(self.price_per_24h, 2),
             "access": [

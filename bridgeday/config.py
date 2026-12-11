@@ -231,6 +231,7 @@ class SearchConfig(BaseModel):
     adults: int = Field(default=1, ge=1, le=9)
     top: int = Field(default=10, ge=1, le=200)
     output_format: Literal["table", "json", "csv"] = "table"
+    wide: bool = False
     sort: Literal["price", "value", "leave"] = "price"
     candidates: int = Field(default=40, ge=1, le=500)
     workers: int = Field(default=4, ge=1, le=8)
@@ -315,6 +316,7 @@ _KEY_MAP = {
     "adults": "adults",
     "top": "top",
     "format": "output_format",
+    "wide": "wide",
     "sort": "sort",
     "candidates": "candidates",
     "workers": "workers",

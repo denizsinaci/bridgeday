@@ -30,12 +30,14 @@ from bridgeday.calendar import LeaveRules, feasible_dates, load_public_holidays
 from bridgeday.config import ConfigError, SearchConfig
 from bridgeday.models import (
     NO_ACCESS,
-    ROAD_FACTOR,
     DayPrice,
     GroundTransfer,
     HomeAccess,
     Leg,
     Trip,
+    ground_cost,
+    ground_minutes,
+    road_km_estimate,
 )
 from bridgeday.providers.base import Endpoint, FlightProvider, ProviderError, restrict
 
@@ -49,11 +51,6 @@ RESULTS_PER_DATES = 2
 MAX_VERIFY_ROUNDS = 3
 #: Phase-1 refinement: cheapest candidate date pairs re-searched per destination airport.
 REFINE_DATE_PAIRS = 3
-#: Access estimate for home airports without --home-access: road km is the
-#: straight-line distance from the first --from airport × ROAD_FACTOR.
-ACCESS_SPEED_KMH = 80
-ACCESS_BASE_MINUTES = 20
-ACCESS_COST_PER_KM = 0.15
 #: Consecutive throttling answers after which the search stops early.
 THROTTLE_BREAKER = 8
 
@@ -169,16 +166,12 @@ def resolve_homes(config: SearchConfig, db: AirportDB) -> list[str]:
 def estimate_access(straight_km: float) -> HomeAccess:
     """Rough door-to-airport cost and time for an airport ``straight_km`` from home.
 
-    Road distance ≈ straight line × 1.3; time = road km at 80 km/h + 20 min,
-    rounded to 5 minutes; cost = 0.15 per road km, rounded to whole units.
+    Same model as destination transfers: road km ≈ straight line × 1.3
+    (rounded to 5 km); time = road km at 80 km/h + 20 min, rounded to
+    5 minutes; cost = 0.15 per road km, rounded to whole units.
     """
-    road_km = max(straight_km, 0.0) * ROAD_FACTOR
-    minutes = road_km / ACCESS_SPEED_KMH * 60 + ACCESS_BASE_MINUTES
-    return HomeAccess(
-        cost=float(int(road_km * ACCESS_COST_PER_KM + 0.5)),
-        minutes=int(minutes / 5 + 0.5) * 5,
-        estimated=True,
-    )
+    road_km = road_km_estimate(straight_km)
+    return HomeAccess(cost=ground_cost(road_km), minutes=ground_minutes(road_km), estimated=True)
 
 
 def resolve_access(
@@ -279,11 +272,12 @@ class Candidate:
     ret_day: date
     ret_price: float
     optimistic_leave: int
-    access_cost: float = 0.0
+    #: Home access both ways plus the estimated destination transfer.
+    extra_cost: float = 0.0
 
     @property
     def total(self) -> float:
-        return self.out_price + self.ret_price + self.access_cost
+        return self.out_price + self.ret_price + self.extra_cost
 
 
 @dataclass
@@ -340,6 +334,7 @@ class SearchEngine:
         self._areas_of: dict[tuple[str, str, date], list[tuple[Endpoint, Endpoint]]] = defaultdict(
             list
         )
+        self._transfers: dict[tuple[str, str], GroundTransfer] = {}
         self._throttle_lock = threading.Lock()
         self._consecutive_throttled = 0
         self._aborted = False
@@ -348,6 +343,16 @@ class SearchEngine:
 
     def _access(self, airport: str) -> HomeAccess:
         return self.plan.access.get(airport, NO_ACCESS)
+
+    def _transfer(self, arrival_airport: str, return_airport: str) -> GroundTransfer | None:
+        """Estimated ground transfer at the destination, or ``None`` if same airport."""
+        if arrival_airport == return_airport:
+            return None
+        key = (arrival_airport, return_airport)
+        if key not in self._transfers:
+            distance = self.db.distance_km(arrival_airport, return_airport)
+            self._transfers[key] = GroundTransfer(arrival_airport, return_airport, distance)
+        return self._transfers[key]
 
     def _run_parallel(
         self, tasks: Sequence[T], fn: Callable[[T], object], phase: str
@@ -556,10 +561,13 @@ class SearchEngine:
                         continue
                     for origin, back_home, p2 in returns_by_day.get(d2, ()):
                         if origin in reachable and back_home in homes_ok:
-                            access = out_access + self._access(back_home).cost
+                            transfer = self._transfer(airport, origin)
+                            extra = out_access + self._access(back_home).cost
+                            if transfer is not None:
+                                extra += transfer.cost
                             combos.append(
                                 Candidate(
-                                    home, airport, d1, p1, origin, back_home, d2, p2, leave, access
+                                    home, airport, d1, p1, origin, back_home, d2, p2, leave, extra
                                 )
                             )
         combos.sort(key=lambda c: (c.total, c.optimistic_leave, c.out_day))
@@ -656,8 +664,10 @@ class SearchEngine:
                 nights = (ret.departure.date() - out.departure.date()).days
                 if not cfg.min_nights <= nights <= cfg.max_nights:
                     continue
-                if ret.departure - out.arrival < min_ground:
-                    continue  # also rejects a return leaving before the outbound lands
+                transfer = self._transfer(out.destination, ret.origin)
+                ground_time = timedelta(minutes=transfer.minutes if transfer else 0)
+                if ret.departure - out.arrival - ground_time < min_ground:
+                    continue  # also rejects a return you can't reach in time
                 if ret.arrival.date() <= out.departure.date():
                     continue
                 ret_access = self._access(ret.destination)
@@ -667,6 +677,8 @@ class SearchEngine:
                 if leave.total > cfg.leave or not leave.covers_free_day:
                     continue
                 price = out.price + ret.price + out_access.cost + ret_access.cost
+                if transfer is not None:
+                    price += transfer.cost
                 current = best.get(leave.total)
                 if current is None or price < current[0]:
                     best[leave.total] = (price, out, ret)
@@ -682,9 +694,7 @@ class SearchEngine:
 
     def _make_trip(self, out: Leg, ret: Leg) -> Trip:
         def transfer(a: str, b: str) -> GroundTransfer | None:
-            if a == b:
-                return None
-            return GroundTransfer(a, b, self.db.distance_km(a, b))
+            return None if a == b else GroundTransfer(a, b, self.db.distance_km(a, b))
 
         out_access = self._access(out.origin)
         ret_access = self._access(ret.destination)
@@ -694,7 +704,7 @@ class SearchEngine:
             leave=self.rules.leave_cost(
                 out.departure, ret.arrival, out_access.minutes, ret_access.minutes
             ),
-            destination_transfer=transfer(out.destination, ret.origin),
+            destination_transfer=self._transfer(out.destination, ret.origin),
             home_transfer=transfer(ret.destination, out.origin),
             access=(out_access, ret_access),
         )
@@ -721,7 +731,7 @@ class SearchEngine:
             for trip in self.verify(batch):
                 if trip.key not in trips or trip.price < trips[trip.key].price:
                     trips[trip.key] = trip
-            if len(self.rank(list(trips.values()))) >= self.config.top:
+            if self._enough(trips, combos, tried):
                 break
         if self.stats.refine_failed:
             self.stats.warnings.append(
@@ -752,6 +762,21 @@ class SearchEngine:
             plan=self.plan,
             stats=self.stats,
         )
+
+    def _enough(
+        self,
+        trips: dict[tuple[object, ...], Trip],
+        combos: Sequence[Candidate],
+        tried: set[Candidate],
+    ) -> bool:
+        """Stop verifying once there are ``top`` trips and no unverified candidate
+        (by its phase-1 estimate) could undercut the last of them."""
+        ranked = self.rank(list(trips.values()))
+        if len(ranked) < self.config.top:
+            return False
+        cutoff = ranked[self.config.top - 1].price
+        next_up = next((c for c in combos if c not in tried), None)
+        return next_up is None or next_up.total >= cutoff
 
     @staticmethod
     def rank(
