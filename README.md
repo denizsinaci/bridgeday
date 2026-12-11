@@ -134,21 +134,21 @@ Workday rules: work ends 17:00, 90 min check-in · back home by 08:30 · leave h
 Home access, each way (~ = estimated from distance to NUE): NUE ~€0/~20 min, MUC ~€27/~2h35, KLV ~€30/~2h50, STR
 ~€32/~3h00, ERF ~€32/~3h00, FMM ~€35/~3h15, MHG ~€36/~3h20, FRA ~€37/~3h25
 Open-jaw: home return to the departure airport · destination ≤ 300 km apart
+
 Re-searched one by one: SVQ, VLC, PMI, ALC, AGP
 
-  #   Price   When                      There   Leave          Route
- ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-  1     €60   Fri 15 Jan → Sun 17 Jan    38 h   1 (Fri)        NUE 13:25 → PMI | PMI 06:10 → NUE
-  2     €60   Fri 29 Jan → Mon 1 Feb     80 h   2 (Fri, Mon)   NUE 10:00 → ALC | ALC 20:50 → NUE
-  3     €67   Fri 19 Feb → Sun 21 Feb    32 h   0              NUE 19:40 → PMI | PMI 06:10 → NUE
-  4     €69   Sat 13 Feb → Tue 16 Feb    69 h   2 (Mon, Tue)   NUE 21:10 → AGP | AGP 21:00 → NUE
-  5     €75   Fri 26 Feb → Tue 2 Mar     82 h   2 (Mon, Tue)   NUE 19:40 → PMI | PMI 07:50 → NUE
-  6     €79   Fri 29 Jan → Mon 1 Feb     70 h   2 (Fri, Mon)   NUE 17:25 → VLC | ALC 20:50 → NUE (~175 km)
-  7     €84   Sat 27 Feb → Tue 2 Mar     66 h   2 (Mon, Tue)   NUE 11:45 → BCN | BCN 07:20 → NUE
-  8     €85   Fri 26 Feb → Tue 2 Mar     72 h   2 (Mon, Tue)   NUE 19:40 → PMI | PMI 21:55 → NUE (1 stop)
-  9     €99   Sun 21 Feb → Tue 23 Feb    48 h   2 (Mon, Tue)   NUE 10:20 → ALC | VLC 15:10 → NUE (~175 km)
- 10    €100   Sun 14 Feb → Tue 16 Feb    57 h   2 (Mon, Tue)   NUE 06:20 → SVQ | AGP 21:00 → NUE (~195 km)
-
+ #  Price  When                     There  Leave  Route
+─────────────────────────────────────────────────────────────────────────────────────────────
+ 1    €60  Fri 15 Jan → Sun 17 Jan   38 h      1  NUE 13:25 → PMI | PMI 06:10 → NUE
+ 2    €60  Fri 29 Jan → Mon 1 Feb    80 h      2  NUE 10:00 → ALC | ALC 20:50 → NUE
+ 3    €67  Fri 19 Feb → Sun 21 Feb   32 h      0  NUE 19:40 → PMI | PMI 06:10 → NUE
+ 4    €69  Sat 13 Feb → Tue 16 Feb   69 h      2  NUE 21:10 → AGP | AGP 21:00 → NUE
+ 5    €75  Fri 26 Feb → Tue 2 Mar    82 h      2  NUE 19:40 → PMI | PMI 07:50 → NUE
+ 6    €79  Fri 29 Jan → Mon 1 Feb    70 h      2  NUE 17:25 → VLC | ALC 20:50 → NUE (~175 km)
+ 7    €84  Sat 27 Feb → Tue 2 Mar    66 h      2  NUE 11:45 → BCN | BCN 07:20 → NUE
+ 8    €85  Fri 26 Feb → Tue 2 Mar    72 h      2  NUE 19:40 → PMI | PMI 21:55 → NUE (1 stop)
+ 9    €99  Sun 21 Feb → Tue 23 Feb   48 h      2  NUE 10:20 → ALC | VLC 15:10 → NUE (~175 km)
+10   €100  Sun 14 Feb → Tue 16 Feb   57 h      2  NUE 06:20 → SVQ | AGP 21:00 → NUE (~195 km)
 Prices include home access and destination transfers (estimates: ~). --wide shows flights, access, transfers and
 alternatives.
 
@@ -163,11 +163,24 @@ the ground transfer for open-jaw trips. **There** is the time you get at the
 destination. The routes are clickable links to the Google Flights booking
 page in terminals that support links.
 
-The default table fits a 120-column terminal. `--wide` (`-w`) shows the full
-table instead (about 200 columns): flight numbers, airlines and per-leg
+The default table adapts to your terminal: one line per trip when it fits
+(about 110 columns), otherwise each trip's route goes on its own indented line
+underneath, so it reads cleanly down to about 70 columns. **Leave** is the
+number of leave days. `--wide` (`-w`) shows the full table instead (about 200
+columns): which days are leave days, flight numbers, airlines and per-leg
 prices, the access cost and time, the ground transfer's distance, time and
 cost, the price per 24 hours there, and pricier flights that would save a
 leave day (`or €65 with 0 days`).
+
+The summary under the table names the cheapest trip for each number of leave
+days. Each count gets its own candidates verified, so a 3-day trip is found
+even when the top 10 are all 2- and 4-day trips. "nothing found" means every
+candidate for that count was checked; "not checked" means the request limit
+ran out first (raise `--candidates` to check more).
+
+If no weekday public holiday falls in the departure window, the header says
+so and names the nearest ones, e.g. `No weekday holidays in this window;
+nearest: Good Friday, Easter Monday (26–29 Mar).`
 
 More examples:
 

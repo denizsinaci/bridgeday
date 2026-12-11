@@ -8,10 +8,14 @@ from bridgeday.cache import Cache
 from bridgeday.calendar import LeaveRules, load_public_holidays
 from bridgeday.config import ConfigError, build_config
 from bridgeday.models import HomeAccess
+from bridgeday.output import nearest_holidays_hint, summary
 from bridgeday.providers.base import CachingProvider, Endpoint
 from bridgeday.search import (
     Candidate,
+    LeaveCheck,
     SearchEngine,
+    SearchResult,
+    SearchStats,
     build_plan,
     estimate_access,
     make_rules,
@@ -505,3 +509,102 @@ def test_note_when_country_holidays_have_no_state(db):
     assert not any("nationwide" in n for n in engine.plan.notes)
     engine, _ = make(db, [])  # no --country-holidays given
     assert not any("nationwide" in n for n in engine.plan.notes)
+
+
+# --- leave buckets in the summary ---------------------------------------------------------
+
+
+def _bucket_legs():
+    return [
+        leg("NUE", "PMI", "2027-01-22T19:00", "2027-01-22T21:15", 10, "FR1"),  # Fri: 0 days
+        leg("PMI", "NUE", "2027-01-24T20:00", "2027-01-24T22:15", 10, "FR2"),
+        leg("NUE", "AGP", "2027-01-21T19:00", "2027-01-21T22:15", 30, "FR3"),  # Thu: 1 day
+        leg("AGP", "NUE", "2027-01-24T20:00", "2027-01-24T23:15", 30, "FR4"),
+        leg("NUE", "VLC", "2027-01-20T19:00", "2027-01-20T21:30", 40, "FR5"),  # Wed: 2 days
+        leg("VLC", "NUE", "2027-01-24T20:00", "2027-01-24T22:20", 40, "FR6"),
+    ]
+
+
+def test_each_leave_bucket_gets_its_own_candidates_verified(db):
+    # top=1 and candidates=1: the main round verifies only the cheapest trip
+    # (0 leave days); the bucket round then checks 1, 2 and 3 days.
+    result = make(db, _bucket_legs(), leave=3, top=1, candidates=1)[0].run()
+    assert [t.price for t in result.trips] == [20]
+    assert {n: t.price for n, t in result.best_by_leave.items()} == {0: 20, 1: 60, 2: 80}
+    # Every candidate was verified, so the empty 3-day bucket is a real answer.
+    assert all(c.exhaustive for c in result.leave_checks.values())
+    text = "\n".join(line.plain for line in summary(result, result_config(3)).renderables)
+    assert "Best with 3 leave days: nothing cheaper than with 0 days (€20)" in text
+
+
+def test_bucket_round_finds_trips_that_cost_more_than_their_best_case(db):
+    # Wed evening → Mon, landing 10:00: the best case is 2 days (Thu, Fri), the
+    # real flights 3 (Monday too). The main round stops after the three cheapest.
+    legs = [
+        *_bucket_legs(),
+        leg("NUE", "BCN", "2027-01-20T19:00", "2027-01-20T21:00", 50, "FR7"),
+        leg("BCN", "NUE", "2027-01-25T08:00", "2027-01-25T10:00", 50, "FR8"),
+    ]
+    result = make(db, legs, leave=3, top=3, candidates=3)[0].run()
+    assert [t.price for t in result.trips] == [20, 60, 80]
+    assert result.best_by_leave[3].price == 100
+    assert result.best_by_leave[3].outbound.destination == "BCN"
+
+
+def result_config(leave):
+    return build_config(
+        {"origins": "NUE", "destinations": "ES", "leave": leave, "months": "2027-01"}
+    )
+
+
+def test_unchecked_leave_buckets_say_so(db):
+    engine, _ = make(db, [])
+    result = SearchResult(
+        trips=[],
+        best_by_leave={},
+        best_value=None,
+        plan=engine.plan,
+        stats=SearchStats(),
+        leave_checks={
+            0: LeaveCheck(verified=0, cheapest_open=50),
+            1: LeaveCheck(verified=4, cheapest_open=60),
+            2: LeaveCheck(verified=7, cheapest_open=None),
+        },
+    )
+    lines = [line.plain for line in summary(result, result_config(2)).renderables]
+    assert lines[0] == "Best with 0 leave days: not checked"
+    assert lines[1].startswith("Best with 1 leave day: not checked fully")
+    assert lines[2] == "Best with 2 leave days: nothing found"
+
+
+# --- holiday hint -----------------------------------------------------------------------------
+
+
+def test_hint_names_the_nearest_weekday_holidays(db):
+    cfg = build_config({"origins": "NUE", "destinations": "IT", "leave": 5, "months": "2027-04"})
+    rules, _ = make_rules(cfg, db)
+    assert nearest_holidays_hint(cfg, rules) == (
+        "No weekday holidays in this window; nearest: Good Friday, Easter Monday (26–29 Mar)."
+    )
+
+
+def test_open_candidates_above_a_cheaper_trip_settle_the_bucket(db):
+    engine, _ = make(db, _bucket_legs())
+    two_days = engine.run().best_by_leave[2]  # €80
+    result = SearchResult(
+        trips=[two_days],
+        best_by_leave={2: two_days},
+        best_value=two_days,
+        plan=engine.plan,
+        stats=SearchStats(),
+        leave_checks={
+            0: LeaveCheck(verified=3, cheapest_open=None),
+            1: LeaveCheck(verified=3, cheapest_open=None),
+            2: LeaveCheck(verified=3, cheapest_open=None),
+            3: LeaveCheck(verified=5, cheapest_open=95),  # can't beat €80 with 2 days
+            4: LeaveCheck(verified=5, cheapest_open=70),  # could
+        },
+    )
+    lines = [line.plain for line in summary(result, result_config(4)).renderables]
+    assert lines[3] == "Best with 3 leave days: nothing cheaper than with 2 days (€80)"
+    assert lines[4].startswith("Best with 4 leave days: not checked fully")

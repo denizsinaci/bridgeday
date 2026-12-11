@@ -127,7 +127,8 @@ def make_rules(config: SearchConfig, db: AirportDB) -> tuple[LeaveRules, str | N
         if home not in db:
             raise ConfigError(f"Unknown home airport {home!r}")
         country = db.get(home).country  # default: the home airport's country
-    years = range(config.start.year, config.return_window_end.year + 1)
+    # One extra year each side, to name the nearest holidays outside the window.
+    years = range(config.start.year - 1, config.return_window_end.year + 2)
     holidays = load_public_holidays(country, config.holiday_state, years)
     region = f"{country}-{config.holiday_state}" if config.holiday_state else country
     rules = LeaveRules(
@@ -322,6 +323,34 @@ class SearchResult:
     best_value: Trip | None
     plan: SearchPlan
     stats: SearchStats
+    #: Per leave count 0..--leave: how thoroughly that bucket was checked.
+    leave_checks: dict[int, LeaveCheck] = field(default_factory=dict)
+
+
+def _may_cost(candidate: Candidate, leave: int) -> bool:
+    """Whether real flight times could make this candidate cost ``leave`` days.
+
+    The candidate's leave is a best case (leave home after work, land before
+    work starts). Real times can add a day at each end, never more.
+    """
+    return candidate.optimistic_leave <= leave <= candidate.optimistic_leave + 2
+
+
+@dataclass(frozen=True)
+class LeaveCheck:
+    """How a leave-day bucket was searched.
+
+    ``verified``: candidates that could cost this many leave days and went
+    through phase 3. ``cheapest_open``: the lowest estimate among those not
+    verified (None when all were), so a cheaper trip can be ruled out.
+    """
+
+    verified: int
+    cheapest_open: float | None
+
+    @property
+    def exhaustive(self) -> bool:
+        return self.cheapest_open is None
 
 
 # ---------------------------------------------------------------------------
@@ -752,6 +781,7 @@ class SearchEngine:
                     trips[trip.key] = trip
             if self._enough(trips, combos, tried):
                 break
+        self._fill_leave_buckets(trips, combos, tried)
         if self.stats.refine_failed:
             self.stats.warnings.append(
                 f"{self.stats.refine_failed} of {self.stats.refine_tasks} refinement "
@@ -780,7 +810,53 @@ class SearchEngine:
             best_value=best_value,
             plan=self.plan,
             stats=self.stats,
+            leave_checks=self._leave_checks(combos, tried),
         )
+
+    @staticmethod
+    def _leave_counts(trips: dict[tuple[object, ...], Trip]) -> set[int]:
+        return {v.leave.total for t in trips.values() for v in (t, *t.alternatives)}
+
+    def _fill_leave_buckets(
+        self,
+        trips: dict[tuple[object, ...], Trip],
+        combos: Sequence[Candidate],
+        tried: set[Candidate],
+    ) -> None:
+        """One extra verification round for leave counts with no trip yet.
+
+        The main rounds verify the overall cheapest candidates, which can leave
+        some leave counts (e.g. exactly 3 days) unexplored. This round spends at
+        most ``--candidates`` more candidates, split across the empty buckets,
+        on each bucket's cheapest unverified candidates.
+        """
+        if self._aborted:
+            return
+        found = self._leave_counts(trips)
+        missing = [n for n in range(self.config.leave + 1) if n not in found]
+        if not missing:
+            return
+        share = max(1, self.config.candidates // len(missing))
+        batch: list[Candidate] = []
+        for n in missing:
+            pool = [c for c in combos if _may_cost(c, n) and c not in tried and c not in batch]
+            batch += self.select(pool, share, CANDIDATES_PER_DATES)
+        if not batch:
+            return
+        tried.update(batch)
+        for trip in self.verify(batch):
+            if trip.key not in trips or trip.price < trips[trip.key].price:
+                trips[trip.key] = trip
+
+    def _leave_checks(
+        self, combos: Sequence[Candidate], tried: set[Candidate]
+    ) -> dict[int, LeaveCheck]:
+        checks: dict[int, LeaveCheck] = {}
+        for n in range(self.config.leave + 1):
+            verified = sum(1 for c in tried if _may_cost(c, n))
+            open_left = [c.total for c in combos if _may_cost(c, n) and c not in tried]
+            checks[n] = LeaveCheck(verified, min(open_left) if open_left else None)
+        return checks
 
     def _enough(
         self,

@@ -8,7 +8,6 @@ import json
 from datetime import date
 from typing import Any
 
-from rich import box
 from rich.console import Console, Group
 from rich.table import Table
 from rich.text import Text
@@ -165,33 +164,59 @@ def _route_cell(trip: Trip) -> Text:
     return text
 
 
-def _compact_leave(trip: Trip) -> Text:
-    days = trip.leave.leave_days
-    text = Text(str(trip.leave.total), style="bold")
-    if days:
-        text.append(" (" + ", ".join(describe_day(d.day)[:3] for d in days) + ")", style="dim")
-    return text
+def compact_lines(trips: list[Trip], width: int) -> list[Text]:
+    """The default table as lines of text, fitted to ``width`` columns.
 
-
-def compact_table(trips: list[Trip]) -> Table:
-    """One line per trip, about 115 characters wide."""
-    table = Table(box=box.SIMPLE_HEAD, header_style="bold cyan", pad_edge=False)
-    table.add_column("#", justify="right", style="dim")
-    table.add_column("Price", justify="right", style="bold green", no_wrap=True)
-    table.add_column("When", no_wrap=True)
-    table.add_column("There", justify="right", no_wrap=True)
-    table.add_column("Leave", no_wrap=True)
-    table.add_column("Route")
-    for i, trip in enumerate(trips, 1):
-        table.add_row(
+    One line per trip when it fits; otherwise the route goes on its own
+    indented line under each trip instead of wrapping. Leave is just the
+    count here (the dates are in --wide).
+    """
+    cells = [
+        (
             str(i),
             money(trip.price, trip.currency),
             f"{describe_day(trip.start)} → {describe_day(trip.end)}",
             f"{trip.hours_at_destination:.0f} h",
-            _compact_leave(trip),
+            str(trip.leave.total),
             _route_cell(trip),
         )
-    return table
+        for i, trip in enumerate(trips, 1)
+    ]
+    titles = ("#", "Price", "When", "There", "Leave", "Route")
+    widths = [max(len(titles[k]), *(len(c[k]) for c in cells)) for k in range(5)]
+    right = (True, True, False, True, True)
+    gap = "  "
+
+    def fixed(values: tuple[str, ...], styles: tuple[str, ...]) -> Text:
+        text = Text()
+        for k, (value, style) in enumerate(zip(values, styles, strict=True)):
+            if k:
+                text.append(gap)
+            text.append(value.rjust(widths[k]) if right[k] else value.ljust(widths[k]), style)
+        return text
+
+    base = sum(widths) + len(gap) * 4
+    route_width = max(len(c[5]) for c in cells)
+    one_line = base + len(gap) + route_width <= width
+    indent = " " * (widths[0] + len(gap))
+
+    head = fixed(titles[:5], ("bold cyan",) * 5)
+    if one_line:
+        head.append(gap + titles[5], "bold cyan")
+    lines = [
+        head,
+        Text("─" * min(width, base + (len(gap) + route_width if one_line else 0)), "dim"),
+    ]
+    for c in cells:
+        line = fixed(c[:5], ("dim", "bold green", "", "", "bold"))
+        if one_line:
+            line.append(gap)
+            line.append_text(c[5])
+            lines.append(line)
+        else:
+            lines.append(line)
+            lines.append(Text(indent).append_text(c[5]))
+    return lines
 
 
 def trips_table(trips: list[Trip]) -> Table:
@@ -235,6 +260,39 @@ def _trip_line(trip: Trip) -> str:
     )
 
 
+def nearest_holidays_hint(config: SearchConfig, rules: LeaveRules) -> str:
+    """``No weekday holidays in this window; nearest: Good Friday, Easter Monday (26–29 Mar)``.
+
+    Picks the weekday holiday closest to the window and groups holidays up to
+    four days from it (Good Friday and Easter Monday), so the hint names a
+    whole long weekend.
+    """
+    start, end = config.start, config.end
+    outside = [
+        d for d in rules.holidays if (d < start or d > end) and d.weekday() in rules.workdays
+    ]
+    message = "No weekday holidays in this window"
+    if not outside:
+        return message + "."
+
+    def gap(d: date) -> int:
+        return (start - d).days if d < start else (d - end).days
+
+    nearest = min(outside, key=gap)
+    group = sorted(d for d in outside if abs((d - nearest).days) <= 4)
+    names = ", ".join(dict.fromkeys(rules.holidays[d] for d in group))
+    first, last = group[0], group[-1]
+    if first == last:
+        when = f"{first.day} {first:%b}"
+    elif first.month == last.month:
+        when = f"{first.day}–{last.day} {last:%b}"
+    else:
+        when = f"{first.day} {first:%b} – {last.day} {last:%b}"
+    if first.year != start.year:
+        when += f" {first.year}"
+    return f"{message}; nearest: {names} ({when})."
+
+
 def header(config: SearchConfig, plan: SearchPlan, db: AirportDB, rules: LeaveRules) -> Group:
     extra_homes = [h for h in plan.homes if h not in config.origins]
     home = ", ".join(config.origins)
@@ -267,8 +325,13 @@ def header(config: SearchConfig, plan: SearchPlan, db: AirportDB, rules: LeaveRu
         for d, name in sorted(rules.holidays.items())
         if config.start <= d <= config.return_window_end and d.weekday() in rules.workdays
     ]
-    if in_window:
+    departure_holidays = any(
+        config.start <= d <= config.end and d.weekday() in rules.workdays for d in rules.holidays
+    )
+    if departure_holidays:
         lines.append(Text.assemble(("Weekday holidays: ", "dim"), "; ".join(in_window)))
+    else:
+        lines.append(Text(nearest_holidays_hint(config, rules), style="yellow"))
     lines.append(
         Text.assemble(
             ("Workday rules: ", "dim"),
@@ -296,13 +359,34 @@ def header(config: SearchConfig, plan: SearchPlan, db: AirportDB, rules: LeaveRu
             f"home {home_rule} · destination ≤ {config.dest_ground_km:g} km apart",
         )
     )
-    if plan.refined_airports:
-        lines.append(
-            Text.assemble(("Re-searched one by one: ", "dim"), ", ".join(plan.refined_airports))
-        )
     for note in plan.notes:
         lines.append(Text(note, style="yellow"))
     return Group(*lines)
+
+
+def _unfound(result: SearchResult, leave: int, config: SearchConfig) -> str:
+    """Why a leave count has no trip: ruled out, or not (fully) checked."""
+    check = result.leave_checks.get(leave)
+    fewer = [t for n, t in result.best_by_leave.items() if n < leave]
+    best = min(fewer, key=lambda t: t.price, default=None)
+    # Unverified candidates estimated at or above a trip with fewer leave days
+    # can't beat it, so they don't leave the question open.
+    settled = check is None or check.exhaustive
+    if best is not None and check is not None and not settled:
+        settled = check.cheapest_open is not None and check.cheapest_open >= best.price
+    if settled:
+        if best is not None:
+            days = best.leave.total
+            return (
+                f"nothing cheaper than with {days} day{'' if days == 1 else 's'} "
+                f"({money(best.price, best.currency)})"
+            )
+        return "nothing found"
+    assert check is not None
+    if check.verified == 0:
+        return "not checked"
+    plural = "" if check.verified == 1 else "s"
+    return f"not checked fully (nothing in the {check.verified} candidate{plural} verified)"
 
 
 def summary(result: SearchResult, config: SearchConfig) -> Group:
@@ -311,7 +395,7 @@ def summary(result: SearchResult, config: SearchConfig) -> Group:
         trip = result.best_by_leave.get(leave)
         label = f"Best with {leave} leave day" + ("" if leave == 1 else "s") + ": "
         if trip is None:
-            lines.append(Text.assemble((label, "bold"), ("nothing found", "dim")))
+            lines.append(Text.assemble((label, "bold"), (_unfound(result, leave, config), "dim")))
         else:
             lines.append(Text.assemble((label, "bold"), _trip_line(trip)))
     if result.best_value:
@@ -340,20 +424,37 @@ def stats_line(result: SearchResult) -> Text:
     )
 
 
+def render_header(
+    console: Console, config: SearchConfig, plan: SearchPlan, db: AirportDB, rules: LeaveRules
+) -> None:
+    """The query summary, printed before the search starts."""
+    console.print(header(config, plan, db, rules))
+    console.print()
+
+
 def render_table(
     console: Console,
     result: SearchResult,
     config: SearchConfig,
     db: AirportDB,
     rules: LeaveRules,
+    with_header: bool = True,
 ) -> None:
-    console.print(header(config, result.plan, db, rules))
-    console.print()
+    if with_header:
+        render_header(console, config, result.plan, db, rules)
+    if result.plan.refined_airports:
+        console.print(
+            Text.assemble(
+                ("Re-searched one by one: ", "dim"), ", ".join(result.plan.refined_airports)
+            )
+        )
+        console.print()
     if result.trips:
         if config.wide:
             console.print(trips_table(result.trips))
         else:
-            console.print(compact_table(result.trips))
+            for line in compact_lines(result.trips, console.width):
+                console.print(line, overflow="ignore", crop=False, no_wrap=True)
             console.print(
                 Text(
                     "Prices include home access and destination transfers (estimates: ~). "
@@ -405,6 +506,10 @@ def to_json(result: SearchResult, config: SearchConfig) -> str:
         },
         "results": [t.to_dict() for t in result.trips],
         "best_by_leave_days": {str(k): v.to_dict() for k, v in result.best_by_leave.items()},
+        "leave_days_checked": {
+            str(k): {"verified_candidates": c.verified, "exhaustive": c.exhaustive}
+            for k, c in result.leave_checks.items()
+        },
         "best_value": result.best_value.to_dict() if result.best_value else None,
         "stats": {
             "calendar_queries": result.stats.phase1_tasks,

@@ -383,7 +383,7 @@ def search(
 
     from bridgeday.airports import AirportDB
     from bridgeday.config import ConfigError, build_config
-    from bridgeday.output import render_table, to_csv, to_json
+    from bridgeday.output import render_header, render_table, to_csv, to_json
     from bridgeday.search import SearchEngine, build_plan, make_rules
 
     replaced = {
@@ -449,7 +449,9 @@ def search(
     machine = config.output_format != "table"
     progress = RichProgress(err, enabled=err.is_terminal or verbose)
     engine = SearchEngine(config, provider, db, rules, plan, progress=progress)
+    out = Console()
     if not machine:
+        render_header(out, config, plan, db, rules)
         err.print(
             f"[dim]Searching {len(plan.homes)} home × {len(plan.destinations)} destination "
             f"airports over {len(plan.outbound_dates)} departure dates "
@@ -466,7 +468,7 @@ def search(
     elif config.output_format == "csv":
         sys.stdout.write(to_csv(result))
     else:
-        render_table(Console(), result, config, db, rules)
+        render_table(out, result, config, db, rules, with_header=False)
     if not result.trips:
         raise typer.Exit(1)
 

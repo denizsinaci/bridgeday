@@ -43,10 +43,15 @@ ground limits, compact table) are folded into this entry.
   destination airports one by one (`--refine-airports`).
 - On-disk cache with a 6-hour default TTL, rate limiting, and an early stop
   when Google keeps refusing requests.
-- Output as a compact table (~120 columns), a full table (`--wide`), JSON or
-  CSV; `--sort price|value|leave`; summary of the best trip per number of
-  leave days and the best value. Verification keeps going while an unverified
-  candidate could still beat the last listed trip.
+- Output as a compact table that adapts to the terminal width (the route
+  moves to its own line when a row doesn't fit), a full table (`--wide`), JSON
+  or CSV; `--sort price|value|leave`. Verification keeps going while an
+  unverified candidate could still beat the last listed trip.
+- Summary of the best trip per number of leave days (each count gets its own
+  candidates verified, and says "not checked" when the request limit ran
+  out first) and the best value per 24 hours there.
+- A hint naming the nearest weekday holidays when the departure window has
+  none, and a note when `--country-holidays` is used without `--state`.
 - TOML config files (`--config`), `--dry-run` plan preview, `--clear-cache`,
   `--update-airports`. The early option names `--depart-after` and
   `--max-ground-km` print a hint to their replacements.

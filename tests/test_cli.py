@@ -82,6 +82,35 @@ def test_compact_table_fits_120_columns():
     assert "--wide shows flights" in plain(result.stdout)
 
 
+@pytest.mark.parametrize("columns", [70, 80])
+def test_narrow_terminals_put_the_route_on_its_own_line(columns):
+    result = runner.invoke(cli.app, [*ARGS, "--top", "5"], env={"COLUMNS": str(columns)})
+    assert result.exit_code == 0, result.output
+    lines = plain(result.stdout).splitlines()
+    head = lines.index(next(line for line in lines if line.lstrip().startswith("#  Price")))
+    table = lines[head : head + 2 + 2 * 5]
+    assert "Route" not in table[0]
+    rows, routes = table[2::2], table[3::2]
+    assert all(re.match(r"^\s*\d+\s+€\d+\s+\w{3} \d+ \w{3} → .* h\s+\d+$", r) for r in rows)
+    assert all(r.startswith("   ") and " | " in r for r in routes)
+    assert all(len(line) <= columns for line in table)
+
+
+def test_leave_dates_only_in_wide():
+    compact = plain(runner.invoke(cli.app, [*ARGS, "--top", "5"], env={"COLUMNS": "120"}).stdout)
+    assert not re.search(r"\d \((Mon|Tue|Wed|Thu|Fri)", compact)
+    wide = plain(
+        runner.invoke(cli.app, [*ARGS, "--top", "5", "--wide"], env={"COLUMNS": "220"}).stdout
+    )
+    assert re.search(r"(Mon|Tue|Wed|Thu|Fri) \d+", wide)
+
+
+def test_header_comes_before_the_search_line():
+    result = runner.invoke(cli.app, [*ARGS, "--top", "3"], env={"COLUMNS": "120"})
+    out = plain(result.output)
+    assert out.index("bridgeday v") < out.index("Searching") < out.index("Price")
+
+
 def test_access_and_hours_columns():
     wide = {"COLUMNS": "220"}
     result = runner.invoke(cli.app, [*ARGS, "--top", "3", "--wide"], env=wide)
