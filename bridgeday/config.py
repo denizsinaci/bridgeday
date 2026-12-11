@@ -16,6 +16,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from bridgeday.calendar import DEFAULT_WORKDAYS, WEEKDAY_ABBR
+from bridgeday.models import HomeAccess
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -135,31 +136,39 @@ def parse_dates(value: Any) -> list[date]:
     return sorted(set(out))
 
 
-class HomeAccess(BaseModel):
-    """Getting from home to a home airport (and back): cost per direction, minutes."""
-
-    model_config = ConfigDict(frozen=True)
-
-    cost: float = Field(default=0, ge=0)
-    minutes: int = Field(default=0, ge=0, le=1440)
-
-
-NO_ACCESS = HomeAccess()
+MAX_ACCESS_MINUTES = 1440
 
 
 def _access_value(code: str, value: Any) -> HomeAccess:
     if isinstance(value, HomeAccess):
         return value
     if isinstance(value, dict):
-        return HomeAccess(**value)
-    if isinstance(value, (list, tuple)) and len(value) == 2:
-        return HomeAccess(cost=value[0], minutes=value[1])
-    match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*:\s*(\d+)\s*", str(value))
-    if not match:
+        unknown = set(value) - {"cost", "minutes"}
+        if unknown:
+            raise ConfigError(
+                f"Invalid home access for {code}: unknown key(s) {', '.join(sorted(unknown))}"
+            )
+        cost, minutes = value.get("cost", 0), value.get("minutes", 0)
+    elif isinstance(value, (list, tuple)) and len(value) == 2:
+        cost, minutes = value
+    else:
+        match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*:\s*(\d+)\s*", str(value))
+        if not match:
+            raise ConfigError(
+                f"Invalid home access {code}={value!r}; use COST:MINUTES, e.g. {code}=35:180"
+            )
+        cost, minutes = match[1], match[2]
+    try:
+        cost, minutes = float(cost), int(minutes)
+    except (TypeError, ValueError):
+        raise ConfigError(f"Invalid home access for {code}: {value!r}") from None
+    if cost < 0:
+        raise ConfigError(f"Invalid home access for {code}: the cost cannot be negative")
+    if not 0 <= minutes <= MAX_ACCESS_MINUTES:
         raise ConfigError(
-            f"Invalid home access {code}={value!r}; use COST:MINUTES, e.g. {code}=35:180"
+            f"Invalid home access for {code}: minutes must be between 0 and {MAX_ACCESS_MINUTES}"
         )
-    return HomeAccess(cost=float(match[1]), minutes=int(match[2]))
+    return HomeAccess(cost=cost, minutes=minutes)
 
 
 def parse_home_access(value: Any) -> dict[str, HomeAccess]:
@@ -185,10 +194,7 @@ def parse_home_access(value: Any) -> dict[str, HomeAccess]:
         code = code.strip().upper()
         if not re.fullmatch(r"[A-Z0-9]{3}", code):
             raise ConfigError(f"{code!r} in --home-access is not an IATA airport code")
-        try:
-            out[code] = _access_value(code, raw)
-        except ValidationError as exc:
-            raise ConfigError(f"Invalid home access for {code}: {exc.errors()[0]['msg']}") from None
+        out[code] = _access_value(code, raw)
     return out
 
 
@@ -210,6 +216,7 @@ class SearchConfig(BaseModel):
     holiday_state: str | None = None
     min_nights: int = Field(default=2, ge=1, le=30)
     max_nights: int = Field(ge=1, le=30)
+    min_hours: float = Field(default=0, ge=0, le=720)
     work_end: time = time(17, 0)
     checkin_buffer_min: int = Field(default=90, ge=0, le=600)
     earliest_start: time = time(6, 0)
@@ -277,10 +284,6 @@ class SearchConfig(BaseModel):
     def return_window_end(self) -> date:
         return self.end + timedelta(days=self.max_nights)
 
-    def access(self, airport: str) -> HomeAccess:
-        """Access cost/time for a home airport (zero if not configured)."""
-        return self.home_access.get(airport, NO_ACCESS)
-
 
 # Keys accepted in TOML (and their CLI flag names), mapped to model fields.
 _KEY_MAP = {
@@ -297,6 +300,7 @@ _KEY_MAP = {
     "state": "holiday_state",
     "min_nights": "min_nights",
     "max_nights": "max_nights",
+    "min_hours": "min_hours",
     "work_end": "work_end",
     "checkin_buffer": "checkin_buffer_min",
     "earliest_start": "earliest_start",

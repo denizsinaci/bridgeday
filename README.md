@@ -19,9 +19,11 @@ shows the cheapest trips that fit your budget. Trips don't have to be
 Friday to Monday: Thursday evening to Tuesday morning, or Tuesday evening to
 Thursday around a mid-week holiday, are all fine. What matters is how many
 leave days the trip costs, and that it covers at least one weekend day or
-public holiday. If getting to an airport takes time or money (a three-hour
-bus to Memmingen), tell bridgeday with `--home-access` and it adds the cost
-to the price and moves the after-work departure time accordingly.
+public holiday. Getting to the airport counts too: a three-hour drive to
+Memmingen adds its cost to the price and moves the after-work departure time.
+bridgeday estimates this from the distance, and you can give your own values
+with `--home-access`. Each trip also shows how many hours you actually get at
+the destination.
 
 It is a standalone command-line tool. It runs on your machine, needs no API
 key, and has no AI or natural-language layer.
@@ -31,6 +33,7 @@ key, and has no AI or natural-language layer.
 - [Install](#install)
 - [Examples](#examples)
 - [How leave days are counted](#how-leave-days-are-counted)
+- [Time at the destination](#time-at-the-destination)
 - [Open-jaw and ground connections](#open-jaw-and-ground-connections)
 - [How the search works](#how-the-search-works)
 - [All options](#all-options)
@@ -55,32 +58,33 @@ dependencies are [`flights`](https://pypi.org/project/flights/) (fli),
 ## Examples
 
 The query above, run on 11 December 2026 (abridged). It took 95 seconds with an
-empty cache; running it again takes about a second.
+empty cache; running it again takes about a second. Getting to Nuremberg
+airport is estimated at about 20 minutes and nothing; the other home airports
+at €27–37 and 2½–3½ hours each way, which keeps all ten results in Nuremberg.
 
 ```text
 From NUE (+ MUC, KLV, STR, ERF, FMM, MHG, FRA within 200 km)  to ES (42 airports)
 Departing 2027-01-01 – 2027-03-31  ·  up to 2 leave days  ·  2–6 nights  ·  holidays DE-BY
 Weekday holidays: Fri 1 Jan New Year's Day; Wed 6 Jan Epiphany; Fri 26 Mar Good Friday; Mon 29 Mar Easter Monday
 Workday rules: work ends 17:00, 90 min check-in · back home by 08:30 · leave home from 06:00
+Home access, each way (~ = estimated from distance to NUE): NUE ~€0/~20 min, MUC ~€27/~2h35, KLV ~€30/~2h50,
+STR ~€32/~3h00, ERF ~€32/~3h00, FMM ~€35/~3h15, MHG ~€36/~3h20, FRA ~€37/~3h25
 Open-jaw: home return to the departure airport · destination ≤ 300 km apart
-Re-searched one by one: ALC, VLC, SVQ, AGP, PMI
+Re-searched one by one: VLC, ALC, SVQ, AGP, PMI
 
- # Price  When                     Leave           Outbound                       Return                         Ground
- 1   €46  Fri 29 Jan → Sun 31 Jan  1 day           FMM 06:15 → ALC 08:40          ALC 15:00 → FMM 17:25          —
-          2 nights                 Fri 29          FR2409 Ryanair · direct · €22  FR2408 Ryanair · direct · €24
- 2   €47  Thu 14 Jan → Sat 16 Jan  2 days          FMM 16:30 → ALC 18:55          VLC 12:10 → FMM 14:25          ALC → VLC
-          2 nights                 Thu 14, Fri 15  FR2409 Ryanair · direct · €25  FR1849 Ryanair · direct · €22  ~175 km by land
- 4   €53  Fri 29 Jan → Mon 1 Feb   2 days          NUE 17:25 → VLC 19:50          ALC 20:50 → NUE 23:25          VLC → ALC
-          3 nights                 Fri 29, Mon 1   FR1131 Ryanair · direct · €28  FR7571 Ryanair · direct · €25  ~175 km by land
-10   €67  Fri 19 Feb → Sun 21 Feb  0 days          NUE 19:40 → PMI 21:55          PMI 06:10 → NUE 08:25          —
-          2 nights                                 FR439 Ryanair · direct · €35   FR440 Ryanair · direct · €32
+ # Price      Access  When                        There  Leave           Outbound                       Return                         Ground
+ 1   €53         ~€0  Fri 29 Jan → Mon 1 Feb       73 h  2 days          NUE 17:25 → VLC 19:50          ALC 20:50 → NUE 23:25          VLC → ALC
+             NUE ~20 min  3 nights                 €17/24 h  Fri 29, Mon 1   FR1131 Ryanair · direct · €28  FR7571 Ryanair · direct · €25  ~175 km by land
+ 2   €60         ~€0  Fri 15 Jan → Sun 17 Jan      38 h  1 day           NUE 13:25 → PMI 15:40          PMI 06:10 → NUE 08:25          —
+             NUE ~20 min  2 nights                 €37/24 h  Fri 15          FR452 Ryanair · direct · €41   FR440 Ryanair · direct · €19
+ 4   €67         ~€0  Fri 19 Feb → Sun 21 Feb      32 h  0 days          NUE 19:40 → PMI 21:55          PMI 06:10 → NUE 08:25          —
+             NUE ~20 min  2 nights                 €50/24 h                  FR439 Ryanair · direct · €35   FR440 Ryanair · direct · €32
  …
 
 Best with 0 leave days: €67 · Fri 19 Feb → Sun 21 Feb · NUE → PMI → NUE
-Best with 1 leave day: €46 · Fri 29 Jan → Sun 31 Jan · FMM → ALC → FMM
-Best with 2 leave days: €47 · Thu 14 Jan → Sat 16 Jan · FMM → ALC…VLC → FMM
-Best value: €13.25/day · 4 days for €53 · Fri 29 Jan → Mon 1 Feb · NUE → VLC…ALC → NUE · 2 leave
-139 calendar queries · 20 refinement queries · 119 flight lookups · 256 requests sent, 0 from cache
+Best with 1 leave day: €60 · Fri 15 Jan → Sun 17 Jan · NUE → PMI → NUE
+Best with 2 leave days: €53 · Fri 29 Jan → Mon 1 Feb · NUE → VLC…ALC → NUE
+Best value: €17.42 per 24 h there · 73 h there for €53 · Fri 29 Jan → Mon 1 Feb · NUE → VLC…ALC → NUE · 2 leave
 ```
 
 Flight numbers in the table are clickable links to the Google Flights booking
@@ -93,11 +97,11 @@ More examples:
 # A long weekend in Portugal or Italy in May, no leave at all, nonstop only
 bridgeday --from MUC --to PT,IT --months 2027-05 --leave 0 --max-stops 0
 
-# Specific airports, longer trips, prefer the best price per day away
+# Specific airports, at least 60 hours there, best price per 24 h on the ground first
 bridgeday --from FRA,HHN --to AGP,ALC,VLC --months 2027-04..2027-06 \
-          --leave 3 --min-nights 3 --sort value
+          --leave 3 --min-hours 60 --sort value
 
-# Memmingen is 3 hours and €35 away, Munich 1 hour and €15; work ends at 16:30
+# Your own access times instead of the estimates; work ends at 16:30
 bridgeday --from NUE --home-radius 200 --to ES --months 2027-01..2027-03 --leave 2 \
           --home-access NUE=5:30,FMM=35:180,MUC=15:60 --work-end 16:30
 
@@ -126,10 +130,20 @@ travel to the airport, then need `--checkin-buffer` minutes there (default
 take that day off. On the way back you need to be home by `--arrive-before`
 (default 08:30) to start work, otherwise that day is a leave day too.
 
-The travel time to the airport comes from `--home-access`, per home airport:
-`FMM=35:180` means Memmingen costs €35 each way and is 180 minutes from your
-door. Airports you don't list count as free and 0 minutes away, which is
-optimistic even for your local airport, so list every airport you'd use.
+The cost and travel time between your door and each home airport come from
+`--home-access`: `FMM=35:180` means Memmingen costs €35 each way and is 180
+minutes from your door. For every home airport you don't list, including the
+`--from` airport itself, bridgeday **estimates** them from the straight-line
+distance *d* to your first `--from` airport, which it takes as where you live:
+
+- road distance ≈ *d* × 1.3
+- time = road km at 80 km/h + 20 minutes, rounded to 5 minutes
+- cost = 0.15 per road km, rounded (in `--currency`; meant as euros)
+
+So the `--from` airport itself is ~20 minutes and free, and an airport 180 km
+away is ~3h15 and ~€35 each way. Estimated values are marked with `~` in the
+header and the Access column. They assume you drive; for a train or bus,
+give your own values.
 
 For an outbound flight leaving home airport **A** on date **D1** at time
 **T1**, and a return flight landing at home airport **B** on date **D2** at
@@ -141,7 +155,8 @@ time **T2** (both local times, as printed on the ticket):
 2. Every **workday strictly between D1 and D2** costs 1 leave day.
 3. **D1**, if a workday, costs nothing when
    `T1 − access time to A − check-in buffer ≥ work end`, otherwise 1 day.
-   With the defaults and no access time that is a departure at 18:30 or later.
+   With the defaults and the ~20 minutes estimated for your `--from` airport
+   that is a departure at 18:50 or later.
 4. **D2**, if a workday, costs nothing when
    `T2 + access time from B ≤ arrive-before`, otherwise 1 day.
 5. On **any** day, flights leaving before `--earliest-start` (default 06:00)
@@ -153,7 +168,8 @@ time **T2** (both local times, as printed on the ticket):
 So with `--leave 0` an early Friday flight is simply not an option; with
 `--leave 1` it is, and costs you the Friday.
 
-Examples with Monday–Friday workdays, the default times and no access time:
+Examples with Monday–Friday workdays, the default times and 0 minutes to the
+airport (`--home-access NUE=0:0`):
 
 | Trip | Leave days |
 | --- | --- |
@@ -173,8 +189,8 @@ And with `--home-access FMM=35:180` (3 hours to Memmingen):
 | … → lands Mon 07:00 | 1 (home at 10:00) | |
 
 The access cost is added to every trip's price, for both directions, so a €20
-flight from an airport that costs €35 each way to reach ranks as €90. With
-`--home-access` set, the table shows it in its own **Access** column.
+flight from an airport that costs €35 each way to reach ranks as €90. The
+**Access** column shows the cost and the time each way.
 
 Only dates and wall-clock times are compared, so daylight-saving changes and
 time zones need no special handling. Nights are counted from the outbound
@@ -185,6 +201,22 @@ regional holidays: add `--state` for those).
 
 `--start`/`--end` bound the **departure** day; the return may fall up to
 `--max-nights` after `--end`.
+
+## Time at the destination
+
+The **There** column shows the hours between landing and the return flight's
+departure, which is the time you actually get. A Saturday-late to Monday-early
+trip and a Friday-evening to Sunday-evening trip both span three calendar
+days, but one gives you 30 hours and the other 47. Below it is the total price
+per 24 hours there.
+
+- `--min-hours 40` drops trips with less time than that at the destination.
+- **Best value** in the summary, and `--sort value`, use the price per 24
+  hours at the destination, not per calendar day away.
+
+Hours are computed from the local clock times on the tickets. An open-jaw trip
+across a time-zone border (into Spain, home from Portugal) or over a
+daylight-saving change can be off by an hour.
 
 ## Open-jaw and ground connections
 
@@ -294,7 +326,8 @@ Run `bridgeday --help` for the full list. The most important ones:
 | `--leave` | (required) | Maximum leave days |
 | `--country-holidays`, `--state` | home country | Public holidays, e.g. `DE` + `BY` |
 | `--min-nights`, `--max-nights` | 2, leave + 4 | Trip length |
-| `--home-access` | free, 0 min | Per home airport: `FMM=35:180` = €35 each way, 180 min |
+| `--min-hours` | 0 | Minimum hours at the destination |
+| `--home-access` | estimated | Per home airport: `FMM=35:180` = €35 each way, 180 min |
 | `--work-end` | 17:00 | End of your workday |
 | `--checkin-buffer` | 90 | Minutes at the airport before departure |
 | `--arrive-before` | 08:30 | Be home by this on a workday to start work |
@@ -305,7 +338,7 @@ Run `bridgeday --help` for the full list. The most important ones:
 | `--dest-ground-km` | 300 | Open-jaw at the destination |
 | `--max-stops` | 1 | Stops per direction (0–2) |
 | `--currency`, `--adults` | EUR, 1 | Pricing |
-| `--top`, `--format`, `--sort` | 10, table, price | Output |
+| `--top`, `--format`, `--sort` | 10, table, price | Output; `--sort value` = price per 24 h there |
 | `--config` | | TOML file with any of the above |
 | `--dry-run` | | Show the plan and request count, then stop |
 | `--sweep` | auto | `country` or `airports` (see above) |
@@ -374,6 +407,10 @@ bridgeday --config bridgeday.toml --leave 1   # override one value
   access time per airport (no rush hour, no timetable for the train or bus),
   and the check-in buffer is the same for every airport. Half days off are
   not modelled.
+- **Access estimates are rough**: straight-line distance × 1.3 by car at
+  80 km/h, measured from your first `--from` airport rather than your address,
+  and 0.15 per km whatever the currency. Use `--home-access` for anything that
+  matters, especially public transport and parking.
 - Airports come from OurAirports; only airports marked large or medium with
   scheduled service are used when expanding a country or a radius.
 - Results depend on an unofficial interface that can change or stop working

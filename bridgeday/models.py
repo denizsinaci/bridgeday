@@ -11,6 +11,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any
 
+#: Typical road distance / straight-line distance.
+ROAD_FACTOR = 1.3
+
 
 @dataclass(frozen=True, slots=True)
 class Segment:
@@ -170,6 +173,25 @@ class LeaveBreakdown:
 
 
 @dataclass(frozen=True, slots=True)
+class HomeAccess:
+    """Getting between home and a home airport: cost per direction, minutes.
+
+    ``estimated`` marks values bridgeday derived from the distance, as opposed
+    to values given with ``--home-access``.
+    """
+
+    cost: float = 0.0
+    minutes: int = 0
+    estimated: bool = False
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"cost": self.cost, "minutes": self.minutes, "estimated": self.estimated}
+
+
+NO_ACCESS = HomeAccess()
+
+
+@dataclass(frozen=True, slots=True)
 class GroundTransfer:
     """A land connection between two airports (open-jaw)."""
 
@@ -180,7 +202,7 @@ class GroundTransfer:
     @property
     def road_km_estimate(self) -> int:
         # Straight-line distance times a typical detour factor.
-        return int(self.straight_km * 1.3 / 5 + 0.5) * 5
+        return int(self.straight_km * ROAD_FACTOR / 5 + 0.5) * 5
 
     def describe(self) -> str:
         return f"{self.origin} → {self.destination}, ~{self.road_km_estimate} km by land"
@@ -198,8 +220,8 @@ class GroundTransfer:
 class Trip:
     """A verified getaway: two one-way tickets plus the leave they cost.
 
-    ``access_costs`` is what getting to and from the home airports costs
-    (home → outbound airport, return airport → home), from ``--home-access``.
+    ``access`` is getting to and from the home airports (home → outbound
+    airport, return airport → home), from ``--home-access`` or estimated.
     """
 
     outbound: Leg
@@ -208,7 +230,15 @@ class Trip:
     destination_transfer: GroundTransfer | None = None
     home_transfer: GroundTransfer | None = None
     alternatives: tuple[Trip, ...] = field(default=())
-    access_costs: tuple[float, float] = (0.0, 0.0)
+    access: tuple[HomeAccess, HomeAccess] = (NO_ACCESS, NO_ACCESS)
+
+    @property
+    def access_costs(self) -> tuple[float, float]:
+        return (self.access[0].cost, self.access[1].cost)
+
+    @property
+    def access_estimated(self) -> bool:
+        return any(a.estimated for a in self.access)
 
     @property
     def flight_price(self) -> float:
@@ -244,8 +274,14 @@ class Trip:
         return (self.end - self.start).days + 1
 
     @property
-    def price_per_day(self) -> float:
-        return self.price / max(self.days_away, 1)
+    def hours_at_destination(self) -> float:
+        """Hours between landing and the return departure (local clock times)."""
+        return (self.inbound.departure - self.outbound.arrival).total_seconds() / 3600
+
+    @property
+    def price_per_24h(self) -> float:
+        """Total price per 24 hours on the ground at the destination."""
+        return self.price * 24 / max(self.hours_at_destination, 1.0)
 
     @property
     def is_open_jaw(self) -> bool:
@@ -266,7 +302,12 @@ class Trip:
             "end": self.end.isoformat(),
             "nights": self.nights,
             "days_away": self.days_away,
-            "price_per_day": round(self.price_per_day, 2),
+            "hours_at_destination": round(self.hours_at_destination, 1),
+            "price_per_24h": round(self.price_per_24h, 2),
+            "access": [
+                {"airport": self.outbound.origin, **self.access[0].to_dict()},
+                {"airport": self.inbound.destination, **self.access[1].to_dict()},
+            ],
             "leave": self.leave.to_dict(),
             "outbound": self.outbound.to_dict(),
             "return": self.inbound.to_dict(),

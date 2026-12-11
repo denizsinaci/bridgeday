@@ -28,7 +28,15 @@ from typing import Protocol, TypeVar
 from bridgeday.airports import AirportDB
 from bridgeday.calendar import LeaveRules, feasible_dates, load_public_holidays
 from bridgeday.config import ConfigError, SearchConfig
-from bridgeday.models import DayPrice, GroundTransfer, Leg, Trip
+from bridgeday.models import (
+    NO_ACCESS,
+    ROAD_FACTOR,
+    DayPrice,
+    GroundTransfer,
+    HomeAccess,
+    Leg,
+    Trip,
+)
 from bridgeday.providers.base import Endpoint, FlightProvider, ProviderError, restrict
 
 log = logging.getLogger(__name__)
@@ -41,6 +49,11 @@ RESULTS_PER_DATES = 2
 MAX_VERIFY_ROUNDS = 3
 #: Phase-1 refinement: cheapest candidate date pairs re-searched per destination airport.
 REFINE_DATE_PAIRS = 3
+#: Access estimate for home airports without --home-access: road km is the
+#: straight-line distance from the first --from airport × ROAD_FACTOR.
+ACCESS_SPEED_KMH = 80
+ACCESS_BASE_MINUTES = 20
+ACCESS_COST_PER_KM = 0.15
 #: Consecutive throttling answers after which the search stops early.
 THROTTLE_BREAKER = 8
 
@@ -89,6 +102,10 @@ class SearchPlan:
     holiday_region: str | None
     notes: list[str] = field(default_factory=list)
     refined_airports: list[str] = field(default_factory=list)
+    #: Access cost/time per home airport (given or estimated).
+    access: dict[str, HomeAccess] = field(default_factory=dict)
+    #: Airport the access estimates are measured from (the first --from airport).
+    access_anchor: str | None = None
 
     @property
     def phase1_requests(self) -> int:
@@ -147,6 +164,33 @@ def resolve_homes(config: SearchConfig, db: AirportDB) -> list[str]:
             f"({', '.join(homes)})"
         )
     return homes
+
+
+def estimate_access(straight_km: float) -> HomeAccess:
+    """Rough door-to-airport cost and time for an airport ``straight_km`` from home.
+
+    Road distance ≈ straight line × 1.3; time = road km at 80 km/h + 20 min,
+    rounded to 5 minutes; cost = 0.15 per road km, rounded to whole units.
+    """
+    road_km = max(straight_km, 0.0) * ROAD_FACTOR
+    minutes = road_km / ACCESS_SPEED_KMH * 60 + ACCESS_BASE_MINUTES
+    return HomeAccess(
+        cost=float(int(road_km * ACCESS_COST_PER_KM + 0.5)),
+        minutes=int(minutes / 5 + 0.5) * 5,
+        estimated=True,
+    )
+
+
+def resolve_access(
+    config: SearchConfig, db: AirportDB, homes: Sequence[str]
+) -> dict[str, HomeAccess]:
+    """Access for every home airport: ``--home-access`` values, else an estimate
+    from the distance to the first ``--from`` airport (where you are assumed to live)."""
+    anchor = config.origins[0]
+    return {
+        code: config.home_access.get(code) or estimate_access(db.distance_km(anchor, code))
+        for code in homes
+    }
 
 
 def build_plan(
@@ -212,6 +256,8 @@ def build_plan(
         return_dates=inbound,
         holiday_region=holiday_region,
         notes=notes,
+        access=resolve_access(config, db, homes),
+        access_anchor=config.origins[0],
     )
 
 
@@ -299,6 +345,9 @@ class SearchEngine:
         self._aborted = False
 
     # -- helpers ---------------------------------------------------------------
+
+    def _access(self, airport: str) -> HomeAccess:
+        return self.plan.access.get(airport, NO_ACCESS)
 
     def _run_parallel(
         self, tasks: Sequence[T], fn: Callable[[T], object], phase: str
@@ -496,7 +545,7 @@ class SearchEngine:
         for (home, airport), days in out_grid.items():
             reachable = dest_links.get(airport, frozenset({airport}))
             homes_ok = home_links.get(home, frozenset({home}))
-            out_access = cfg.access(home).cost
+            out_access = self._access(home).cost
             for d1, p1 in days.items():
                 if not cfg.start <= d1 <= cfg.end:
                     continue
@@ -507,7 +556,7 @@ class SearchEngine:
                         continue
                     for origin, back_home, p2 in returns_by_day.get(d2, ()):
                         if origin in reachable and back_home in homes_ok:
-                            access = out_access + cfg.access(back_home).cost
+                            access = out_access + self._access(back_home).cost
                             combos.append(
                                 Candidate(
                                     home, airport, d1, p1, origin, back_home, d2, p2, leave, access
@@ -597,20 +646,21 @@ class SearchEngine:
         lighter on leave than a cheaper one (a Pareto front).
         """
         cfg = self.config
+        min_ground = max(timedelta(hours=cfg.min_hours), timedelta(minutes=1))
         best: dict[int, tuple[float, Leg, Leg]] = {}
         for out in outs:
-            out_access = cfg.access(out.origin)
+            out_access = self._access(out.origin)
             if not self.rules.reachable(out.departure, out_access.minutes):
                 continue  # leaves before you can get to the airport
             for ret in rets:
                 nights = (ret.departure.date() - out.departure.date()).days
                 if not cfg.min_nights <= nights <= cfg.max_nights:
                     continue
-                if ret.departure <= out.arrival:
-                    continue
+                if ret.departure - out.arrival < min_ground:
+                    continue  # also rejects a return leaving before the outbound lands
                 if ret.arrival.date() <= out.departure.date():
                     continue
-                ret_access = cfg.access(ret.destination)
+                ret_access = self._access(ret.destination)
                 leave = self.rules.leave_cost(
                     out.departure, ret.arrival, out_access.minutes, ret_access.minutes
                 )
@@ -636,8 +686,8 @@ class SearchEngine:
                 return None
             return GroundTransfer(a, b, self.db.distance_km(a, b))
 
-        out_access = self.config.access(out.origin)
-        ret_access = self.config.access(ret.destination)
+        out_access = self._access(out.origin)
+        ret_access = self._access(ret.destination)
         return Trip(
             outbound=out,
             inbound=ret,
@@ -646,7 +696,7 @@ class SearchEngine:
             ),
             destination_transfer=transfer(out.destination, ret.origin),
             home_transfer=transfer(ret.destination, out.origin),
-            access_costs=(out_access.cost, ret_access.cost),
+            access=(out_access, ret_access),
         )
 
     # -- orchestration --------------------------------------------------------------
@@ -694,7 +744,7 @@ class SearchEngine:
         best_by_leave: dict[int, Trip] = {}
         for v in sorted(variants, key=lambda t: t.price):
             best_by_leave.setdefault(v.leave.total, v)
-        best_value = min(variants, key=lambda t: (t.price_per_day, t.price), default=None)
+        best_value = min(variants, key=lambda t: (t.price_per_24h, t.price), default=None)
         return SearchResult(
             trips=self.rank(all_trips, sort=self.config.sort)[: self.config.top],
             best_by_leave=dict(sorted(best_by_leave.items())),
@@ -710,7 +760,7 @@ class SearchEngine:
         """Order trips for display, at most ``per_dates`` per (outbound, return) date pair.
 
         ``price`` ranks trips by total price (their cheaper-in-leave alternatives
-        stay attached). ``value`` (price per day away) and ``leave`` (fewest leave
+        stay attached). ``value`` (price per 24 h at the destination) and ``leave`` (fewest leave
         days, then price) rank every variant as a trip of its own.
         """
         if sort == "price":
@@ -718,7 +768,7 @@ class SearchEngine:
         else:
             variants = [replace(v, alternatives=()) for t in trips for v in (t, *t.alternatives)]
             if sort == "value":
-                ordered = sorted(variants, key=lambda t: (t.price_per_day, t.price, t.start))
+                ordered = sorted(variants, key=lambda t: (t.price_per_24h, t.price, t.start))
             elif sort == "leave":
                 ordered = sorted(variants, key=lambda t: (t.leave.total, t.price, t.start))
             else:

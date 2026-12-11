@@ -68,13 +68,19 @@ def test_removed_flags_point_to_replacements(flag, hint):
     assert hint in plain(result.output)
 
 
-def test_access_column_appears_with_home_access():
-    result = runner.invoke(cli.app, [*ARGS, "--top", "3"])
-    assert "Access" not in plain(result.stdout)
-    result = runner.invoke(cli.app, [*ARGS, "--top", "3", "--home-access", "NUE=5:30,MUC=15:60"])
+def test_access_and_hours_columns():
+    wide = {"COLUMNS": "220"}
+    result = runner.invoke(cli.app, [*ARGS, "--top", "3"], env=wide)
+    out = plain(result.stdout)
+    assert "Access" in out and "There" in out and "/24 h" in out
+    assert "(~ = estimated from distance to NUE): NUE ~€0/~20 min, MUC ~€27/~2h35" in out
+    result = runner.invoke(
+        cli.app, [*ARGS, "--top", "3", "--home-access", "NUE=5:30,MUC=15:60"], env=wide
+    )
     assert result.exit_code == 0, result.output
     out = plain(result.stdout)
-    assert "Access" in out and "Home access (each way): NUE €5/30 min, MUC €15/60 min" in out
+    assert "Home access, each way: NUE €5/30 min, MUC €15/1h00" in out
+    assert "~" not in out.split("Home access")[1].splitlines()[0]
 
 
 def test_table_output():

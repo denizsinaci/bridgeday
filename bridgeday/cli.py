@@ -127,8 +127,9 @@ def search(
         "--home-access",
         metavar="AIRPORT=COST:MIN,...",
         help="Cost (each way, in --currency) and minutes from your door to a home airport, "
-        "e.g. [b]FMM=35:180,MUC=15:60[/]. Added to the price and to the workday timing. "
-        "[dim]\\[default: free, 0 min][/]",
+        "e.g. [b]NUE=5:30,FMM=35:180[/]. Added to the price and to the workday timing. "
+        "[dim]\\[default: estimated from the distance to the first --from airport: road km = "
+        "straight line × 1.3, 80 km/h + 20 min, 0.15 per road km][/]",
         rich_help_panel=WHERE,
     ),
     home_ground_km: float | None = typer.Option(
@@ -179,6 +180,14 @@ def search(
         None,
         "--max-nights",
         help="Maximum nights away. [dim]\\[default: leave + 4][/]",
+        rich_help_panel=WHEN,
+    ),
+    min_hours: float | None = typer.Option(
+        None,
+        "--min-hours",
+        metavar="HOURS",
+        help="Minimum hours at the destination, from landing to the return departure. "
+        "[dim]\\[default: 0][/]",
         rich_help_panel=WHEN,
     ),
     leave: int | None = typer.Option(
@@ -277,7 +286,7 @@ def search(
     sort: str | None = typer.Option(
         None,
         "--sort",
-        help="Order results by [b]price[/], [b]value[/] (price per day away) or "
+        help="Order results by [b]price[/], [b]value[/] (price per 24 h at the destination) or "
         "[b]leave[/] (fewest leave days). [dim]\\[default: price][/]",
         rich_help_panel=OUTPUT,
     ),
@@ -387,6 +396,7 @@ def search(
         "months": months,
         "min_nights": min_nights,
         "max_nights": max_nights,
+        "min_hours": min_hours,
         "leave": leave,
         "holiday_country": country_holidays,
         "holiday_state": state,
@@ -506,6 +516,14 @@ def _print_plan(config, plan, db, provider) -> None:  # type: ignore[no-untyped-
     )
     table.add_row("Return dates", f"{len(plan.return_dates)}")
     table.add_row("Holidays", plan.holiday_region or "none")
+    table.add_row(
+        "Home access",
+        "\n".join(
+            f"{code}: {'~' if a.estimated else ''}{a.cost:g} {config.currency}, "
+            f"{'~' if a.estimated else ''}{a.minutes} min each way"
+            for code, a in plan.access.items()
+        ),
+    )
     table.add_row("Phase 1 requests", f"≈{plan.phase1_requests} (before cache)")
     if config.refine_airports:
         table.add_row(

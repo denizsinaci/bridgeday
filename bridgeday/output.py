@@ -16,7 +16,7 @@ from bridgeday import __version__
 from bridgeday.airports import AirportDB
 from bridgeday.calendar import LeaveRules, describe_day
 from bridgeday.config import SearchConfig
-from bridgeday.models import Leg, Trip
+from bridgeday.models import HomeAccess, Leg, Trip
 from bridgeday.search import SearchPlan, SearchResult
 
 DISCLAIMER = (
@@ -103,37 +103,60 @@ def _ground_cell(trip: Trip) -> Text:
     return Text("\n".join(parts) if parts else "—", style="" if parts else "dim")
 
 
+def duration(minutes: int) -> str:
+    """``20 min``, ``3h15``."""
+    if minutes < 60:
+        return f"{minutes} min"
+    hours, rest = divmod(minutes, 60)
+    return f"{hours}h{rest:02d}"
+
+
+def _access_text(access: HomeAccess, currency: str, with_cost: bool = True) -> str:
+    mark = "~" if access.estimated else ""
+    time_part = f"{mark}{duration(access.minutes)}"
+    return f"{mark}{money(access.cost, currency)}/{time_part}" if with_cost else time_part
+
+
 def _access_cell(trip: Trip) -> Text:
-    if not trip.access_cost:
-        return Text("—", style="dim")
-    text = Text(money(trip.access_cost, trip.currency), style="bold")
-    to_airport, from_airport = trip.access_costs
-    text.append(
-        f"\n{trip.outbound.origin} {money(to_airport, trip.currency)}"
-        f" + {trip.inbound.destination} {money(from_airport, trip.currency)}",
-        style="dim",
-    )
+    mark = "~" if trip.access_estimated else ""
+    text = Text(f"{mark}{money(trip.access_cost, trip.currency)}", style="bold")
+    to_airport, from_airport = trip.access
+    out_code, ret_code = trip.outbound.origin, trip.inbound.destination
+    if out_code == ret_code and to_airport == from_airport:
+        detail = f"{out_code} {_access_text(to_airport, trip.currency, False)}"
+    else:
+        detail = (
+            f"{out_code} {_access_text(to_airport, trip.currency, False)} / "
+            f"{ret_code} {_access_text(from_airport, trip.currency, False)}"
+        )
+    text.append(f"\n{detail}", style="dim")
     return text
 
 
-def trips_table(trips: list[Trip], show_access: bool = False) -> Table:
+def _hours_cell(trip: Trip) -> Text:
+    text = Text(f"{trip.hours_at_destination:.0f} h", style="bold")
+    text.append(f"\n{money(round(trip.price_per_24h), trip.currency)}/24 h", style="dim")
+    return text
+
+
+def trips_table(trips: list[Trip]) -> Table:
     table = Table(show_lines=True, header_style="bold cyan", expand=False, pad_edge=False)
     table.add_column("#", justify="right", style="dim")
     table.add_column("Price", justify="right", style="bold green", no_wrap=True)
-    if show_access:
-        table.add_column("Access", justify="right", no_wrap=True)
+    table.add_column("Access", justify="right", no_wrap=True)
     table.add_column("When", no_wrap=True)
+    table.add_column("There", justify="right", no_wrap=True)
     table.add_column("Leave", no_wrap=True)
     table.add_column("Outbound")
     table.add_column("Return")
     table.add_column("Ground")
     for i, trip in enumerate(trips, 1):
-        access = [_access_cell(trip)] if show_access else []
         table.add_row(
             str(i),
             money(trip.price, trip.currency),
-            *access,
+            _access_cell(trip),
             _when_cell(trip),
+            _hours_cell(trip),
             _leave_cell(trip),
             _leg_cell(trip.outbound, show_date=False),
             _leg_cell(trip.inbound, show_date=False),
@@ -177,7 +200,8 @@ def header(config: SearchConfig, plan: SearchPlan, db: AirportDB, rules: LeaveRu
             ("  ·  up to ", "dim"),
             f"{config.leave} leave day" + ("" if config.leave == 1 else "s"),
             ("  ·  ", "dim"),
-            f"{config.min_nights}–{config.max_nights} nights",
+            f"{config.min_nights}–{config.max_nights} nights"
+            + (f", ≥ {config.min_hours:g} h there" if config.min_hours else ""),
             ("  ·  holidays ", "dim"),
             plan.holiday_region or "none",
         ),
@@ -197,16 +221,14 @@ def header(config: SearchConfig, plan: SearchPlan, db: AirportDB, rules: LeaveRu
             f" · leave home from {config.earliest_start:%H:%M}",
         )
     )
-    if config.home_access:
+    if plan.access:
         access = ", ".join(
-            f"{code} {money(a.cost, config.currency)}/{a.minutes} min"
-            for code, a in config.home_access.items()
+            f"{code} {_access_text(a, config.currency)}" for code, a in plan.access.items()
         )
-        lines.append(
-            Text.assemble(
-                ("Home access (each way): ", "dim"), access, ("  · others: free, 0 min", "dim")
-            )
-        )
+        label = "Home access, each way"
+        if any(a.estimated for a in plan.access.values()):
+            label += f" (~ = estimated from distance to {plan.access_anchor})"
+        lines.append(Text.assemble((f"{label}: ", "dim"), access))
     home_rule = (
         "return to the departure airport"
         if config.home_ground_km <= 0
@@ -241,8 +263,9 @@ def summary(result: SearchResult, config: SearchConfig) -> Group:
         lines.append(
             Text.assemble(
                 ("Best value: ", "bold"),
-                f"{money(t.price_per_day, t.currency)}/day · {t.days_away} days for "
-                f"{_trip_line(t)} · {t.leave.total} leave",
+                f"{money(t.price_per_24h, t.currency)} per 24 h there · "
+                f"{t.hours_at_destination:.0f} h there for {_trip_line(t)} · "
+                f"{t.leave.total} leave",
             )
         )
     return Group(*lines)
@@ -271,7 +294,7 @@ def render_table(
     console.print(header(config, result.plan, db, rules))
     console.print()
     if result.trips:
-        console.print(trips_table(result.trips, show_access=bool(config.home_access)))
+        console.print(trips_table(result.trips))
         console.print()
         console.print(summary(result, config))
     else:
@@ -310,6 +333,8 @@ def to_json(result: SearchResult, config: SearchConfig) -> str:
             "return_dates": len(result.plan.return_dates),
             "holiday_region": result.plan.holiday_region,
             "refined_airports": result.plan.refined_airports,
+            "home_access": {k: v.to_dict() for k, v in result.plan.access.items()},
+            "access_estimated_from": result.plan.access_anchor,
             "notes": result.plan.notes,
         },
         "results": [t.to_dict() for t in result.trips],
@@ -339,12 +364,14 @@ CSV_FIELDS = [
     "price",
     "flight_price",
     "access_cost",
+    "access_estimated",
     "currency",
     "start",
     "end",
     "nights",
     "days_away",
-    "price_per_day",
+    "hours_at_destination",
+    "price_per_24h",
     "leave_days",
     "leave_dates",
     "out_from",
@@ -382,12 +409,14 @@ def to_csv(result: SearchResult) -> str:
                 "price": t.price,
                 "flight_price": t.flight_price,
                 "access_cost": t.access_cost,
+                "access_estimated": t.access_estimated,
                 "currency": t.currency,
                 "start": t.start.isoformat(),
                 "end": t.end.isoformat(),
                 "nights": t.nights,
                 "days_away": t.days_away,
-                "price_per_day": round(t.price_per_day, 2),
+                "hours_at_destination": round(t.hours_at_destination, 1),
+                "price_per_24h": round(t.price_per_24h, 2),
                 "leave_days": t.leave.total,
                 "leave_dates": " ".join(d.day.isoformat() for d in t.leave.leave_days),
                 "out_from": o.origin,

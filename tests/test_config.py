@@ -68,7 +68,7 @@ def test_defaults_and_derived_values():
     assert cfg.home_ground_km == 0
     assert cfg.dest_ground_km == 300
     assert cfg.home_access == {}
-    assert cfg.access("NUE") == HomeAccess(cost=0, minutes=0)
+    assert cfg.min_hours == 0
     assert cfg.refine_airports == 5
     assert cfg.max_stops == 1
     assert cfg.top == 10 and cfg.candidates == 40 and cfg.workers == 4
@@ -129,8 +129,8 @@ def test_toml_file_and_cli_precedence(tmp_path: Path):
     assert cfg.work_end == time(16, 0)
     assert cfg.extra_days_off == (date(2027, 2, 15),)
     assert (cfg.dest_ground_km, cfg.home_ground_km) == (250, 120)
-    assert cfg.access("FMM") == HomeAccess(cost=35, minutes=180)
-    assert cfg.access("MUC") == HomeAccess(cost=15, minutes=60)
+    assert cfg.home_access["FMM"] == HomeAccess(cost=35, minutes=180)
+    assert cfg.home_access["MUC"] == HomeAccess(cost=15, minutes=60)
 
 
 def test_home_access_parsing():
@@ -140,15 +140,20 @@ def test_home_access_parsing():
     }
     assert parse_home_access({"STR": [20, 90]}) == {"STR": HomeAccess(cost=20, minutes=90)}
     cfg = build_config({**BASE, "home_access": "FMM=35:180"})
-    assert cfg.access("FMM").minutes == 180
+    assert cfg.home_access["FMM"].minutes == 180
+    assert not cfg.home_access["FMM"].estimated
     for bad, message in [
         ("FMM=35", "COST:MINUTES"),
         ("FMM35:180", "AIRPORT=COST:MINUTES"),
         ("FMMM=1:2", "IATA"),
-        ("FMM=1:2000", "less than or equal"),
+        ("FMM=1:2000", "between 0 and 1440"),
     ]:
         with pytest.raises(ConfigError, match=message):
             parse_home_access(bad)
+    with pytest.raises(ConfigError, match="unknown key"):
+        parse_home_access({"FMM": {"cost": 1, "mins": 2}})
+    with pytest.raises(ConfigError, match="negative"):
+        parse_home_access({"FMM": [-1, 30]})
 
 
 def test_min_nights_raises_default_max_nights():

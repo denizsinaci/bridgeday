@@ -7,8 +7,16 @@ from bridgeday.airports import AirportDB
 from bridgeday.cache import Cache
 from bridgeday.calendar import LeaveRules, load_public_holidays
 from bridgeday.config import ConfigError, build_config
+from bridgeday.models import HomeAccess
 from bridgeday.providers.base import CachingProvider, Endpoint
-from bridgeday.search import Candidate, SearchEngine, build_plan, make_rules
+from bridgeday.search import (
+    Candidate,
+    SearchEngine,
+    build_plan,
+    estimate_access,
+    make_rules,
+    resolve_access,
+)
 
 TODAY = date(2026, 12, 1)
 
@@ -100,7 +108,7 @@ def test_make_rules_defaults_to_home_country(db):
 
 def test_simple_weekend(db):
     legs = [
-        leg("NUE", "PMI", "2027-01-22T18:45", "2027-01-22T20:15", 30),
+        leg("NUE", "PMI", "2027-01-22T19:00", "2027-01-22T20:15", 30),
         leg("PMI", "NUE", "2027-01-24T20:00", "2027-01-24T22:15", 40),
     ]
     engine, _ = make(db, legs)
@@ -116,7 +124,7 @@ def test_simple_weekend(db):
 
 def test_open_jaw_at_destination(db):
     legs = [
-        leg("NUE", "VLC", "2027-01-22T18:45", "2027-01-22T20:30", 20),
+        leg("NUE", "VLC", "2027-01-22T19:00", "2027-01-22T20:30", 20),
         leg("ALC", "NUE", "2027-01-25T06:00", "2027-01-25T08:20", 25),
         leg("VLC", "NUE", "2027-01-25T06:00", "2027-01-25T08:20", 120),
     ]
@@ -130,7 +138,7 @@ def test_open_jaw_at_destination(db):
 
 def test_open_jaw_at_home_needs_home_ground_km(db):
     legs = [
-        leg("MUC", "PMI", "2027-01-22T18:45", "2027-01-22T20:15", 20),
+        leg("MUC", "PMI", "2027-01-22T19:00", "2027-01-22T20:15", 20),
         leg("PMI", "NUE", "2027-01-24T20:00", "2027-01-24T22:15", 20),
     ]
     # Default 0 km: you must come back to the airport you left from.
@@ -144,7 +152,7 @@ def test_open_jaw_at_home_needs_home_ground_km(db):
 
 def test_destination_ground_km_limits_open_jaw(db):
     legs = [
-        leg("NUE", "VLC", "2027-01-22T18:45", "2027-01-22T20:30", 20),
+        leg("NUE", "VLC", "2027-01-22T19:00", "2027-01-22T20:30", 20),
         leg("ALC", "NUE", "2027-01-24T20:00", "2027-01-24T22:20", 25),
     ]
     assert make(db, legs)[0].run().trips[0].price == 45
@@ -153,7 +161,7 @@ def test_destination_ground_km_limits_open_jaw(db):
 
 def test_islands_are_never_combined(db):
     legs = [
-        leg("NUE", "PMI", "2027-01-22T18:45", "2027-01-22T20:15", 10),
+        leg("NUE", "PMI", "2027-01-22T19:00", "2027-01-22T20:15", 10),
         leg("IBZ", "NUE", "2027-01-24T20:00", "2027-01-24T22:15", 10),
         leg("PMI", "NUE", "2027-01-24T20:00", "2027-01-24T22:15", 90),
     ]
@@ -224,14 +232,14 @@ def test_fixture_scenario_ranks_and_diversifies(db):
     for t in result.trips:
         assert t.leave.total <= 2 and t.leave.covers_free_day
     assert result.best_value is not None
-    assert result.best_value.price_per_day == min(
-        v.price_per_day for t in result.trips for v in (t, *t.alternatives)
+    assert result.best_value.price_per_24h == min(
+        v.price_per_24h for t in result.trips for v in (t, *t.alternatives)
     )
 
 
 def test_phase3_falls_back_to_sweep_rows(db):
     legs = [
-        leg("NUE", "PMI", "2027-01-22T18:45", "2027-01-22T20:15", 30),
+        leg("NUE", "PMI", "2027-01-22T19:00", "2027-01-22T20:15", 30),
         leg("PMI", "NUE", "2027-01-24T20:00", "2027-01-24T22:15", 40),
     ]
     provider = FakeProvider(legs, fail_pairs={("NUE", "PMI"), ("PMI", "NUE")})
@@ -289,15 +297,59 @@ def test_access_cost_is_added_and_can_change_the_winner(db):
         leg("PMI", "FMM", "2027-01-25T06:00", "2027-01-25T08:00", 20, "FR4"),
     ]
     common = {"origins": "NUE,FMM", "leave": 1}
-    free = make(db, legs, **common)[0].run()
+    free = make(db, legs, **common, home_access="NUE=0:0,FMM=0:0")[0].run()
     assert free.trips[0].outbound.origin == "FMM" and free.trips[0].price == 40
+
+    # No --home-access: FMM is ~180 km from NUE, so ~€35 and 3h15 each way.
+    estimated = make(db, legs, **common)[0].run()
+    assert estimated.trips[0].outbound.origin == "NUE" and estimated.trips[0].price == 80
+    fmm = next(t for t in estimated.trips if t.outbound.origin == "FMM")
+    assert fmm.access_estimated and fmm.access_cost == 70 and fmm.price == 110
+    assert fmm.leave.total == 1  # lands Mon 08:00, home ~11:15
+
     priced = make(db, legs, **common, home_access="FMM=35:30,NUE=5:30")[0].run()
     best = priced.trips[0]
-    assert best.outbound.origin == "NUE"
+    assert best.outbound.origin == "NUE" and not best.access_estimated
     assert best.flight_price == 80 and best.access_costs == (5, 5) and best.price == 90
     fmm = next(t for t in priced.trips if t.outbound.origin == "FMM")
     assert fmm.access_cost == 70 and fmm.price == 110
     assert fmm.to_dict()["access_cost"] == 70
+
+
+def test_access_estimate_formula():
+    assert estimate_access(0) == HomeAccess(cost=0, minutes=20, estimated=True)
+    # 100 km straight → 130 road km → 97.5 + 20 = 117.5 min → 120, €19.50 → €20.
+    assert estimate_access(100) == HomeAccess(cost=20, minutes=120, estimated=True)
+    assert estimate_access(179.4).minutes == 195
+
+
+def test_access_defaults_are_measured_from_the_first_home_airport(db):
+    cfg = build_config(
+        {
+            "origins": "NUE,MUC",
+            "destinations": "ES",
+            "leave": 1,
+            "months": "2027-01",
+            "home_access": "MUC=15:60",
+        }
+    )
+    access = resolve_access(cfg, db, ["NUE", "MUC", "FMM"])
+    assert access["NUE"] == HomeAccess(cost=0, minutes=20, estimated=True)
+    assert access["MUC"] == HomeAccess(cost=15, minutes=60)  # given values win
+    assert access["FMM"].estimated and access["FMM"].cost == 35  # ~180 km from NUE
+    engine, _ = make(db, [], origins="NUE", home_access="NUE=5:30")
+    assert engine.plan.access == {"NUE": HomeAccess(cost=5, minutes=30)}
+    assert engine.plan.access_anchor == "NUE"
+
+
+def test_default_local_access_moves_the_free_departure(db):
+    legs = [
+        leg("NUE", "PMI", "2027-01-22T18:45", "2027-01-22T21:00", 30),  # Fri
+        leg("PMI", "NUE", "2027-01-24T20:00", "2027-01-24T22:15", 40),
+    ]
+    # ~20 min to NUE: 17:00 + 20 + 90 = 18:50, so 18:45 costs the Friday.
+    assert make(db, legs, leave=0)[0].run().trips == []
+    assert make(db, legs, leave=0, home_access="NUE=0:0")[0].run().trips[0].leave.total == 0
 
 
 def test_access_time_shifts_the_free_departure(db):
@@ -335,7 +387,7 @@ def test_home_access_must_name_home_airports(db):
 
 def _refine_legs():
     return [
-        leg("NUE", "AGP", "2027-01-22T18:45", "2027-01-22T22:00", 25, "FR1"),
+        leg("NUE", "AGP", "2027-01-22T19:00", "2027-01-22T22:00", 25, "FR1"),
         leg("AGP", "NUE", "2027-01-24T20:00", "2027-01-24T23:00", 25, "FR2"),
         # A connection the whole-country search never shows.
         leg("MUC", "AGP", "2027-01-22T19:00", "2027-01-22T23:30", 10, "LH1", stops=1),
@@ -346,14 +398,17 @@ def _refine_legs():
 def test_refinement_finds_connections_the_country_search_misses(db):
     hidden = {("MUC", "AGP"), ("AGP", "MUC")}
     provider = FakeProvider(_refine_legs(), hidden_in_country=hidden)
-    engine, _ = make(db, [], provider=provider, origins="NUE,MUC")
+    no_access = "NUE=0:0,MUC=0:0"
+    engine, _ = make(db, [], provider=provider, origins="NUE,MUC", home_access=no_access)
     result = engine.run()
     assert engine.plan.refined_airports == ["AGP"]
     assert result.stats.refine_tasks == 2  # one outbound date, one return date
     assert result.trips[0].price == 20 and result.trips[0].outbound.origin == "MUC"
 
     provider = FakeProvider(_refine_legs(), hidden_in_country=hidden)
-    off = make(db, [], provider=provider, origins="NUE,MUC", refine_airports=0)[0].run()
+    off = make(
+        db, [], provider=provider, origins="NUE,MUC", home_access=no_access, refine_airports=0
+    )[0].run()
     assert off.stats.refine_tasks == 0
     assert [t.price for t in off.trips] == [50]
 
@@ -362,3 +417,38 @@ def test_refinement_skips_airports_already_searched_alone(db):
     engine, _ = make(db, _refine_legs(), destinations="AGP")
     result = engine.run()
     assert result.stats.refine_tasks == 0 and engine.plan.refined_airports == []
+
+
+# --- time at the destination ----------------------------------------------------------------
+
+
+def _two_trips():
+    return [
+        # Fri evening → Sun evening: lands 21:15, back out Sun 20:00 → 46.75 h.
+        leg("NUE", "PMI", "2027-01-22T19:00", "2027-01-22T21:15", 40, "FR1"),
+        leg("PMI", "NUE", "2027-01-24T20:00", "2027-01-24T22:15", 40, "FR2"),
+        # Sat late → Mon early: lands 23:30, back out Mon 05:30 → 30 h, cheaper.
+        leg("NUE", "AGP", "2027-01-23T20:30", "2027-01-23T23:30", 30, "FR3"),
+        leg("AGP", "NUE", "2027-01-25T05:30", "2027-01-25T08:00", 30, "FR4"),
+    ]
+
+
+def test_hours_at_destination_and_price_per_24h(db):
+    result = make(db, _two_trips(), leave=0)[0].run()
+    by_code = {t.outbound.flight_codes: t for t in result.trips}
+    assert by_code["FR1"].hours_at_destination == pytest.approx(46.75)
+    assert by_code["FR1"].price_per_24h == pytest.approx(80 * 24 / 46.75)
+    assert by_code["FR3"].hours_at_destination == pytest.approx(30)
+    assert by_code["FR3"].to_dict()["hours_at_destination"] == 30.0
+    # Both span 3 calendar days, so per day FR3 (€60) would win; per 24 h on the
+    # ground FR1 (€41) beats FR3 (€48).
+    assert by_code["FR3"].price < by_code["FR1"].price
+    assert result.best_value.outbound.flight_codes == "FR1"
+    ranked = SearchEngine.rank(result.trips, sort="value")
+    assert ranked[0].outbound.flight_codes == "FR1"
+
+
+def test_min_hours_drops_short_stays(db):
+    result = make(db, _two_trips(), leave=0, min_hours=36)[0].run()
+    assert [t.outbound.flight_codes for t in result.trips] == ["FR1"]
+    assert make(db, _two_trips(), leave=0, min_hours=48)[0].run().trips == []
