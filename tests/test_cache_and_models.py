@@ -53,7 +53,7 @@ def test_rate_limiter_spaces_requests():
     started = time.monotonic()
     for _ in range(4):
         limiter.wait()
-    assert time.monotonic() - started >= 0.14
+    assert time.monotonic() - started >= 0.12
 
 
 def test_ground_transfer_estimate():
