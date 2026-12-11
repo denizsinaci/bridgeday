@@ -135,7 +135,9 @@ class BaseProvider:
     ) -> list[DayPrice]:
         out: list[DayPrice] = []
         for day in date_range(start, end):
-            out.extend(cheapest_by_pair(restrict(self.flights(origin, dest, day), origin, dest), day))
+            out.extend(
+                cheapest_by_pair(restrict(self.flights(origin, dest, day), origin, dest), day)
+            )
         return out
 
 

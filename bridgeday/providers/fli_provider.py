@@ -209,8 +209,10 @@ class FliProvider(BaseProvider):
                     if not fli_origins or not fli_dests:
                         return []
         self.limiter.wait()
-        rows = self._page_search(origin, dest, day) if use_page else self._public_search(
-            fli_origins, fli_dests, day
+        rows = (
+            self._page_search(origin, dest, day)
+            if use_page
+            else self._public_search(fli_origins, fli_dests, day)
         )
         legs = []
         for row in rows:
@@ -291,7 +293,9 @@ class FliProvider(BaseProvider):
             for leg in result.legs
         )
         try:
-            booking_url = self._link_builder.build_flight_booking_url(result, currency=self.currency)
+            booking_url = self._link_builder.build_flight_booking_url(
+                result, currency=self.currency
+            )
         except Exception:  # pragma: no cover - URL is a nice-to-have
             booking_url = None
         return Leg(

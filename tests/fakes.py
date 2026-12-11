@@ -12,8 +12,9 @@ from bridgeday.providers.base import BaseProvider, Endpoint, ProviderError
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def leg(origin: str, dest: str, dep: str, arr: str, price: float, code: str = "FR1",
-        stops: int = 0) -> Leg:
+def leg(
+    origin: str, dest: str, dep: str, arr: str, price: float, code: str = "FR1", stops: int = 0
+) -> Leg:
     departure, arrival = datetime.fromisoformat(dep), datetime.fromisoformat(arr)
     airline, number = code[:2], code[2:]
     return Leg(
@@ -49,9 +50,15 @@ class FakeProvider(BaseProvider):
     name = "fake"
     max_airports_per_side = 10
 
-    def __init__(self, legs: list[Leg], countries: tuple[str, ...] = ("ES", "PT"),
-                 area_limit: int | None = None, fail_pairs: set[tuple[str, str]] | None = None,
-                 throttle: bool = False, per_side: int = 10):
+    def __init__(
+        self,
+        legs: list[Leg],
+        countries: tuple[str, ...] = ("ES", "PT"),
+        area_limit: int | None = None,
+        fail_pairs: set[tuple[str, str]] | None = None,
+        throttle: bool = False,
+        per_side: int = 10,
+    ):
         self.legs = legs
         self.countries = countries
         self.area_limit = area_limit
@@ -67,13 +74,16 @@ class FakeProvider(BaseProvider):
         self.calls.append((origin.key, dest.key, day))
         if self.throttle:
             raise ProviderError("throttled", throttled=True)
-        single = len(origin.airports) == 1 and len(dest.airports) == 1 and not (
-            origin.country or dest.country
+        single = (
+            len(origin.airports) == 1
+            and len(dest.airports) == 1
+            and not (origin.country or dest.country)
         )
         if single and (origin.airports[0], dest.airports[0]) in self.fail_pairs:
             raise ProviderError("boom")
         found = [
-            leg for leg in self.legs
+            leg
+            for leg in self.legs
             if leg.departure.date() == day and leg.origin in origin and leg.destination in dest
         ]
         if not single and self.area_limit is not None:

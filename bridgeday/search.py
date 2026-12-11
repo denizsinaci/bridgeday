@@ -21,7 +21,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from typing import Protocol, TypeVar
 
@@ -66,6 +66,11 @@ class SearchAborted(RuntimeError):
     """Raised when the provider keeps refusing requests."""
 
 
+def today() -> date:
+    """The current date (a seam for tests)."""
+    return date.today()
+
+
 # ---------------------------------------------------------------------------
 # Planning
 # ---------------------------------------------------------------------------
@@ -97,7 +102,10 @@ def make_rules(config: SearchConfig, db: AirportDB) -> tuple[LeaveRules, str | N
     """Leave rules for the configured calendar. Returns the rules and a region label."""
     country = config.holiday_country
     if country is None:
-        country = db.get(config.origins[0]).country  # default: the home airport's country
+        home = config.origins[0]
+        if home not in db:
+            raise ConfigError(f"Unknown home airport {home!r}")
+        country = db.get(home).country  # default: the home airport's country
     years = range(config.start.year, config.return_window_end.year + 1)
     holidays = load_public_holidays(country, config.holiday_state, years)
     region = f"{country}-{config.holiday_state}" if config.holiday_state else country
@@ -130,10 +138,13 @@ def build_plan(
     provider: FlightProvider,
     rules: LeaveRules,
     holiday_region: str | None = None,
-    today: date | None = None,
+    on: date | None = None,
 ) -> SearchPlan:
-    """Resolve airports and dates and decide how phase 1 will query the provider."""
-    today = today or date.today()
+    """Resolve airports and dates and decide how phase 1 will query the provider.
+
+    ``on`` is the current date (defaults to :func:`today`); past dates are skipped.
+    """
+    now = on or today()
     notes: list[str] = []
     homes = resolve_homes(config, db)
     per_side = max(provider.max_airports_per_side, 1)
@@ -167,7 +178,7 @@ def build_plan(
     dest_endpoints.extend(Endpoint(tuple(c)) for c in chunked(loose_airports, per_side))
     home_endpoints = [Endpoint(tuple(c)) for c in chunked(homes, per_side)]
 
-    start = max(config.start, today)
+    start = max(config.start, now)
     if start > config.end:
         raise ConfigError("The travel window is entirely in the past")
     if start > config.start:
@@ -364,7 +375,8 @@ class SearchEngine:
         # A whole-country search that found nothing at all is suspicious (e.g. an
         # outdated place ID): redo that country airport by airport.
         retry = [
-            ep for ep in self.plan.dest_endpoints
+            ep
+            for ep in self.plan.dest_endpoints
             if ep.country and not found_per_endpoint[ep.key] and not failed_per_endpoint[ep.key]
         ]
         if retry and not self._aborted:
@@ -467,7 +479,8 @@ class SearchEngine:
         if error is not None and not options:
             raise error
         return [
-            leg for leg in options.values()
+            leg
+            for leg in options.values()
             if leg.departure.date() == day and leg.stops <= self.config.max_stops
         ]
 
@@ -592,7 +605,7 @@ class SearchEngine:
             best_by_leave.setdefault(v.leave.total, v)
         best_value = min(variants, key=lambda t: (t.price_per_day, t.price), default=None)
         return SearchResult(
-            trips=self.rank(all_trips)[: self.config.top],
+            trips=self.rank(all_trips, sort=self.config.sort)[: self.config.top],
             best_by_leave=dict(sorted(best_by_leave.items())),
             best_value=best_value,
             plan=self.plan,
@@ -600,8 +613,25 @@ class SearchEngine:
         )
 
     @staticmethod
-    def rank(trips: Sequence[Trip], per_dates: int = RESULTS_PER_DATES) -> list[Trip]:
-        ordered = sorted(trips, key=lambda t: (t.price, t.leave.total, t.start))
+    def rank(
+        trips: Sequence[Trip], sort: str = "price", per_dates: int = RESULTS_PER_DATES
+    ) -> list[Trip]:
+        """Order trips for display, at most ``per_dates`` per (outbound, return) date pair.
+
+        ``price`` ranks trips by total price (their cheaper-in-leave alternatives
+        stay attached). ``value`` (price per day away) and ``leave`` (fewest leave
+        days, then price) rank every variant as a trip of its own.
+        """
+        if sort == "price":
+            ordered = sorted(trips, key=lambda t: (t.price, t.leave.total, t.start))
+        else:
+            variants = [replace(v, alternatives=()) for t in trips for v in (t, *t.alternatives)]
+            if sort == "value":
+                ordered = sorted(variants, key=lambda t: (t.price_per_day, t.price, t.start))
+            elif sort == "leave":
+                ordered = sorted(variants, key=lambda t: (t.leave.total, t.price, t.start))
+            else:
+                raise ValueError(f"unknown sort order {sort!r}")
         shown: list[Trip] = []
         per: dict[tuple[date, date], int] = defaultdict(int)
         for trip in ordered:

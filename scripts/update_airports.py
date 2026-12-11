@@ -18,12 +18,14 @@ TARGET = Path(__file__).resolve().parent.parent / "bridgeday" / "data" / "airpor
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--from-file", type=Path, help="use a local copy of OurAirports airports.csv")
+    parser.add_argument(
+        "--from-file", type=Path, help="use a local copy of OurAirports airports.csv"
+    )
     args = parser.parse_args()
     if args.from_file:
         raw = args.from_file.read_text(encoding="utf-8")
     else:
-        with urllib.request.urlopen(OURAIRPORTS_URL, timeout=60) as response:  # noqa: S310
+        with urllib.request.urlopen(OURAIRPORTS_URL, timeout=60) as response:
             raw = response.read().decode("utf-8")
     rows = trim_ourairports(raw)
     write_trimmed(rows, TARGET)

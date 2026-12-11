@@ -97,7 +97,7 @@ def download_airports(dest: Path, url: str = OURAIRPORTS_URL, timeout: float = 6
     """Download OurAirports, trim it and store it at ``dest``. Returns the row count."""
     import urllib.request
 
-    with urllib.request.urlopen(url, timeout=timeout) as response:  # noqa: S310 (fixed https URL)
+    with urllib.request.urlopen(url, timeout=timeout) as response:
         raw = response.read().decode("utf-8")
     rows = trim_ourairports(raw)
     if len(rows) < 1000:  # sanity check against an error page
@@ -195,7 +195,8 @@ class AirportDB:
     def in_country(self, country: str, commercial_only: bool = True) -> list[Airport]:
         country = country.upper()
         found = [
-            a for a in self.by_iata.values()
+            a
+            for a in self.by_iata.values()
             if a.country == country and (a.is_commercial or not commercial_only)
         ]
         # Large airports first, then alphabetical: a stable, sensible order for chunking.

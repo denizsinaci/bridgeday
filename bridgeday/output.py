@@ -46,8 +46,11 @@ def _leg_cell(leg: Leg, show_date: bool) -> Text:
     if days:
         arrival_day = f" (+{days})"
     text = Text()
-    text.append(f"{when}{leg.origin} {leg.departure:%H:%M} → {leg.destination} "
-                f"{leg.arrival:%H:%M}{arrival_day}", style="bold")
+    text.append(
+        f"{when}{leg.origin} {leg.departure:%H:%M} → {leg.destination} "
+        f"{leg.arrival:%H:%M}{arrival_day}",
+        style="bold",
+    )
     text.append("\n")
     flights = leg.flight_codes or "?"
     if leg.booking_url:
@@ -65,6 +68,8 @@ def _leave_cell(trip: Trip) -> Text:
         days = ", ".join(f"{describe_day(d.day)[:3]} {d.day.day}" for d in trip.leave.leave_days)
         text.append(f"\n{days}", style="dim")
     for alt in trip.alternatives:
+        if alt.price > 2 * trip.price:
+            continue  # still listed in JSON output; too pricey to be worth a table line
         n = alt.leave.total
         text.append(
             f"\nor {money(alt.price, alt.currency)} with {n} day" + ("" if n == 1 else "s"),
@@ -76,8 +81,11 @@ def _leave_cell(trip: Trip) -> Text:
 def _when_cell(trip: Trip) -> Text:
     text = Text(f"{describe_day(trip.start)} → {describe_day(trip.end)}", style="bold")
     extras = [f"{trip.nights} night" + ("" if trip.nights == 1 else "s")]
-    holidays = [f.reason.removeprefix("holiday: ") for f in trip.leave.free_days
-                if f.reason.startswith("holiday:")]
+    holidays = [
+        f.reason.removeprefix("holiday: ")
+        for f in trip.leave.free_days
+        if f.reason.startswith("holiday:")
+    ]
     if holidays:
         extras.append(", ".join(dict.fromkeys(holidays)))
     text.append("\n" + " · ".join(extras), style="dim")
@@ -125,8 +133,10 @@ def _route(trip: Trip) -> str:
 
 
 def _trip_line(trip: Trip) -> str:
-    return (f"{money(trip.price, trip.currency)} · {describe_day(trip.start)} → "
-            f"{describe_day(trip.end)} · {_route(trip)}")
+    return (
+        f"{money(trip.price, trip.currency)} · {describe_day(trip.start)} → "
+        f"{describe_day(trip.end)} · {_route(trip)}"
+    )
 
 
 def header(config: SearchConfig, plan: SearchPlan, db: AirportDB, rules: LeaveRules) -> Group:
@@ -145,14 +155,19 @@ def header(config: SearchConfig, plan: SearchPlan, db: AirportDB, rules: LeaveRu
         Text.assemble(("bridgeday ", "bold magenta"), (f"v{__version__}", "dim")),
         Text.assemble(("From ", "dim"), home, ("  to ", "dim"), ", ".join(dests)),
         Text.assemble(
-            ("Departing ", "dim"), f"{config.start.isoformat()} – {config.end.isoformat()}",
-            ("  ·  up to ", "dim"), f"{config.leave} leave day" + ("" if config.leave == 1 else "s"),
-            ("  ·  ", "dim"), f"{config.min_nights}–{config.max_nights} nights",
-            ("  ·  holidays ", "dim"), plan.holiday_region or "none",
+            ("Departing ", "dim"),
+            f"{config.start.isoformat()} – {config.end.isoformat()}",
+            ("  ·  up to ", "dim"),
+            f"{config.leave} leave day" + ("" if config.leave == 1 else "s"),
+            ("  ·  ", "dim"),
+            f"{config.min_nights}–{config.max_nights} nights",
+            ("  ·  holidays ", "dim"),
+            plan.holiday_region or "none",
         ),
     ]
     in_window = [
-        f"{describe_day(d)} {name}" for d, name in sorted(rules.holidays.items())
+        f"{describe_day(d)} {name}"
+        for d, name in sorted(rules.holidays.items())
         if config.start <= d <= config.return_window_end and d.weekday() in rules.workdays
     ]
     if in_window:
@@ -173,17 +188,19 @@ def summary(result: SearchResult, config: SearchConfig) -> Group:
             lines.append(Text.assemble((label, "bold"), _trip_line(trip)))
     if result.best_value:
         t = result.best_value
-        lines.append(Text.assemble(
-            ("Best value: ", "bold"),
-            f"{money(t.price_per_day, t.currency)}/day · {t.days_away} days for "
-            f"{_trip_line(t)} · {t.leave.total} leave",
-        ))
+        lines.append(
+            Text.assemble(
+                ("Best value: ", "bold"),
+                f"{money(t.price_per_day, t.currency)}/day · {t.days_away} days for "
+                f"{_trip_line(t)} · {t.leave.total} leave",
+            )
+        )
     return Group(*lines)
 
 
 def stats_line(result: SearchResult) -> Text:
     s = result.stats
-    minutes, seconds = divmod(int(round(s.seconds)), 60)
+    minutes, seconds = divmod(round(s.seconds), 60)
     took = f"{minutes}m{seconds:02d}s" if minutes else f"{seconds}s"
     return Text(
         f"{s.phase1_tasks} calendar queries · {s.phase3_tasks} flight lookups · "
@@ -208,8 +225,12 @@ def render_table(
         console.print(summary(result, config))
     else:
         console.print(Text("No trips found that fit the leave budget.", style="bold yellow"))
-        console.print(Text("Try more leave days, a longer window, more destinations, or "
-                           "--max-stops 2.", style="dim"))
+        console.print(
+            Text(
+                "Try more leave days, a longer window, more destinations, or --max-stops 2.",
+                style="dim",
+            )
+        )
     for warning in result.stats.warnings:
         console.print(Text(f"⚠ {warning}", style="yellow"))
     console.print(stats_line(result))
@@ -260,11 +281,36 @@ def to_json(result: SearchResult, config: SearchConfig) -> str:
 
 
 CSV_FIELDS = [
-    "rank", "price", "currency", "start", "end", "nights", "days_away", "price_per_day",
-    "leave_days", "leave_dates", "out_from", "out_to", "out_departure", "out_arrival",
-    "out_flights", "out_airline", "out_stops", "out_price", "ret_from", "ret_to",
-    "ret_departure", "ret_arrival", "ret_flights", "ret_airline", "ret_stops", "ret_price",
-    "destination_transfer_km", "home_transfer_km", "out_url", "ret_url",
+    "rank",
+    "price",
+    "currency",
+    "start",
+    "end",
+    "nights",
+    "days_away",
+    "price_per_day",
+    "leave_days",
+    "leave_dates",
+    "out_from",
+    "out_to",
+    "out_departure",
+    "out_arrival",
+    "out_flights",
+    "out_airline",
+    "out_stops",
+    "out_price",
+    "ret_from",
+    "ret_to",
+    "ret_departure",
+    "ret_arrival",
+    "ret_flights",
+    "ret_airline",
+    "ret_stops",
+    "ret_price",
+    "destination_transfer_km",
+    "home_transfer_km",
+    "out_url",
+    "ret_url",
 ]
 
 
@@ -274,26 +320,40 @@ def to_csv(result: SearchResult) -> str:
     writer.writeheader()
     for rank, t in enumerate(result.trips, 1):
         o, r = t.outbound, t.inbound
-        writer.writerow({
-            "rank": rank, "price": t.price, "currency": t.currency,
-            "start": t.start.isoformat(), "end": t.end.isoformat(), "nights": t.nights,
-            "days_away": t.days_away, "price_per_day": round(t.price_per_day, 2),
-            "leave_days": t.leave.total,
-            "leave_dates": " ".join(d.day.isoformat() for d in t.leave.leave_days),
-            "out_from": o.origin, "out_to": o.destination,
-            "out_departure": o.departure.isoformat(timespec="minutes"),
-            "out_arrival": o.arrival.isoformat(timespec="minutes"),
-            "out_flights": o.flight_codes, "out_airline": o.airline, "out_stops": o.stops,
-            "out_price": o.price,
-            "ret_from": r.origin, "ret_to": r.destination,
-            "ret_departure": r.departure.isoformat(timespec="minutes"),
-            "ret_arrival": r.arrival.isoformat(timespec="minutes"),
-            "ret_flights": r.flight_codes, "ret_airline": r.airline, "ret_stops": r.stops,
-            "ret_price": r.price,
-            "destination_transfer_km": (
-                t.destination_transfer.road_km_estimate if t.destination_transfer else ""
-            ),
-            "home_transfer_km": t.home_transfer.road_km_estimate if t.home_transfer else "",
-            "out_url": o.booking_url or "", "ret_url": r.booking_url or "",
-        })
+        writer.writerow(
+            {
+                "rank": rank,
+                "price": t.price,
+                "currency": t.currency,
+                "start": t.start.isoformat(),
+                "end": t.end.isoformat(),
+                "nights": t.nights,
+                "days_away": t.days_away,
+                "price_per_day": round(t.price_per_day, 2),
+                "leave_days": t.leave.total,
+                "leave_dates": " ".join(d.day.isoformat() for d in t.leave.leave_days),
+                "out_from": o.origin,
+                "out_to": o.destination,
+                "out_departure": o.departure.isoformat(timespec="minutes"),
+                "out_arrival": o.arrival.isoformat(timespec="minutes"),
+                "out_flights": o.flight_codes,
+                "out_airline": o.airline,
+                "out_stops": o.stops,
+                "out_price": o.price,
+                "ret_from": r.origin,
+                "ret_to": r.destination,
+                "ret_departure": r.departure.isoformat(timespec="minutes"),
+                "ret_arrival": r.arrival.isoformat(timespec="minutes"),
+                "ret_flights": r.flight_codes,
+                "ret_airline": r.airline,
+                "ret_stops": r.stops,
+                "ret_price": r.price,
+                "destination_transfer_km": (
+                    t.destination_transfer.road_km_estimate if t.destination_transfer else ""
+                ),
+                "home_transfer_km": t.home_transfer.road_km_estimate if t.home_transfer else "",
+                "out_url": o.booking_url or "",
+                "ret_url": r.booking_url or "",
+            }
+        )
     return buf.getvalue()

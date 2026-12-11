@@ -44,7 +44,10 @@ def test_parse_workdays():
 
 def test_parse_dates_and_ranges():
     assert parse_dates("2027-02-15, 2027-03-01..2027-03-03") == [
-        date(2027, 2, 15), date(2027, 3, 1), date(2027, 3, 2), date(2027, 3, 3)
+        date(2027, 2, 15),
+        date(2027, 3, 1),
+        date(2027, 3, 2),
+        date(2027, 3, 3),
     ]
     assert split_list(["a", " b ", ""]) == ["a", "b"]
 

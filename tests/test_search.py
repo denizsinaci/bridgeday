@@ -19,13 +19,19 @@ def db() -> AirportDB:
 
 
 def make(db, legs, provider=None, rules=None, **overrides):
-    values = {"origins": "NUE", "destinations": "ES", "leave": 2,
-              "start": "2027-01-18", "end": "2027-01-31", "workers": 2}
+    values = {
+        "origins": "NUE",
+        "destinations": "ES",
+        "leave": 2,
+        "start": "2027-01-18",
+        "end": "2027-01-31",
+        "workers": 2,
+    }
     values.update(overrides)
     cfg = build_config(values)
     rules = rules or LeaveRules()
     provider = provider or FakeProvider(legs)
-    plan = build_plan(cfg, db, provider, rules, today=TODAY)
+    plan = build_plan(cfg, db, provider, rules, on=TODAY)
     return SearchEngine(cfg, provider, db, rules, plan), provider
 
 
@@ -69,13 +75,20 @@ def test_plan_skips_impossible_dates(db):
 
 
 def test_make_rules_defaults_to_home_country(db):
-    cfg = build_config({"origins": "NUE", "destinations": "ES", "leave": 1,
-                        "months": "2027-01"})
+    cfg = build_config({"origins": "NUE", "destinations": "ES", "leave": 1, "months": "2027-01"})
     rules, region = make_rules(cfg, db)
     assert region == "DE"
     assert date(2027, 1, 1) in rules.holidays and date(2027, 1, 6) not in rules.holidays
-    cfg = build_config({"origins": "NUE", "destinations": "ES", "leave": 1,
-                        "months": "2027-01", "holiday_country": "DE", "holiday_state": "BY"})
+    cfg = build_config(
+        {
+            "origins": "NUE",
+            "destinations": "ES",
+            "leave": 1,
+            "months": "2027-01",
+            "holiday_country": "DE",
+            "holiday_state": "BY",
+        }
+    )
     rules, region = make_rules(cfg, db)
     assert region == "DE-BY" and date(2027, 1, 6) in rules.holidays
 

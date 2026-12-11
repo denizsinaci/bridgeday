@@ -113,14 +113,17 @@ class LeaveRules:
             if day == d1:
                 if departure.time() < self.depart_after:
                     leave.append(
-                        LeaveDay(day, f"outbound departs {departure:%H:%M}, before "
-                                      f"{self.depart_after:%H:%M}")
+                        LeaveDay(
+                            day,
+                            f"outbound departs {departure:%H:%M}, before {self.depart_after:%H:%M}",
+                        )
                     )
             elif day == d2:
                 if arrival.time() > self.arrive_before:
                     leave.append(
-                        LeaveDay(day, f"return lands {arrival:%H:%M}, after "
-                                      f"{self.arrive_before:%H:%M}")
+                        LeaveDay(
+                            day, f"return lands {arrival:%H:%M}, after {self.arrive_before:%H:%M}"
+                        )
                     )
             else:
                 leave.append(LeaveDay(day, "workday away"))
@@ -134,8 +137,11 @@ class LeaveRules:
         Assumes the boundary days can be free (evening departure, early
         arrival), so only workdays strictly inside the trip count.
         """
-        return sum(1 for day in date_range(d1 + timedelta(days=1), d2 - timedelta(days=1))
-                   if self.is_workday(day))
+        return sum(
+            1
+            for day in date_range(d1 + timedelta(days=1), d2 - timedelta(days=1))
+            if self.is_workday(day)
+        )
 
     def pessimistic_leave(self, d1: date, d2: date) -> int:
         """Upper bound: every workday from ``d1`` to ``d2`` inclusive costs a day."""

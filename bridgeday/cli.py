@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
-from typing import Optional
 
 import typer
 from rich.console import Console
@@ -101,108 +100,216 @@ def _make_provider(config, use_cache: bool):  # type: ignore[no-untyped-def]
     ),
 )
 def search(
-    origins: Optional[str] = typer.Option(
-        None, "--from", "-f", help="Home airport(s), e.g. [b]NUE[/] or [b]NUE,MUC[/].",
-        rich_help_panel=WHERE),
-    home_radius: Optional[float] = typer.Option(
-        None, "--home-radius", metavar="KM",
+    origins: str | None = typer.Option(
+        None,
+        "--from",
+        "-f",
+        help="Home airport(s), e.g. [b]NUE[/] or [b]NUE,MUC[/].",
+        rich_help_panel=WHERE,
+    ),
+    home_radius: float | None = typer.Option(
+        None,
+        "--home-radius",
+        metavar="KM",
         help="Also fly from commercial airports within this distance of each home airport. "
-             "[dim]\\[default: 0][/]", rich_help_panel=WHERE),
-    destinations: Optional[str] = typer.Option(
-        None, "--to", "-t",
+        "[dim]\\[default: 0][/]",
+        rich_help_panel=WHERE,
+    ),
+    destinations: str | None = typer.Option(
+        None,
+        "--to",
+        "-t",
         help="Country code ([b]ES[/]) and/or airports ([b]AGP,ALC,VLC[/]).",
-        rich_help_panel=WHERE),
-    max_ground_km: Optional[float] = typer.Option(
-        None, "--max-ground-km", metavar="KM",
+        rich_help_panel=WHERE,
+    ),
+    max_ground_km: float | None = typer.Option(
+        None,
+        "--max-ground-km",
+        metavar="KM",
         help="Max straight-line distance for open-jaw: between the arrival and return airport "
-             "at the destination, and between the two home airports. [dim]\\[default: 300][/]",
-        rich_help_panel=WHERE),
-    start: Optional[str] = typer.Option(
-        None, "--start", metavar="YYYY-MM-DD", help="First possible departure date.",
-        rich_help_panel=WHEN),
-    end: Optional[str] = typer.Option(
-        None, "--end", metavar="YYYY-MM-DD",
-        help="Last possible departure date (the return may be later).", rich_help_panel=WHEN),
-    months: Optional[str] = typer.Option(
-        None, "--months", metavar="YYYY-MM..YYYY-MM",
-        help="Shortcut for --start/--end, e.g. [b]2027-01..2027-03[/].", rich_help_panel=WHEN),
-    min_nights: Optional[int] = typer.Option(
-        None, "--min-nights", help="Minimum nights away. [dim]\\[default: 1][/]",
-        rich_help_panel=WHEN),
-    max_nights: Optional[int] = typer.Option(
-        None, "--max-nights", help="Maximum nights away. [dim]\\[default: leave + 4][/]",
-        rich_help_panel=WHEN),
-    leave: Optional[int] = typer.Option(
-        None, "--leave", "-l", help="Maximum leave days you are willing to take. [b]Required.[/]",
-        rich_help_panel=LEAVE),
-    country_holidays: Optional[str] = typer.Option(
-        None, "--country-holidays", metavar="CC",
+        "at the destination, and between the two home airports. [dim]\\[default: 300][/]",
+        rich_help_panel=WHERE,
+    ),
+    start: str | None = typer.Option(
+        None,
+        "--start",
+        metavar="YYYY-MM-DD",
+        help="First possible departure date.",
+        rich_help_panel=WHEN,
+    ),
+    end: str | None = typer.Option(
+        None,
+        "--end",
+        metavar="YYYY-MM-DD",
+        help="Last possible departure date (the return may be later).",
+        rich_help_panel=WHEN,
+    ),
+    months: str | None = typer.Option(
+        None,
+        "--months",
+        metavar="YYYY-MM..YYYY-MM",
+        help="Shortcut for --start/--end, e.g. [b]2027-01..2027-03[/].",
+        rich_help_panel=WHEN,
+    ),
+    min_nights: int | None = typer.Option(
+        None,
+        "--min-nights",
+        help="Minimum nights away. [dim]\\[default: 1][/]",
+        rich_help_panel=WHEN,
+    ),
+    max_nights: int | None = typer.Option(
+        None,
+        "--max-nights",
+        help="Maximum nights away. [dim]\\[default: leave + 4][/]",
+        rich_help_panel=WHEN,
+    ),
+    leave: int | None = typer.Option(
+        None,
+        "--leave",
+        "-l",
+        help="Maximum leave days you are willing to take. [b]Required.[/]",
+        rich_help_panel=LEAVE,
+    ),
+    country_holidays: str | None = typer.Option(
+        None,
+        "--country-holidays",
+        metavar="CC",
         help="Country for public holidays. [dim]\\[default: country of the first home airport][/]",
-        rich_help_panel=LEAVE),
-    state: Optional[str] = typer.Option(
-        None, "--state", help="Subdivision for regional holidays, e.g. [b]BY[/] (Bavaria).",
-        rich_help_panel=LEAVE),
-    depart_after: Optional[str] = typer.Option(
-        None, "--depart-after", metavar="HH:MM",
+        rich_help_panel=LEAVE,
+    ),
+    state: str | None = typer.Option(
+        None,
+        "--state",
+        help="Subdivision for regional holidays, e.g. [b]BY[/] (Bavaria).",
+        rich_help_panel=LEAVE,
+    ),
+    depart_after: str | None = typer.Option(
+        None,
+        "--depart-after",
+        metavar="HH:MM",
         help="On a workday, leaving at/after this time costs no leave. [dim]\\[default: 17:30][/]",
-        rich_help_panel=LEAVE),
-    arrive_before: Optional[str] = typer.Option(
-        None, "--arrive-before", metavar="HH:MM",
-        help="On a workday, landing at/before this time costs no leave. "
-             "[dim]\\[default: 08:30][/]", rich_help_panel=LEAVE),
-    workdays: Optional[str] = typer.Option(
-        None, "--workdays", help="Your working days, e.g. [b]mon-fri[/] or [b]mon,tue,thu[/].",
-        rich_help_panel=LEAVE),
-    extra_days_off: Optional[str] = typer.Option(
-        None, "--extra-days-off", metavar="DATES",
+        rich_help_panel=LEAVE,
+    ),
+    arrive_before: str | None = typer.Option(
+        None,
+        "--arrive-before",
+        metavar="HH:MM",
+        help="On a workday, landing at/before this time costs no leave. [dim]\\[default: 08:30][/]",
+        rich_help_panel=LEAVE,
+    ),
+    workdays: str | None = typer.Option(
+        None,
+        "--workdays",
+        help="Your working days, e.g. [b]mon-fri[/] or [b]mon,tue,thu[/].",
+        rich_help_panel=LEAVE,
+    ),
+    extra_days_off: str | None = typer.Option(
+        None,
+        "--extra-days-off",
+        metavar="DATES",
         help="Dates you already have off, e.g. [b]2027-02-15,2027-03-01..2027-03-03[/].",
-        rich_help_panel=LEAVE),
-    max_stops: Optional[int] = typer.Option(
-        None, "--max-stops", help="Maximum stops per direction (0-2). [dim]\\[default: 1][/]",
-        rich_help_panel=FLIGHTS),
-    currency: Optional[str] = typer.Option(
-        None, "--currency", help="Price currency. [dim]\\[default: EUR][/]",
-        rich_help_panel=FLIGHTS),
-    adults: Optional[int] = typer.Option(
-        None, "--adults", help="Number of adult travellers. [dim]\\[default: 1][/]",
-        rich_help_panel=FLIGHTS),
-    top: Optional[int] = typer.Option(
-        None, "--top", "-n", help="Number of results. [dim]\\[default: 10][/]",
-        rich_help_panel=OUTPUT),
-    output_format: Optional[str] = typer.Option(
-        None, "--format", help="[b]table[/], [b]json[/] or [b]csv[/]. [dim]\\[default: table][/]",
-        rich_help_panel=OUTPUT),
-    config_file: Optional[Path] = typer.Option(
-        None, "--config", "-c", exists=False, dir_okay=False,
-        help="TOML file with any of these options (flags override it).", rich_help_panel=MISC),
-    candidates: Optional[int] = typer.Option(
-        None, "--candidates", help="Trips verified with real flights per round. "
-                                   "[dim]\\[default: 40][/]", rich_help_panel=MISC),
-    workers: Optional[int] = typer.Option(
-        None, "--workers", help="Concurrent requests (1-8). [dim]\\[default: 4][/]",
-        rich_help_panel=MISC),
-    sweep: Optional[str] = typer.Option(
-        None, "--sweep",
+        rich_help_panel=LEAVE,
+    ),
+    max_stops: int | None = typer.Option(
+        None,
+        "--max-stops",
+        help="Maximum stops per direction (0-2). [dim]\\[default: 1][/]",
+        rich_help_panel=FLIGHTS,
+    ),
+    currency: str | None = typer.Option(
+        None, "--currency", help="Price currency. [dim]\\[default: EUR][/]", rich_help_panel=FLIGHTS
+    ),
+    adults: int | None = typer.Option(
+        None,
+        "--adults",
+        help="Number of adult travellers. [dim]\\[default: 1][/]",
+        rich_help_panel=FLIGHTS,
+    ),
+    top: int | None = typer.Option(
+        None,
+        "--top",
+        "-n",
+        help="Number of results. [dim]\\[default: 10][/]",
+        rich_help_panel=OUTPUT,
+    ),
+    output_format: str | None = typer.Option(
+        None,
+        "--format",
+        help="[b]table[/], [b]json[/] or [b]csv[/]. [dim]\\[default: table][/]",
+        rich_help_panel=OUTPUT,
+    ),
+    sort: str | None = typer.Option(
+        None,
+        "--sort",
+        help="Order results by [b]price[/], [b]value[/] (price per day away) or "
+        "[b]leave[/] (fewest leave days). [dim]\\[default: price][/]",
+        rich_help_panel=OUTPUT,
+    ),
+    config_file: Path | None = typer.Option(
+        None,
+        "--config",
+        "-c",
+        exists=False,
+        dir_okay=False,
+        help="TOML file with any of these options (flags override it).",
+        rich_help_panel=MISC,
+    ),
+    candidates: int | None = typer.Option(
+        None,
+        "--candidates",
+        help="Trips verified with real flights per round. [dim]\\[default: 40][/]",
+        rich_help_panel=MISC,
+    ),
+    workers: int | None = typer.Option(
+        None,
+        "--workers",
+        help="Concurrent requests (1-8). [dim]\\[default: 4][/]",
+        rich_help_panel=MISC,
+    ),
+    sweep: str | None = typer.Option(
+        None,
+        "--sweep",
         help="How countries are searched: [b]auto[/], [b]country[/] (one request per date) or "
-             "[b]airports[/] (per group of 10 airports; slower, more complete). "
-             "[dim]\\[default: auto][/]", rich_help_panel=MISC),
-    cache_ttl: Optional[float] = typer.Option(
-        None, "--cache-ttl", metavar="HOURS", help="Reuse cached prices this long. "
-                                                   "[dim]\\[default: 6][/]", rich_help_panel=MISC),
+        "[b]airports[/] (per group of 10 airports; slower, more complete). "
+        "[dim]\\[default: auto][/]",
+        rich_help_panel=MISC,
+    ),
+    cache_ttl: float | None = typer.Option(
+        None,
+        "--cache-ttl",
+        metavar="HOURS",
+        help="Reuse cached prices this long. [dim]\\[default: 6][/]",
+        rich_help_panel=MISC,
+    ),
     no_cache: bool = typer.Option(
-        False, "--no-cache", help="Ignore and do not write the cache.", rich_help_panel=MISC),
+        False, "--no-cache", help="Ignore and do not write the cache.", rich_help_panel=MISC
+    ),
     dry_run: bool = typer.Option(
-        False, "--dry-run", help="Show airports, dates and request count, then stop.",
-        rich_help_panel=MISC),
+        False,
+        "--dry-run",
+        help="Show airports, dates and request count, then stop.",
+        rich_help_panel=MISC,
+    ),
     clear_cache: bool = typer.Option(
-        False, "--clear-cache", help="Delete cached prices and exit.", rich_help_panel=MISC),
+        False, "--clear-cache", help="Delete cached prices and exit.", rich_help_panel=MISC
+    ),
     update_airports: bool = typer.Option(
-        False, "--update-airports", help="Download the latest OurAirports data and exit.",
-        rich_help_panel=MISC),
-    verbose: bool = typer.Option(False, "--verbose", "-v", help="Log details to stderr.",
-                                 rich_help_panel=MISC),
-    version: bool = typer.Option(False, "--version", callback=_version, is_eager=True,
-                                 help="Show the version and exit.", rich_help_panel=MISC),
+        False,
+        "--update-airports",
+        help="Download the latest OurAirports data and exit.",
+        rich_help_panel=MISC,
+    ),
+    verbose: bool = typer.Option(
+        False, "--verbose", "-v", help="Log details to stderr.", rich_help_panel=MISC
+    ),
+    version: bool = typer.Option(
+        False,
+        "--version",
+        callback=_version,
+        is_eager=True,
+        help="Show the version and exit.",
+        rich_help_panel=MISC,
+    ),
 ) -> None:
     _setup_logging(verbose)
 
@@ -216,15 +323,33 @@ def search(
     from bridgeday.search import SearchEngine, build_plan, make_rules
 
     cli_values = {
-        "origins": origins, "home_radius_km": home_radius, "destinations": destinations,
-        "max_ground_km": max_ground_km, "start": start, "end": end, "months": months,
-        "min_nights": min_nights, "max_nights": max_nights, "leave": leave,
-        "holiday_country": country_holidays, "holiday_state": state,
-        "depart_after": depart_after, "arrive_before": arrive_before, "workdays": workdays,
-        "extra_days_off": extra_days_off, "max_stops": max_stops, "currency": currency,
-        "adults": adults, "top": top, "output_format": output_format,
-        "candidates": candidates, "workers": workers, "sweep": sweep,
-        "cache_ttl_hours": cache_ttl, "no_cache": True if no_cache else None,
+        "origins": origins,
+        "home_radius_km": home_radius,
+        "destinations": destinations,
+        "max_ground_km": max_ground_km,
+        "start": start,
+        "end": end,
+        "months": months,
+        "min_nights": min_nights,
+        "max_nights": max_nights,
+        "leave": leave,
+        "holiday_country": country_holidays,
+        "holiday_state": state,
+        "depart_after": depart_after,
+        "arrive_before": arrive_before,
+        "workdays": workdays,
+        "extra_days_off": extra_days_off,
+        "max_stops": max_stops,
+        "currency": currency,
+        "adults": adults,
+        "top": top,
+        "output_format": output_format,
+        "sort": sort,
+        "candidates": candidates,
+        "workers": workers,
+        "sweep": sweep,
+        "cache_ttl_hours": cache_ttl,
+        "no_cache": True if no_cache else None,
     }
     try:
         config = build_config(cli_values, config_file)
@@ -307,18 +432,24 @@ def _print_plan(config, plan, db, provider) -> None:  # type: ignore[no-untyped-
         "Destinations",
         "\n".join(f"{g}: {', '.join(codes)}" for g, codes in sorted(groups.items())),
     )
-    table.add_row("Calendar queries", "\n".join(
-        f"{', '.join(h.airports)} ⇄ {d.label}" for h in plan.home_endpoints
-        for d in plan.dest_endpoints
-    ))
-    table.add_row("Outbound dates", f"{len(plan.outbound_dates)} "
-                  f"({plan.outbound_dates[0]} … {plan.outbound_dates[-1]})"
-                  if plan.outbound_dates else "none")
+    table.add_row(
+        "Calendar queries",
+        "\n".join(
+            f"{', '.join(h.airports)} ⇄ {d.label}"
+            for h in plan.home_endpoints
+            for d in plan.dest_endpoints
+        ),
+    )
+    table.add_row(
+        "Outbound dates",
+        f"{len(plan.outbound_dates)} ({plan.outbound_dates[0]} … {plan.outbound_dates[-1]})"
+        if plan.outbound_dates
+        else "none",
+    )
     table.add_row("Return dates", f"{len(plan.return_dates)}")
     table.add_row("Holidays", plan.holiday_region or "none")
     table.add_row("Phase 1 requests", f"≈{plan.phase1_requests} (before cache)")
-    table.add_row("Phase 3 requests", f"≤{2 * config.candidates} per round "
-                  f"(one per distinct leg)")
+    table.add_row("Phase 3 requests", f"≤{2 * config.candidates} per round (one per distinct leg)")
     out.print(table)
     for note in plan.notes:
         out.print(f"[yellow]{note}[/]")

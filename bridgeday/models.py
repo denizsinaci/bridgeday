@@ -180,7 +180,7 @@ class GroundTransfer:
     @property
     def road_km_estimate(self) -> int:
         # Straight-line distance times a typical detour factor.
-        return round(self.straight_km * 1.3 / 5) * 5
+        return int(self.straight_km * 1.3 / 5 + 0.5) * 5
 
     def describe(self) -> str:
         return f"{self.origin} → {self.destination}, ~{self.road_km_estimate} km by land"
