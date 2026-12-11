@@ -41,8 +41,8 @@ dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
 bridgeday = "bridgeday.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/your-username/bridgeday"
-Issues = "https://github.com/your-username/bridgeday/issues"
+Homepage = "https://github.com/denizsinaci/bridgeday"
+Issues = "https://github.com/denizsinaci/bridgeday/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["bridgeday"]
