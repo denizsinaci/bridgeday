@@ -1,0 +1,124 @@
+# Ground groups decide which airports can be linked by land for open-jaw trips
+# (fly into one airport, home from another). Two airports are ground-connected
+# only if they are in the same group AND within --max-ground-km of each other.
+#
+# Resolution order for an airport:
+#   1. [airports] below (islands, exclaves, ...)
+#   2. [landmasses]: the landmass its country's mainland belongs to
+#   3. otherwise "mainland-<country>"
+#
+# Contributions welcome: add islands as you meet them.
+
+[landmasses]
+# Mainland airports of these countries are all connected by road/rail.
+continental-europe = [
+  "AD", "AL", "AT", "BA", "BE", "BG", "BY", "CH", "CZ", "DE", "DK", "EE", "ES", "FI",
+  "FR", "GR", "HR", "HU", "IT", "LI", "LT", "LU", "LV", "MC", "MD", "ME", "MK", "NL",
+  "NO", "PL", "PT", "RO", "RS", "SE", "SI", "SK", "SM", "TR", "UA", "VA", "XK",
+]
+great-britain = ["GB"]
+ireland = ["IE"]
+north-africa = ["MA", "DZ", "TN", "LY", "EG"]
+
+[airports]
+# --- Spain ---------------------------------------------------------------
+PMI = "mallorca"
+IBZ = "ibiza"
+MAH = "menorca"
+TFS = "tenerife"
+TFN = "tenerife"
+LPA = "gran-canaria"
+ACE = "lanzarote"
+FUE = "fuerteventura"
+SPC = "la-palma"
+VDE = "el-hierro"
+GMZ = "la-gomera"
+MLN = "north-africa"  # Melilla: land border with Morocco only
+# --- Portugal ------------------------------------------------------------
+FNC = "madeira"
+PXO = "porto-santo"
+PDL = "azores-sao-miguel"
+TER = "azores-terceira"
+HOR = "azores-faial"
+PIX = "azores-pico"
+SJZ = "azores-sao-jorge"
+GRW = "azores-graciosa"
+FLW = "azores-flores"
+CVU = "azores-corvo"
+SMA = "azores-santa-maria"
+# --- Italy ---------------------------------------------------------------
+CAG = "sardinia"
+OLB = "sardinia"
+AHO = "sardinia"
+TTB = "sardinia"
+PMO = "sicily"
+CTA = "sicily"
+TPS = "sicily"
+CIY = "sicily"
+PNL = "pantelleria"
+LMP = "lampedusa"
+EBA = "elba"
+# --- France --------------------------------------------------------------
+AJA = "corsica"
+BIA = "corsica"
+CLY = "corsica"
+FSC = "corsica"
+# --- Malta / Cyprus ------------------------------------------------------
+MLA = "malta"
+LCA = "cyprus"
+PFO = "cyprus"
+ECN = "cyprus"
+# --- Greece --------------------------------------------------------------
+HER = "crete"
+CHQ = "crete"
+JSH = "crete"
+RHO = "rhodes"
+KGS = "kos"
+CFU = "corfu"
+ZTH = "zakynthos"
+EFL = "kefalonia"
+PVK = "continental-europe"  # Preveza/Aktion, mainland
+JMK = "mykonos"
+JTR = "santorini"
+MJT = "lesbos"
+SMI = "samos"
+JKH = "chios"
+JSI = "skiathos"
+PAS = "paros"
+JNX = "naxos"
+AOK = "karpathos"
+LXS = "lemnos"
+KIT = "kythira"
+MLO = "milos"
+JIK = "ikaria"
+LRS = "leros"
+JKL = "kalymnos"
+JTY = "astypalaia"
+JSY = "syros"
+KSJ = "kasos"
+# --- Croatia -------------------------------------------------------------
+BWK = "brac"
+LSZ = "losinj"
+# --- Denmark / Sweden / Finland / Estonia --------------------------------
+RNN = "bornholm"
+VBY = "gotland"
+MHQ = "aland"
+URE = "saaremaa"
+KDL = "hiiumaa"
+# --- Germany -------------------------------------------------------------
+GWT = "sylt"
+HGL = "helgoland"
+# --- United Kingdom ------------------------------------------------------
+BFS = "ireland"  # Northern Ireland shares the island of Ireland
+BHD = "ireland"
+LDY = "ireland"
+KOI = "orkney"
+LSI = "shetland"
+SYY = "lewis"
+ILY = "islay"
+BEB = "benbecula"
+BRR = "barra"
+TRE = "tiree"
+ISC = "isles-of-scilly"
+# --- Norway --------------------------------------------------------------
+LYR = "svalbard"

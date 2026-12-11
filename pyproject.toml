@@ -1,0 +1,73 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bridgeday"
+version = "1.0.0"
+description = "Find the cheapest short getaway that makes the most of weekends and public holidays."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "bridgeday contributors" }]
+keywords = ["flights", "travel", "holidays", "bridge day", "google flights", "cli"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "flights>=0.11.1,<0.12",
+    "typer>=0.12",
+    "rich>=13.7",
+    "pydantic>=2.6",
+    "holidays>=0.50",
+    "platformdirs>=4.0",
+    "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+
+[project.scripts]
+bridgeday = "bridgeday.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/your-username/bridgeday"
+Issues = "https://github.com/your-username/bridgeday/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["bridgeday"]
+
+[tool.hatch.build.targets.sdist]
+include = ["bridgeday", "tests", "scripts", "README.md", "LICENSE", "CHANGELOG.md", "bridgeday.example.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not live'"
+markers = ["live: hits the real Google Flights API (deselected by default; run with -m live)"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "C4", "PT"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"bridgeday/cli.py" = ["B008"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = false

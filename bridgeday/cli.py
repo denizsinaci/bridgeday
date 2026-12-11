@@ -1,0 +1,332 @@
+"""Command-line interface (Typer + Rich)."""
+
+from __future__ import annotations
+
+import logging
+import sys
+from pathlib import Path
+from typing import Optional
+
+import typer
+from rich.console import Console
+from rich.logging import RichHandler
+from rich.progress import (
+    BarColumn,
+    MofNCompleteColumn,
+    Progress,
+    TaskID,
+    TextColumn,
+    TimeElapsedColumn,
+)
+from rich.table import Table
+
+from bridgeday import __version__
+
+app = typer.Typer(
+    add_completion=False,
+    rich_markup_mode="rich",
+    context_settings={"help_option_names": ["-h", "--help"]},
+    no_args_is_help=True,
+)
+err = Console(stderr=True)
+
+WHERE = "Where"
+WHEN = "When"
+LEAVE = "Leave rules"
+FLIGHTS = "Flights"
+OUTPUT = "Output"
+MISC = "Other"
+
+
+class RichProgress:
+    """Adapter from the engine's progress protocol to a Rich progress bar."""
+
+    def __init__(self, console: Console, enabled: bool = True):
+        self.enabled = enabled
+        self._progress: Progress | None = None
+        self._task: TaskID | None = None
+        self.console = console
+
+    def phase(self, name: str, total: int) -> None:
+        if not self.enabled:
+            return
+        self._progress = Progress(
+            TextColumn("[bold blue]{task.description}"),
+            BarColumn(),
+            MofNCompleteColumn(),
+            TimeElapsedColumn(),
+            console=self.console,
+            transient=True,
+        )
+        self._progress.start()
+        self._task = self._progress.add_task(name, total=total)
+
+    def advance(self, n: int = 1) -> None:
+        if self._progress is not None and self._task is not None:
+            self._progress.advance(self._task, n)
+
+    def done(self) -> None:
+        if self._progress is not None:
+            self._progress.stop()
+            self._progress = None
+
+
+def _version(value: bool) -> None:
+    if value:
+        typer.echo(f"bridgeday {__version__}")
+        raise typer.Exit()
+
+
+def _make_provider(config, use_cache: bool):  # type: ignore[no-untyped-def]
+    """Build the (cached) flight provider. Separate so tests can swap it."""
+    from bridgeday.cache import Cache
+    from bridgeday.providers.base import CachingProvider
+    from bridgeday.providers.fli_provider import FliProvider
+
+    inner = FliProvider(currency=config.currency, adults=config.adults, max_stops=config.max_stops)
+    cache = Cache(ttl_seconds=config.cache_ttl_hours * 3600) if use_cache else None
+    return CachingProvider(inner, cache)
+
+
+@app.command(
+    help=(
+        "Find the cheapest short getaway that makes the most of weekends and public holidays.\n\n"
+        "Example:\n\n"
+        "  bridgeday --from NUE --home-radius 200 --to ES --start 2027-01-01 --end 2027-03-31 "
+        "--leave 2 --country-holidays DE --state BY"
+    ),
+    epilog=(
+        "Uses Google Flights through the unofficial fli library. Not affiliated with Google. "
+        "Please keep request volumes low."
+    ),
+)
+def search(
+    origins: Optional[str] = typer.Option(
+        None, "--from", "-f", help="Home airport(s), e.g. [b]NUE[/] or [b]NUE,MUC[/].",
+        rich_help_panel=WHERE),
+    home_radius: Optional[float] = typer.Option(
+        None, "--home-radius", metavar="KM",
+        help="Also fly from commercial airports within this distance of each home airport. "
+             "[dim]\\[default: 0][/]", rich_help_panel=WHERE),
+    destinations: Optional[str] = typer.Option(
+        None, "--to", "-t",
+        help="Country code ([b]ES[/]) and/or airports ([b]AGP,ALC,VLC[/]).",
+        rich_help_panel=WHERE),
+    max_ground_km: Optional[float] = typer.Option(
+        None, "--max-ground-km", metavar="KM",
+        help="Max straight-line distance for open-jaw: between the arrival and return airport "
+             "at the destination, and between the two home airports. [dim]\\[default: 300][/]",
+        rich_help_panel=WHERE),
+    start: Optional[str] = typer.Option(
+        None, "--start", metavar="YYYY-MM-DD", help="First possible departure date.",
+        rich_help_panel=WHEN),
+    end: Optional[str] = typer.Option(
+        None, "--end", metavar="YYYY-MM-DD",
+        help="Last possible departure date (the return may be later).", rich_help_panel=WHEN),
+    months: Optional[str] = typer.Option(
+        None, "--months", metavar="YYYY-MM..YYYY-MM",
+        help="Shortcut for --start/--end, e.g. [b]2027-01..2027-03[/].", rich_help_panel=WHEN),
+    min_nights: Optional[int] = typer.Option(
+        None, "--min-nights", help="Minimum nights away. [dim]\\[default: 1][/]",
+        rich_help_panel=WHEN),
+    max_nights: Optional[int] = typer.Option(
+        None, "--max-nights", help="Maximum nights away. [dim]\\[default: leave + 4][/]",
+        rich_help_panel=WHEN),
+    leave: Optional[int] = typer.Option(
+        None, "--leave", "-l", help="Maximum leave days you are willing to take. [b]Required.[/]",
+        rich_help_panel=LEAVE),
+    country_holidays: Optional[str] = typer.Option(
+        None, "--country-holidays", metavar="CC",
+        help="Country for public holidays. [dim]\\[default: country of the first home airport][/]",
+        rich_help_panel=LEAVE),
+    state: Optional[str] = typer.Option(
+        None, "--state", help="Subdivision for regional holidays, e.g. [b]BY[/] (Bavaria).",
+        rich_help_panel=LEAVE),
+    depart_after: Optional[str] = typer.Option(
+        None, "--depart-after", metavar="HH:MM",
+        help="On a workday, leaving at/after this time costs no leave. [dim]\\[default: 17:30][/]",
+        rich_help_panel=LEAVE),
+    arrive_before: Optional[str] = typer.Option(
+        None, "--arrive-before", metavar="HH:MM",
+        help="On a workday, landing at/before this time costs no leave. "
+             "[dim]\\[default: 08:30][/]", rich_help_panel=LEAVE),
+    workdays: Optional[str] = typer.Option(
+        None, "--workdays", help="Your working days, e.g. [b]mon-fri[/] or [b]mon,tue,thu[/].",
+        rich_help_panel=LEAVE),
+    extra_days_off: Optional[str] = typer.Option(
+        None, "--extra-days-off", metavar="DATES",
+        help="Dates you already have off, e.g. [b]2027-02-15,2027-03-01..2027-03-03[/].",
+        rich_help_panel=LEAVE),
+    max_stops: Optional[int] = typer.Option(
+        None, "--max-stops", help="Maximum stops per direction (0-2). [dim]\\[default: 1][/]",
+        rich_help_panel=FLIGHTS),
+    currency: Optional[str] = typer.Option(
+        None, "--currency", help="Price currency. [dim]\\[default: EUR][/]",
+        rich_help_panel=FLIGHTS),
+    adults: Optional[int] = typer.Option(
+        None, "--adults", help="Number of adult travellers. [dim]\\[default: 1][/]",
+        rich_help_panel=FLIGHTS),
+    top: Optional[int] = typer.Option(
+        None, "--top", "-n", help="Number of results. [dim]\\[default: 10][/]",
+        rich_help_panel=OUTPUT),
+    output_format: Optional[str] = typer.Option(
+        None, "--format", help="[b]table[/], [b]json[/] or [b]csv[/]. [dim]\\[default: table][/]",
+        rich_help_panel=OUTPUT),
+    config_file: Optional[Path] = typer.Option(
+        None, "--config", "-c", exists=False, dir_okay=False,
+        help="TOML file with any of these options (flags override it).", rich_help_panel=MISC),
+    candidates: Optional[int] = typer.Option(
+        None, "--candidates", help="Trips verified with real flights per round. "
+                                   "[dim]\\[default: 40][/]", rich_help_panel=MISC),
+    workers: Optional[int] = typer.Option(
+        None, "--workers", help="Concurrent requests (1-8). [dim]\\[default: 4][/]",
+        rich_help_panel=MISC),
+    sweep: Optional[str] = typer.Option(
+        None, "--sweep",
+        help="How countries are searched: [b]auto[/], [b]country[/] (one request per date) or "
+             "[b]airports[/] (per group of 10 airports; slower, more complete). "
+             "[dim]\\[default: auto][/]", rich_help_panel=MISC),
+    cache_ttl: Optional[float] = typer.Option(
+        None, "--cache-ttl", metavar="HOURS", help="Reuse cached prices this long. "
+                                                   "[dim]\\[default: 6][/]", rich_help_panel=MISC),
+    no_cache: bool = typer.Option(
+        False, "--no-cache", help="Ignore and do not write the cache.", rich_help_panel=MISC),
+    dry_run: bool = typer.Option(
+        False, "--dry-run", help="Show airports, dates and request count, then stop.",
+        rich_help_panel=MISC),
+    clear_cache: bool = typer.Option(
+        False, "--clear-cache", help="Delete cached prices and exit.", rich_help_panel=MISC),
+    update_airports: bool = typer.Option(
+        False, "--update-airports", help="Download the latest OurAirports data and exit.",
+        rich_help_panel=MISC),
+    verbose: bool = typer.Option(False, "--verbose", "-v", help="Log details to stderr.",
+                                 rich_help_panel=MISC),
+    version: bool = typer.Option(False, "--version", callback=_version, is_eager=True,
+                                 help="Show the version and exit.", rich_help_panel=MISC),
+) -> None:
+    _setup_logging(verbose)
+
+    if clear_cache or update_airports:
+        _maintenance(clear_cache, update_airports)
+        raise typer.Exit()
+
+    from bridgeday.airports import AirportDB
+    from bridgeday.config import ConfigError, build_config
+    from bridgeday.output import render_table, to_csv, to_json
+    from bridgeday.search import SearchEngine, build_plan, make_rules
+
+    cli_values = {
+        "origins": origins, "home_radius_km": home_radius, "destinations": destinations,
+        "max_ground_km": max_ground_km, "start": start, "end": end, "months": months,
+        "min_nights": min_nights, "max_nights": max_nights, "leave": leave,
+        "holiday_country": country_holidays, "holiday_state": state,
+        "depart_after": depart_after, "arrive_before": arrive_before, "workdays": workdays,
+        "extra_days_off": extra_days_off, "max_stops": max_stops, "currency": currency,
+        "adults": adults, "top": top, "output_format": output_format,
+        "candidates": candidates, "workers": workers, "sweep": sweep,
+        "cache_ttl_hours": cache_ttl, "no_cache": True if no_cache else None,
+    }
+    try:
+        config = build_config(cli_values, config_file)
+        db = AirportDB.load()
+        rules, region = make_rules(config, db)
+        provider = _make_provider(config, use_cache=config.use_cache)
+        plan = build_plan(config, db, provider, rules, holiday_region=region)
+    except (ConfigError, KeyError, ValueError) as exc:
+        message = exc.args[0] if isinstance(exc, KeyError) and exc.args else str(exc)
+        err.print(f"[bold red]Error:[/] {message}")
+        raise typer.Exit(2) from None
+
+    if dry_run:
+        _print_plan(config, plan, db, provider)
+        raise typer.Exit()
+
+    machine = config.output_format != "table"
+    progress = RichProgress(err, enabled=err.is_terminal or verbose)
+    engine = SearchEngine(config, provider, db, rules, plan, progress=progress)
+    if not machine:
+        err.print(
+            f"[dim]Searching {len(plan.homes)} home × {len(plan.destinations)} destination "
+            f"airports over {len(plan.outbound_dates)} departure dates "
+            f"(≈{plan.phase1_requests} calendar queries)…[/]"
+        )
+    try:
+        result = engine.run()
+    except KeyboardInterrupt:
+        err.print("[yellow]Interrupted. Finished requests are cached for the next run.[/]")
+        raise typer.Exit(130) from None
+
+    if config.output_format == "json":
+        sys.stdout.write(to_json(result, config) + "\n")
+    elif config.output_format == "csv":
+        sys.stdout.write(to_csv(result))
+    else:
+        render_table(Console(), result, config, db, rules)
+    if not result.trips:
+        raise typer.Exit(1)
+
+
+def _setup_logging(verbose: bool) -> None:
+    logging.basicConfig(
+        level=logging.INFO if verbose else logging.WARNING,
+        format="%(message)s",
+        handlers=[RichHandler(console=err, show_path=False, show_time=False)],
+        force=True,
+    )
+    # fli logs every failed page and unknown airport; bridgeday summarises failures itself.
+    logging.getLogger("fli").setLevel(logging.INFO if verbose else logging.CRITICAL)
+
+
+def _maintenance(clear_cache: bool, update_airports: bool) -> None:
+    if clear_cache:
+        from bridgeday.cache import Cache, default_cache_path
+
+        if default_cache_path().exists():
+            removed = Cache().clear()
+            err.print(f"Removed {removed} cached entries from {default_cache_path()}")
+        else:
+            err.print("Cache is empty.")
+    if update_airports:
+        from bridgeday.airports import cached_airports_path, download_airports
+
+        path = cached_airports_path()
+        count = download_airports(path)
+        err.print(f"Saved {count} airports to {path}")
+
+
+def _print_plan(config, plan, db, provider) -> None:  # type: ignore[no-untyped-def]
+    out = Console()
+    table = Table(title="Search plan", show_header=False, title_justify="left")
+    table.add_column(style="bold")
+    table.add_column()
+    table.add_row("Home airports", ", ".join(plan.homes))
+    groups: dict[str, list[str]] = {}
+    for code in plan.destinations:
+        groups.setdefault(db.ground_group(code), []).append(code)
+    table.add_row(
+        "Destinations",
+        "\n".join(f"{g}: {', '.join(codes)}" for g, codes in sorted(groups.items())),
+    )
+    table.add_row("Calendar queries", "\n".join(
+        f"{', '.join(h.airports)} ⇄ {d.label}" for h in plan.home_endpoints
+        for d in plan.dest_endpoints
+    ))
+    table.add_row("Outbound dates", f"{len(plan.outbound_dates)} "
+                  f"({plan.outbound_dates[0]} … {plan.outbound_dates[-1]})"
+                  if plan.outbound_dates else "none")
+    table.add_row("Return dates", f"{len(plan.return_dates)}")
+    table.add_row("Holidays", plan.holiday_region or "none")
+    table.add_row("Phase 1 requests", f"≈{plan.phase1_requests} (before cache)")
+    table.add_row("Phase 3 requests", f"≤{2 * config.candidates} per round "
+                  f"(one per distinct leg)")
+    out.print(table)
+    for note in plan.notes:
+        out.print(f"[yellow]{note}[/]")
+
+
+def main() -> None:
+    app()
+
+
+if __name__ == "__main__":
+    main()

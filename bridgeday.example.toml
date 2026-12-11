@@ -1,0 +1,38 @@
+# Example bridgeday configuration. Copy it, edit it, and run:
+#
+#     bridgeday --config bridgeday.toml
+#
+# Every key matches a command-line flag (dashes or underscores both work).
+# Flags given on the command line override values from this file.
+
+# Where
+from = ["NUE"]            # home airport(s)
+home-radius = 200         # also use commercial airports within 200 km of home
+to = "ES"                 # a country code, airports (e.g. ["AGP", "ALC"]), or a mix
+max-ground-km = 300       # open-jaw: max straight-line km between the two airports
+
+# When (use either months, or start + end). Dates bound the departure day;
+# the return can be up to max-nights later.
+months = "2027-01..2027-03"
+# start = "2027-01-01"
+# end = "2027-03-31"
+min-nights = 1
+# max-nights = 6          # default: leave + 4
+
+# Leave rules
+leave = 2                 # maximum leave days you are willing to take
+country-holidays = "DE"   # public holidays (default: country of the first home airport)
+state = "BY"              # regional holidays, e.g. Bavaria
+depart-after = "17:30"    # leaving at/after this on a workday costs no leave
+arrive-before = "08:30"   # landing at/before this on a workday costs no leave
+workdays = "mon-fri"
+# extra-days-off = ["2027-02-15", "2027-03-01..2027-03-03"]
+
+# Flights
+max-stops = 1
+currency = "EUR"
+adults = 1
+
+# Output
+top = 10
+format = "table"          # table, json or csv

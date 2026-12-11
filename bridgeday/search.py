@@ -1,0 +1,613 @@
+"""The three-phase search engine.
+
+1. **Calendar sweep.** For every departure date that could start (or end) a
+   valid trip, ask the provider for one-way prices from the home airports to
+   the destination area and back. With an area-capable provider this is one
+   request per date and direction, however many airports are involved.
+2. **Combine.** In memory, pair outbound and return day prices into trips
+   whose airports are ground-connected, whose length is within bounds and
+   whose optimistic leave cost fits the budget. Keep the cheapest ``K``,
+   at most a few per (outbound date, return date) so they span weekends.
+3. **Verify.** Fetch the full flight list for every leg of those candidates,
+   compute the exact leave cost from real departure/arrival times and keep,
+   per candidate, the cheapest flight pair for each leave cost.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from collections import defaultdict
+from collections.abc import Callable, Iterable, Sequence
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from typing import Protocol, TypeVar
+
+from bridgeday.airports import AirportDB
+from bridgeday.calendar import LeaveRules, feasible_dates, load_public_holidays
+from bridgeday.config import ConfigError, SearchConfig
+from bridgeday.models import GroundTransfer, Leg, Trip
+from bridgeday.providers.base import Endpoint, FlightProvider, ProviderError, restrict
+
+log = logging.getLogger(__name__)
+
+#: Candidates kept per (outbound date, return date) in phase 2.
+CANDIDATES_PER_DATES = 3
+#: Trips shown per (outbound date, return date) in the final ranking.
+RESULTS_PER_DATES = 2
+#: Extra phase-3 rounds when too few candidates survive verification.
+MAX_VERIFY_ROUNDS = 3
+#: Consecutive throttling answers after which the search stops early.
+THROTTLE_BREAKER = 8
+
+T = TypeVar("T")
+
+
+class Progress(Protocol):
+    def phase(self, name: str, total: int) -> None: ...
+    def advance(self, n: int = 1) -> None: ...
+    def done(self) -> None: ...
+
+
+class NullProgress:
+    def phase(self, name: str, total: int) -> None:
+        pass
+
+    def advance(self, n: int = 1) -> None:
+        pass
+
+    def done(self) -> None:
+        pass
+
+
+class SearchAborted(RuntimeError):
+    """Raised when the provider keeps refusing requests."""
+
+
+# ---------------------------------------------------------------------------
+# Planning
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class SearchPlan:
+    homes: list[str]
+    destinations: list[str]
+    home_endpoints: list[Endpoint]
+    dest_endpoints: list[Endpoint]
+    outbound_dates: list[date]
+    return_dates: list[date]
+    holiday_region: str | None
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def phase1_requests(self) -> int:
+        pairs = len(self.home_endpoints) * len(self.dest_endpoints)
+        return pairs * (len(self.outbound_dates) + len(self.return_dates))
+
+
+def chunked(items: Sequence[T], size: int) -> list[list[T]]:
+    size = max(size, 1)
+    return [list(items[i : i + size]) for i in range(0, len(items), size)]
+
+
+def make_rules(config: SearchConfig, db: AirportDB) -> tuple[LeaveRules, str | None]:
+    """Leave rules for the configured calendar. Returns the rules and a region label."""
+    country = config.holiday_country
+    if country is None:
+        country = db.get(config.origins[0]).country  # default: the home airport's country
+    years = range(config.start.year, config.return_window_end.year + 1)
+    holidays = load_public_holidays(country, config.holiday_state, years)
+    region = f"{country}-{config.holiday_state}" if config.holiday_state else country
+    rules = LeaveRules(
+        workdays=config.workdays,
+        holidays=holidays,
+        extra_days_off=frozenset(config.extra_days_off),
+        depart_after=config.depart_after,
+        arrive_before=config.arrive_before,
+    )
+    return rules, region
+
+
+def resolve_homes(config: SearchConfig, db: AirportDB) -> list[str]:
+    homes: list[str] = []
+    for code in config.origins:
+        if code not in db:
+            raise ConfigError(f"Unknown home airport {code!r}")
+        homes.append(code)
+    if config.home_radius_km > 0:
+        for code in config.origins:
+            for airport in db.within_radius(code, config.home_radius_km):
+                homes.append(airport.iata)
+    return list(dict.fromkeys(homes))
+
+
+def build_plan(
+    config: SearchConfig,
+    db: AirportDB,
+    provider: FlightProvider,
+    rules: LeaveRules,
+    holiday_region: str | None = None,
+    today: date | None = None,
+) -> SearchPlan:
+    """Resolve airports and dates and decide how phase 1 will query the provider."""
+    today = today or date.today()
+    notes: list[str] = []
+    homes = resolve_homes(config, db)
+    per_side = max(provider.max_airports_per_side, 1)
+
+    destinations: list[str] = []
+    dest_endpoints: list[Endpoint] = []
+    loose_airports: list[str] = []
+    for token in config.destinations:
+        if len(token) == 2:
+            airports = [a.iata for a in db.in_country(token) if a.iata not in homes]
+            if not airports:
+                raise ConfigError(f"No airports with scheduled service found for country {token!r}")
+            destinations.extend(airports)
+            area_ok = provider.supports_country(token) and per_side > 1
+            if config.sweep == "country" and not area_ok:
+                notes.append(f"{token}: whole-country search not available, searching per airport")
+            if area_ok and config.sweep in ("auto", "country"):
+                dest_endpoints.append(Endpoint(tuple(airports), country=token))
+            else:
+                loose_airports.extend(airports)
+        else:
+            if token not in db:
+                raise ConfigError(f"Unknown destination airport {token!r}")
+            if token not in homes:
+                destinations.append(token)
+                loose_airports.append(token)
+    destinations = list(dict.fromkeys(destinations))
+    loose_airports = list(dict.fromkeys(loose_airports))
+    if not destinations:
+        raise ConfigError("No destination airports left (they are all home airports)")
+    dest_endpoints.extend(Endpoint(tuple(c)) for c in chunked(loose_airports, per_side))
+    home_endpoints = [Endpoint(tuple(c)) for c in chunked(homes, per_side)]
+
+    start = max(config.start, today)
+    if start > config.end:
+        raise ConfigError("The travel window is entirely in the past")
+    if start > config.start:
+        notes.append(f"Window starts in the past; searching from {start.isoformat()}")
+    outbound, inbound = feasible_dates(
+        rules, start, config.end, config.leave, config.min_nights, config.max_nights
+    )
+    return SearchPlan(
+        homes=homes,
+        destinations=destinations,
+        home_endpoints=home_endpoints,
+        dest_endpoints=dest_endpoints,
+        outbound_dates=outbound,
+        return_dates=inbound,
+        holiday_region=holiday_region,
+        notes=notes,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Results
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Candidate:
+    """A phase-2 trip based on calendar prices (dates and airports, no flights yet)."""
+
+    out_origin: str
+    out_dest: str
+    out_day: date
+    out_price: float
+    ret_origin: str
+    ret_dest: str
+    ret_day: date
+    ret_price: float
+    optimistic_leave: int
+
+    @property
+    def total(self) -> float:
+        return self.out_price + self.ret_price
+
+
+@dataclass
+class SearchStats:
+    phase1_tasks: int = 0
+    phase1_failed: int = 0
+    phase3_tasks: int = 0
+    phase3_failed: int = 0
+    provider_requests: int = 0
+    cache_hits: int = 0
+    candidates: int = 0
+    verified: int = 0
+    seconds: float = 0.0
+    warnings: list[str] = field(default_factory=list)
+
+
+@dataclass
+class SearchResult:
+    trips: list[Trip]
+    best_by_leave: dict[int, Trip]
+    best_value: Trip | None
+    plan: SearchPlan
+    stats: SearchStats
+
+
+# ---------------------------------------------------------------------------
+# Engine
+# ---------------------------------------------------------------------------
+
+Grid = dict[tuple[str, str], dict[date, float]]
+
+
+class SearchEngine:
+    def __init__(
+        self,
+        config: SearchConfig,
+        provider: FlightProvider,
+        db: AirportDB,
+        rules: LeaveRules,
+        plan: SearchPlan,
+        progress: Progress | None = None,
+    ):
+        self.config = config
+        self.provider = provider
+        self.db = db
+        self.rules = rules
+        self.plan = plan
+        self.progress: Progress = progress or NullProgress()
+        self.stats = SearchStats()
+        # Which phase-1 query covered each airport pair (for phase-3 fallbacks).
+        self._area_of: dict[tuple[str, str], tuple[Endpoint, Endpoint]] = {}
+        self._throttle_lock = threading.Lock()
+        self._consecutive_throttled = 0
+        self._aborted = False
+
+    # -- helpers ---------------------------------------------------------------
+
+    def _run_parallel(
+        self, tasks: Sequence[T], fn: Callable[[T], object], phase: str
+    ) -> list[tuple[T, object | Exception]]:
+        """Run ``fn`` over ``tasks`` with the configured worker count.
+
+        Returns ``(task, result_or_exception)``. Stops early (remaining tasks
+        fail with :class:`SearchAborted`) if the provider keeps throttling.
+        """
+        self.progress.phase(phase, len(tasks))
+        results: list[tuple[T, object | Exception]] = []
+
+        def guarded(task: T) -> object:
+            if self._aborted:
+                raise SearchAborted("stopped after repeated refusals")
+            try:
+                value = fn(task)
+            except ProviderError as exc:
+                with self._throttle_lock:
+                    if exc.throttled:
+                        self._consecutive_throttled += 1
+                        if self._consecutive_throttled >= THROTTLE_BREAKER:
+                            self._aborted = True
+                raise
+            with self._throttle_lock:
+                self._consecutive_throttled = 0
+            return value
+
+        pool = ThreadPoolExecutor(max_workers=self.config.workers)
+        try:
+            futures = {pool.submit(guarded, t): t for t in tasks}
+            for future in as_completed(futures):
+                task = futures[future]
+                try:
+                    results.append((task, future.result()))
+                except Exception as exc:
+                    if not isinstance(exc, (ProviderError, SearchAborted)):
+                        log.exception("unexpected error in %s", phase)
+                    results.append((task, exc))
+                self.progress.advance()
+        except BaseException:
+            # Ctrl-C or similar: drop queued work instead of finishing it.
+            self._aborted = True
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
+        pool.shutdown(wait=True)
+        self.progress.done()
+        return results
+
+    # -- phase 1 -----------------------------------------------------------------
+
+    def sweep(self) -> tuple[Grid, Grid]:
+        tasks: list[tuple[str, Endpoint, Endpoint, date]] = []
+        for home in self.plan.home_endpoints:
+            for dest in self.plan.dest_endpoints:
+                tasks += [("out", home, dest, d) for d in self.plan.outbound_dates]
+                tasks += [("ret", dest, home, d) for d in self.plan.return_dates]
+        self.stats.phase1_tasks = len(tasks)
+
+        def run(task: tuple[str, Endpoint, Endpoint, date]) -> object:
+            _, origin, dest, day = task
+            return self.provider.day_prices(origin, dest, day, day)
+
+        out_grid: Grid = defaultdict(dict)
+        ret_grid: Grid = defaultdict(dict)
+        found_per_endpoint: dict[str, int] = defaultdict(int)
+        failed_per_endpoint: dict[str, int] = defaultdict(int)
+        for (direction, origin, dest, _day), result in self._run_parallel(
+            tasks, run, "Phase 1/3 · calendar sweep"
+        ):
+            area = dest if direction == "out" else origin
+            if isinstance(result, Exception):
+                self.stats.phase1_failed += 1
+                failed_per_endpoint[area.key] += 1
+                continue
+            grid = out_grid if direction == "out" else ret_grid
+            for price in result:  # type: ignore[attr-defined]
+                if price.origin not in origin or price.destination not in dest:
+                    continue
+                found_per_endpoint[area.key] += 1
+                days = grid[(price.origin, price.destination)]
+                if price.day not in days or price.price < days[price.day]:
+                    days[price.day] = price.price
+                self._area_of.setdefault((price.origin, price.destination), (origin, dest))
+
+        if self._aborted:
+            self.stats.warnings.append(
+                "Google refused repeated requests, so the sweep stopped early and results are "
+                "partial. Wait a few minutes and run again (finished requests are cached)."
+            )
+        elif self.stats.phase1_failed:
+            self.stats.warnings.append(
+                f"{self.stats.phase1_failed} of {len(tasks)} calendar requests failed; "
+                "some dates may be missing."
+            )
+
+        # A whole-country search that found nothing at all is suspicious (e.g. an
+        # outdated place ID): redo that country airport by airport.
+        retry = [
+            ep for ep in self.plan.dest_endpoints
+            if ep.country and not found_per_endpoint[ep.key] and not failed_per_endpoint[ep.key]
+        ]
+        if retry and not self._aborted:
+            per_side = max(self.provider.max_airports_per_side, 1)
+            for ep in retry:
+                self.stats.warnings.append(
+                    f"Whole-country search for {ep.country} returned nothing; retried per airport."
+                )
+                self.plan.dest_endpoints.remove(ep)
+                self.plan.dest_endpoints.extend(
+                    Endpoint(tuple(c)) for c in chunked(list(ep.airports), per_side)
+                )
+            extra_out, extra_ret = self.sweep()
+            for grid, extra in ((out_grid, extra_out), (ret_grid, extra_ret)):
+                for pair, days in extra.items():
+                    grid[pair].update(days)
+        return out_grid, ret_grid
+
+    # -- phase 2 -----------------------------------------------------------------
+
+    def combine(self, out_grid: Grid, ret_grid: Grid) -> list[Candidate]:
+        cfg = self.config
+        dest_airports = sorted({d for (_, d) in out_grid} | {o for (o, _) in ret_grid})
+        dest_links = self.db.connected_sets(dest_airports, cfg.max_ground_km)
+        home_links = self.db.connected_sets(self.plan.homes, cfg.max_ground_km)
+
+        returns_by_day: dict[date, list[tuple[str, str, float]]] = defaultdict(list)
+        for (origin, home), days in ret_grid.items():
+            for day, price in days.items():
+                returns_by_day[day].append((origin, home, price))
+
+        leave_cache: dict[tuple[date, date], int | None] = {}
+
+        def optimistic(d1: date, d2: date) -> int | None:
+            key = (d1, d2)
+            if key not in leave_cache:
+                ok = self.rules.trip_dates_possible(d1, d2, cfg.leave)
+                leave_cache[key] = self.rules.optimistic_leave(d1, d2) if ok else None
+            return leave_cache[key]
+
+        combos: list[Candidate] = []
+        for (home, airport), days in out_grid.items():
+            reachable = dest_links.get(airport, frozenset({airport}))
+            homes_ok = home_links.get(home, frozenset({home}))
+            for d1, p1 in days.items():
+                if not cfg.start <= d1 <= cfg.end:
+                    continue
+                for nights in range(cfg.min_nights, cfg.max_nights + 1):
+                    d2 = d1 + timedelta(days=nights)
+                    leave = optimistic(d1, d2)
+                    if leave is None:
+                        continue
+                    for origin, back_home, p2 in returns_by_day.get(d2, ()):
+                        if origin in reachable and back_home in homes_ok:
+                            combos.append(
+                                Candidate(home, airport, d1, p1, origin, back_home, d2, p2, leave)
+                            )
+        combos.sort(key=lambda c: (c.total, c.optimistic_leave, c.out_day))
+        return combos
+
+    @staticmethod
+    def select(
+        combos: Iterable[Candidate], k: int, per_dates: int, skip: set[Candidate] | None = None
+    ) -> list[Candidate]:
+        """Cheapest ``k`` candidates, at most ``per_dates`` per (outbound, return) date pair."""
+        chosen: list[Candidate] = []
+        per: dict[tuple[date, date], int] = defaultdict(int)
+        for c in combos:
+            if skip and c in skip:
+                continue
+            key = (c.out_day, c.ret_day)
+            if per[key] >= per_dates:
+                continue
+            per[key] += 1
+            chosen.append(c)
+            if len(chosen) >= k:
+                break
+        return chosen
+
+    # -- phase 3 -----------------------------------------------------------------
+
+    def _leg_options(self, origin: str, dest: str, day: date) -> list[Leg]:
+        """Full flight list for one leg, merged with what phase 1 already saw."""
+        options: dict[tuple[str, str, str], Leg] = {}
+        error: Exception | None = None
+        try:
+            for leg in self.provider.flights(Endpoint.of(origin), Endpoint.of(dest), day):
+                options[leg.key] = leg
+        except ProviderError as exc:
+            error = exc
+        area = self._area_of.get((origin, dest))
+        if area is not None:
+            try:
+                sweep_rows = self.provider.flights(area[0], area[1], day)
+            except ProviderError:
+                sweep_rows = []
+            for leg in restrict(sweep_rows, Endpoint.of(origin), Endpoint.of(dest)):
+                if leg.key not in options or leg.price < options[leg.key].price:
+                    options[leg.key] = leg
+        if error is not None and not options:
+            raise error
+        return [
+            leg for leg in options.values()
+            if leg.departure.date() == day and leg.stops <= self.config.max_stops
+        ]
+
+    def verify(self, candidates: Sequence[Candidate]) -> list[Trip]:
+        legs_needed = sorted(
+            {(c.out_origin, c.out_dest, c.out_day) for c in candidates}
+            | {(c.ret_origin, c.ret_dest, c.ret_day) for c in candidates}
+        )
+        self.stats.phase3_tasks += len(legs_needed)
+        options: dict[tuple[str, str, date], list[Leg]] = {}
+        for task, result in self._run_parallel(
+            legs_needed, lambda t: self._leg_options(*t), "Phase 3/3 · verifying flights"
+        ):
+            if isinstance(result, Exception):
+                self.stats.phase3_failed += 1
+                continue
+            options[task] = result  # type: ignore[assignment]
+
+        trips: list[Trip] = []
+        for c in candidates:
+            outs = options.get((c.out_origin, c.out_dest, c.out_day))
+            rets = options.get((c.ret_origin, c.ret_dest, c.ret_day))
+            if outs and rets:
+                trip = self.best_trip(outs, rets)
+                if trip is not None:
+                    trips.append(trip)
+        return trips
+
+    def best_trip(self, outs: Sequence[Leg], rets: Sequence[Leg]) -> Trip | None:
+        """Cheapest valid flight pair, with cheaper-in-leave alternatives attached.
+
+        Evaluates every outbound × return combination; keeps the cheapest pair
+        per leave cost, then drops variants that are both pricier and not
+        lighter on leave than a cheaper one (a Pareto front).
+        """
+        cfg = self.config
+        best: dict[int, tuple[float, Leg, Leg]] = {}
+        for out in outs:
+            for ret in rets:
+                nights = (ret.departure.date() - out.departure.date()).days
+                if not cfg.min_nights <= nights <= cfg.max_nights:
+                    continue
+                if ret.departure <= out.arrival:
+                    continue
+                if ret.arrival.date() <= out.departure.date():
+                    continue
+                leave = self.rules.leave_cost(out.departure, ret.arrival)
+                if leave.total > cfg.leave or not leave.covers_free_day:
+                    continue
+                price = out.price + ret.price
+                current = best.get(leave.total)
+                if current is None or price < current[0]:
+                    best[leave.total] = (price, out, ret)
+        if not best:
+            return None
+        front: list[Trip] = []
+        for _price, out, ret in sorted(best.values(), key=lambda v: (v[0], v[1].departure)):
+            trip = self._make_trip(out, ret)
+            if not front or trip.leave.total < min(t.leave.total for t in front):
+                front.append(trip)
+        primary, *alternatives = front
+        return Trip(
+            outbound=primary.outbound,
+            inbound=primary.inbound,
+            leave=primary.leave,
+            destination_transfer=primary.destination_transfer,
+            home_transfer=primary.home_transfer,
+            alternatives=tuple(alternatives),
+        )
+
+    def _make_trip(self, out: Leg, ret: Leg) -> Trip:
+        def transfer(a: str, b: str) -> GroundTransfer | None:
+            if a == b:
+                return None
+            return GroundTransfer(a, b, self.db.distance_km(a, b))
+
+        return Trip(
+            outbound=out,
+            inbound=ret,
+            leave=self.rules.leave_cost(out.departure, ret.arrival),
+            destination_transfer=transfer(out.destination, ret.origin),
+            home_transfer=transfer(ret.destination, out.origin),
+        )
+
+    # -- orchestration --------------------------------------------------------------
+
+    def run(self) -> SearchResult:
+        started = time.monotonic()
+        out_grid, ret_grid = self.sweep()
+        combos = self.combine(out_grid, ret_grid)
+        self.stats.candidates = len(combos)
+
+        trips: dict[tuple[object, ...], Trip] = {}
+        tried: set[Candidate] = set()
+        for _round in range(MAX_VERIFY_ROUNDS):
+            if self._aborted:
+                break
+            batch = self.select(combos, self.config.candidates, CANDIDATES_PER_DATES, skip=tried)
+            if not batch:
+                break
+            tried.update(batch)
+            for trip in self.verify(batch):
+                if trip.key not in trips or trip.price < trips[trip.key].price:
+                    trips[trip.key] = trip
+            if len(self.rank(list(trips.values()))) >= self.config.top:
+                break
+        if self.stats.phase3_failed:
+            self.stats.warnings.append(
+                f"{self.stats.phase3_failed} of {self.stats.phase3_tasks} flight lookups failed."
+            )
+
+        all_trips = list(trips.values())
+        self.stats.verified = len(all_trips)
+        self.stats.seconds = time.monotonic() - started
+        provider_requests = getattr(self.provider, "requests", None)
+        if provider_requests is not None:
+            self.stats.provider_requests = int(provider_requests)
+            self.stats.cache_hits = int(getattr(self.provider, "cache_hits", 0))
+        variants = [v for t in all_trips for v in (t, *t.alternatives)]
+        best_by_leave: dict[int, Trip] = {}
+        for v in sorted(variants, key=lambda t: t.price):
+            best_by_leave.setdefault(v.leave.total, v)
+        best_value = min(variants, key=lambda t: (t.price_per_day, t.price), default=None)
+        return SearchResult(
+            trips=self.rank(all_trips)[: self.config.top],
+            best_by_leave=dict(sorted(best_by_leave.items())),
+            best_value=best_value,
+            plan=self.plan,
+            stats=self.stats,
+        )
+
+    @staticmethod
+    def rank(trips: Sequence[Trip], per_dates: int = RESULTS_PER_DATES) -> list[Trip]:
+        ordered = sorted(trips, key=lambda t: (t.price, t.leave.total, t.start))
+        shown: list[Trip] = []
+        per: dict[tuple[date, date], int] = defaultdict(int)
+        for trip in ordered:
+            key = (trip.start, trip.inbound.departure.date())
+            if per[key] >= per_dates:
+                continue
+            per[key] += 1
+            shown.append(trip)
+        return shown
