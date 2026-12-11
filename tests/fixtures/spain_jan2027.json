@@ -1,0 +1,4738 @@
+[
+{
+"origin": "NUE",
+"dest": "VLC",
+"dep": "2027-01-18T07:55",
+"arr": "2027-01-18T10:25",
+"price": 29,
+"code": "FR10"
+},
+{
+"origin": "VLC",
+"dest": "NUE",
+"dep": "2027-01-18T07:55",
+"arr": "2027-01-18T10:25",
+"price": 34,
+"code": "FR11"
+},
+{
+"origin": "NUE",
+"dest": "VLC",
+"dep": "2027-01-18T19:00",
+"arr": "2027-01-18T21:30",
+"price": 129,
+"code": "FR20"
+},
+{
+"origin": "VLC",
+"dest": "NUE",
+"dep": "2027-01-18T19:00",
+"arr": "2027-01-18T21:30",
+"price": 129,
+"code": "FR21"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-18T13:55",
+"arr": "2027-01-18T16:00",
+"price": 79,
+"code": "FR30"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-18T13:55",
+"arr": "2027-01-18T16:00",
+"price": 89,
+"code": "FR31"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-18T06:00",
+"arr": "2027-01-18T08:05",
+"price": 45,
+"code": "FR40"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-18T06:00",
+"arr": "2027-01-18T08:05",
+"price": 45,
+"code": "FR41"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-18T06:55",
+"arr": "2027-01-18T09:35",
+"price": 79,
+"code": "FR50"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-18T06:55",
+"arr": "2027-01-18T09:35",
+"price": 79,
+"code": "FR51"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-18T17:00",
+"arr": "2027-01-18T19:40",
+"price": 129,
+"code": "FR60"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-18T17:00",
+"arr": "2027-01-18T19:40",
+"price": 134,
+"code": "FR61"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-18T07:25",
+"arr": "2027-01-18T09:40",
+"price": 154,
+"code": "FR70"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-18T07:25",
+"arr": "2027-01-18T09:40",
+"price": 144,
+"code": "FR71"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-18T17:00",
+"arr": "2027-01-18T19:15",
+"price": 55,
+"code": "FR80"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-18T17:00",
+"arr": "2027-01-18T19:15",
+"price": 50,
+"code": "FR81"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-18T07:00",
+"arr": "2027-01-18T10:05",
+"price": 55,
+"code": "FR90"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-18T07:00",
+"arr": "2027-01-18T10:05",
+"price": 60,
+"code": "FR91"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-18T17:55",
+"arr": "2027-01-18T21:00",
+"price": 99,
+"code": "FR100"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-18T17:55",
+"arr": "2027-01-18T21:00",
+"price": 99,
+"code": "FR101"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-18T20:25",
+"arr": "2027-01-18T22:55",
+"price": 50,
+"code": "FR110"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-18T20:25",
+"arr": "2027-01-18T22:55",
+"price": 60,
+"code": "FR111"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-18T09:10",
+"arr": "2027-01-18T11:40",
+"price": 49,
+"code": "FR120"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-18T09:10",
+"arr": "2027-01-18T11:40",
+"price": 44,
+"code": "FR121"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-18T18:40",
+"arr": "2027-01-18T21:25",
+"price": 69,
+"code": "FR130"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-18T18:40",
+"arr": "2027-01-18T21:25",
+"price": 59,
+"code": "FR131"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-18T20:00",
+"arr": "2027-01-18T22:45",
+"price": 149,
+"code": "FR140"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-18T20:00",
+"arr": "2027-01-18T22:45",
+"price": 144,
+"code": "FR141"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-18T09:40",
+"arr": "2027-01-18T11:45",
+"price": 44,
+"code": "FR150"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-18T09:40",
+"arr": "2027-01-18T11:45",
+"price": 34,
+"code": "FR151"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-18T13:55",
+"arr": "2027-01-18T16:00",
+"price": 79,
+"code": "FR160"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-18T13:55",
+"arr": "2027-01-18T16:00",
+"price": 84,
+"code": "FR161"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-18T20:40",
+"arr": "2027-01-18T23:20",
+"price": 39,
+"code": "FR170"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-18T20:40",
+"arr": "2027-01-18T23:20",
+"price": 44,
+"code": "FR171"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-18T17:40",
+"arr": "2027-01-18T20:20",
+"price": 39,
+"code": "FR180"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-18T17:40",
+"arr": "2027-01-18T20:20",
+"price": 49,
+"code": "FR181"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-19T20:40",
+"arr": "2027-01-19T22:55",
+"price": 59,
+"code": "FR190"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-19T20:40",
+"arr": "2027-01-19T22:55",
+"price": 64,
+"code": "FR191"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-19T09:25",
+"arr": "2027-01-19T11:40",
+"price": 39,
+"code": "FR200"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-19T09:25",
+"arr": "2027-01-19T11:40",
+"price": 29,
+"code": "FR201"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-19T13:25",
+"arr": "2027-01-19T16:30",
+"price": 39,
+"code": "FR210"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-19T13:25",
+"arr": "2027-01-19T16:30",
+"price": 29,
+"code": "FR211"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-19T19:40",
+"arr": "2027-01-19T22:45",
+"price": 84,
+"code": "FR220"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-19T19:40",
+"arr": "2027-01-19T22:45",
+"price": 79,
+"code": "FR221"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-19T17:40",
+"arr": "2027-01-19T20:25",
+"price": 134,
+"code": "FR230"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-19T17:40",
+"arr": "2027-01-19T20:25",
+"price": 139,
+"code": "FR231"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-19T07:40",
+"arr": "2027-01-19T10:25",
+"price": 69,
+"code": "FR240"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-19T07:40",
+"arr": "2027-01-19T10:25",
+"price": 64,
+"code": "FR241"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-19T09:10",
+"arr": "2027-01-19T11:15",
+"price": 29,
+"code": "FR250"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-19T09:10",
+"arr": "2027-01-19T11:15",
+"price": 39,
+"code": "FR251"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-19T06:10",
+"arr": "2027-01-19T08:15",
+"price": 24,
+"code": "FR260"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-19T06:10",
+"arr": "2027-01-19T08:15",
+"price": 29,
+"code": "FR261"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-19T18:55",
+"arr": "2027-01-19T21:25",
+"price": 39,
+"code": "FR270"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-19T18:55",
+"arr": "2027-01-19T21:25",
+"price": 44,
+"code": "FR271"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-19T07:55",
+"arr": "2027-01-19T10:25",
+"price": 99,
+"code": "FR280"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-19T07:55",
+"arr": "2027-01-19T10:25",
+"price": 99,
+"code": "FR281"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-19T20:40",
+"arr": "2027-01-19T23:25",
+"price": 34,
+"code": "FR290"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-19T20:40",
+"arr": "2027-01-19T23:25",
+"price": 34,
+"code": "FR291"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-19T18:10",
+"arr": "2027-01-19T20:55",
+"price": 114,
+"code": "FR300"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-19T18:10",
+"arr": "2027-01-19T20:55",
+"price": 114,
+"code": "FR301"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-20T06:10",
+"arr": "2027-01-20T08:55",
+"price": 79,
+"code": "FR310"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-20T06:10",
+"arr": "2027-01-20T08:55",
+"price": 89,
+"code": "FR311"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-20T20:25",
+"arr": "2027-01-20T23:10",
+"price": 69,
+"code": "FR320"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-20T20:25",
+"arr": "2027-01-20T23:10",
+"price": 64,
+"code": "FR321"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-20T07:40",
+"arr": "2027-01-20T09:45",
+"price": 104,
+"code": "FR330"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-20T07:40",
+"arr": "2027-01-20T09:45",
+"price": 104,
+"code": "FR331"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-20T19:25",
+"arr": "2027-01-20T21:30",
+"price": 24,
+"code": "FR340"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-20T19:25",
+"arr": "2027-01-20T21:30",
+"price": 24,
+"code": "FR341"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-20T17:10",
+"arr": "2027-01-20T19:50",
+"price": 129,
+"code": "FR350"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-20T17:10",
+"arr": "2027-01-20T19:50",
+"price": 129,
+"code": "FR351"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-20T13:55",
+"arr": "2027-01-20T16:35",
+"price": 59,
+"code": "FR360"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-20T13:55",
+"arr": "2027-01-20T16:35",
+"price": 69,
+"code": "FR361"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-20T06:55",
+"arr": "2027-01-20T09:10",
+"price": 69,
+"code": "FR370"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-20T06:55",
+"arr": "2027-01-20T09:10",
+"price": 59,
+"code": "FR371"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-20T19:25",
+"arr": "2027-01-20T21:40",
+"price": 149,
+"code": "FR380"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-20T19:25",
+"arr": "2027-01-20T21:40",
+"price": 144,
+"code": "FR381"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-20T13:55",
+"arr": "2027-01-20T17:00",
+"price": 149,
+"code": "FR390"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-20T13:55",
+"arr": "2027-01-20T17:00",
+"price": 154,
+"code": "FR391"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-20T17:10",
+"arr": "2027-01-20T20:15",
+"price": 50,
+"code": "FR400"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-20T17:10",
+"arr": "2027-01-20T20:15",
+"price": 55,
+"code": "FR401"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-20T13:55",
+"arr": "2027-01-20T16:25",
+"price": 119,
+"code": "FR410"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-20T13:55",
+"arr": "2027-01-20T16:25",
+"price": 124,
+"code": "FR411"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-20T07:00",
+"arr": "2027-01-20T09:30",
+"price": 39,
+"code": "FR420"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-20T07:00",
+"arr": "2027-01-20T09:30",
+"price": 39,
+"code": "FR421"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-20T18:25",
+"arr": "2027-01-20T20:30",
+"price": 74,
+"code": "FR430"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-20T18:25",
+"arr": "2027-01-20T20:30",
+"price": 74,
+"code": "FR431"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-20T13:00",
+"arr": "2027-01-20T15:05",
+"price": 55,
+"code": "FR440"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-20T13:00",
+"arr": "2027-01-20T15:05",
+"price": 50,
+"code": "FR441"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-21T06:25",
+"arr": "2027-01-21T08:40",
+"price": 34,
+"code": "FR450"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-21T06:25",
+"arr": "2027-01-21T08:40",
+"price": 24,
+"code": "FR451"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-21T13:40",
+"arr": "2027-01-21T15:55",
+"price": 40,
+"code": "FR460"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-21T13:40",
+"arr": "2027-01-21T15:55",
+"price": 35,
+"code": "FR461"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-21T18:40",
+"arr": "2027-01-21T21:45",
+"price": 104,
+"code": "FR470"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-21T18:40",
+"arr": "2027-01-21T21:45",
+"price": 109,
+"code": "FR471"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-21T06:00",
+"arr": "2027-01-21T09:05",
+"price": 29,
+"code": "FR480"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-21T06:00",
+"arr": "2027-01-21T09:05",
+"price": 29,
+"code": "FR481"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-21T20:10",
+"arr": "2027-01-21T22:55",
+"price": 109,
+"code": "FR490"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-21T20:10",
+"arr": "2027-01-21T22:55",
+"price": 104,
+"code": "FR491"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-21T19:10",
+"arr": "2027-01-21T21:55",
+"price": 139,
+"code": "FR500"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-21T19:10",
+"arr": "2027-01-21T21:55",
+"price": 129,
+"code": "FR501"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-21T07:10",
+"arr": "2027-01-21T09:50",
+"price": 79,
+"code": "FR510"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-21T07:10",
+"arr": "2027-01-21T09:50",
+"price": 79,
+"code": "FR511"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-21T17:00",
+"arr": "2027-01-21T19:40",
+"price": 44,
+"code": "FR520"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-21T17:00",
+"arr": "2027-01-21T19:40",
+"price": 49,
+"code": "FR521"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-21T18:55",
+"arr": "2027-01-21T21:10",
+"price": 94,
+"code": "FR530"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-21T18:55",
+"arr": "2027-01-21T21:10",
+"price": 94,
+"code": "FR531"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-21T09:25",
+"arr": "2027-01-21T11:40",
+"price": 124,
+"code": "FR540"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-21T09:25",
+"arr": "2027-01-21T11:40",
+"price": 124,
+"code": "FR541"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-21T19:55",
+"arr": "2027-01-21T23:00",
+"price": 54,
+"code": "FR550"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-21T19:55",
+"arr": "2027-01-21T23:00",
+"price": 44,
+"code": "FR551"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-21T20:55",
+"arr": "2027-01-22T00:00",
+"price": 144,
+"code": "FR560"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-21T20:55",
+"arr": "2027-01-22T00:00",
+"price": 149,
+"code": "FR561"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-21T06:10",
+"arr": "2027-01-21T08:40",
+"price": 44,
+"code": "FR570"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-21T06:10",
+"arr": "2027-01-21T08:40",
+"price": 49,
+"code": "FR571"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-21T19:55",
+"arr": "2027-01-21T22:25",
+"price": 49,
+"code": "FR580"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-21T19:55",
+"arr": "2027-01-21T22:25",
+"price": 39,
+"code": "FR581"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-21T20:00",
+"arr": "2027-01-21T22:05",
+"price": 144,
+"code": "FR590"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-21T20:00",
+"arr": "2027-01-21T22:05",
+"price": 144,
+"code": "FR591"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-21T19:10",
+"arr": "2027-01-21T21:15",
+"price": 59,
+"code": "FR600"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-21T19:10",
+"arr": "2027-01-21T21:15",
+"price": 59,
+"code": "FR601"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-21T06:00",
+"arr": "2027-01-21T08:40",
+"price": 119,
+"code": "FR610"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-21T06:00",
+"arr": "2027-01-21T08:40",
+"price": 124,
+"code": "FR611"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-21T19:55",
+"arr": "2027-01-21T22:35",
+"price": 144,
+"code": "FR620"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-21T19:55",
+"arr": "2027-01-21T22:35",
+"price": 154,
+"code": "FR621"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-22T20:10",
+"arr": "2027-01-22T23:15",
+"price": 134,
+"code": "FR630"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-22T20:10",
+"arr": "2027-01-22T23:15",
+"price": 139,
+"code": "FR631"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-22T17:10",
+"arr": "2027-01-22T20:15",
+"price": 99,
+"code": "FR640"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-22T17:10",
+"arr": "2027-01-22T20:15",
+"price": 104,
+"code": "FR641"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-22T07:10",
+"arr": "2027-01-22T09:55",
+"price": 79,
+"code": "FR650"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-22T07:10",
+"arr": "2027-01-22T09:55",
+"price": 79,
+"code": "FR651"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-22T18:25",
+"arr": "2027-01-22T21:10",
+"price": 24,
+"code": "FR660"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-22T18:25",
+"arr": "2027-01-22T21:10",
+"price": 34,
+"code": "FR661"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-22T18:25",
+"arr": "2027-01-22T20:30",
+"price": 34,
+"code": "FR670"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-22T18:25",
+"arr": "2027-01-22T20:30",
+"price": 29,
+"code": "FR671"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-22T07:00",
+"arr": "2027-01-22T09:05",
+"price": 84,
+"code": "FR680"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-22T07:00",
+"arr": "2027-01-22T09:05",
+"price": 79,
+"code": "FR681"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-22T13:40",
+"arr": "2027-01-22T16:20",
+"price": 134,
+"code": "FR690"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-22T13:40",
+"arr": "2027-01-22T16:20",
+"price": 134,
+"code": "FR691"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-22T07:40",
+"arr": "2027-01-22T10:20",
+"price": 40,
+"code": "FR700"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-22T07:40",
+"arr": "2027-01-22T10:20",
+"price": 40,
+"code": "FR701"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-22T18:40",
+"arr": "2027-01-22T21:45",
+"price": 124,
+"code": "FR710"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-22T18:40",
+"arr": "2027-01-22T21:45",
+"price": 114,
+"code": "FR711"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-22T17:40",
+"arr": "2027-01-22T20:45",
+"price": 84,
+"code": "FR720"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-22T17:40",
+"arr": "2027-01-22T20:45",
+"price": 84,
+"code": "FR721"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-22T07:10",
+"arr": "2027-01-22T09:55",
+"price": 39,
+"code": "FR730"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-22T07:10",
+"arr": "2027-01-22T09:55",
+"price": 44,
+"code": "FR731"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-22T19:25",
+"arr": "2027-01-22T22:10",
+"price": 34,
+"code": "FR740"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-22T19:25",
+"arr": "2027-01-22T22:10",
+"price": 39,
+"code": "FR741"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-22T19:25",
+"arr": "2027-01-22T21:30",
+"price": 94,
+"code": "FR750"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-22T19:25",
+"arr": "2027-01-22T21:30",
+"price": 104,
+"code": "FR751"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-22T20:55",
+"arr": "2027-01-22T23:00",
+"price": 124,
+"code": "FR760"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-22T20:55",
+"arr": "2027-01-22T23:00",
+"price": 119,
+"code": "FR761"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-23T19:25",
+"arr": "2027-01-23T22:30",
+"price": 29,
+"code": "FR770"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-23T19:25",
+"arr": "2027-01-23T22:30",
+"price": 19,
+"code": "FR771"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-23T06:25",
+"arr": "2027-01-23T09:30",
+"price": 34,
+"code": "FR780"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-23T06:25",
+"arr": "2027-01-23T09:30",
+"price": 24,
+"code": "FR781"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-23T20:25",
+"arr": "2027-01-23T23:10",
+"price": 134,
+"code": "FR790"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-23T20:25",
+"arr": "2027-01-23T23:10",
+"price": 134,
+"code": "FR791"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-23T06:55",
+"arr": "2027-01-23T09:40",
+"price": 29,
+"code": "FR800"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-23T06:55",
+"arr": "2027-01-23T09:40",
+"price": 39,
+"code": "FR801"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-23T07:25",
+"arr": "2027-01-23T09:30",
+"price": 19,
+"code": "FR810"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-23T07:25",
+"arr": "2027-01-23T09:30",
+"price": 19,
+"code": "FR811"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-23T20:25",
+"arr": "2027-01-23T22:30",
+"price": 54,
+"code": "FR820"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-23T20:25",
+"arr": "2027-01-23T22:30",
+"price": 44,
+"code": "FR821"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-23T09:25",
+"arr": "2027-01-23T11:40",
+"price": 39,
+"code": "FR830"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-23T09:25",
+"arr": "2027-01-23T11:40",
+"price": 34,
+"code": "FR831"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-23T20:00",
+"arr": "2027-01-23T22:15",
+"price": 44,
+"code": "FR840"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-23T20:00",
+"arr": "2027-01-23T22:15",
+"price": 44,
+"code": "FR841"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-23T13:40",
+"arr": "2027-01-23T16:45",
+"price": 55,
+"code": "FR850"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-23T13:40",
+"arr": "2027-01-23T16:45",
+"price": 50,
+"code": "FR851"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-23T17:40",
+"arr": "2027-01-23T20:45",
+"price": 124,
+"code": "FR860"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-23T17:40",
+"arr": "2027-01-23T20:45",
+"price": 119,
+"code": "FR861"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-23T17:10",
+"arr": "2027-01-23T19:40",
+"price": 55,
+"code": "FR870"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-23T17:10",
+"arr": "2027-01-23T19:40",
+"price": 50,
+"code": "FR871"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-23T18:10",
+"arr": "2027-01-23T20:40",
+"price": 99,
+"code": "FR880"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-23T18:10",
+"arr": "2027-01-23T20:40",
+"price": 94,
+"code": "FR881"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-23T06:25",
+"arr": "2027-01-23T09:10",
+"price": 94,
+"code": "FR890"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-23T06:25",
+"arr": "2027-01-23T09:10",
+"price": 94,
+"code": "FR891"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-23T20:00",
+"arr": "2027-01-23T22:45",
+"price": 104,
+"code": "FR900"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-23T20:00",
+"arr": "2027-01-23T22:45",
+"price": 104,
+"code": "FR901"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-23T13:25",
+"arr": "2027-01-23T15:30",
+"price": 39,
+"code": "FR910"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-23T13:25",
+"arr": "2027-01-23T15:30",
+"price": 34,
+"code": "FR911"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-23T18:10",
+"arr": "2027-01-23T20:15",
+"price": 64,
+"code": "FR920"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-23T18:10",
+"arr": "2027-01-23T20:15",
+"price": 59,
+"code": "FR921"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-24T18:00",
+"arr": "2027-01-24T20:15",
+"price": 44,
+"code": "FR930"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-24T18:00",
+"arr": "2027-01-24T20:15",
+"price": 49,
+"code": "FR931"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-24T07:10",
+"arr": "2027-01-24T09:25",
+"price": 24,
+"code": "FR940"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-24T07:10",
+"arr": "2027-01-24T09:25",
+"price": 24,
+"code": "FR941"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-24T13:00",
+"arr": "2027-01-24T15:45",
+"price": 29,
+"code": "FR950"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-24T13:00",
+"arr": "2027-01-24T15:45",
+"price": 24,
+"code": "FR951"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-24T17:10",
+"arr": "2027-01-24T19:55",
+"price": 89,
+"code": "FR960"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-24T17:10",
+"arr": "2027-01-24T19:55",
+"price": 79,
+"code": "FR961"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-24T17:10",
+"arr": "2027-01-24T19:15",
+"price": 34,
+"code": "FR970"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-24T17:10",
+"arr": "2027-01-24T19:15",
+"price": 34,
+"code": "FR971"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-24T09:10",
+"arr": "2027-01-24T11:15",
+"price": 84,
+"code": "FR980"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-24T09:10",
+"arr": "2027-01-24T11:15",
+"price": 89,
+"code": "FR981"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-24T09:55",
+"arr": "2027-01-24T12:35",
+"price": 29,
+"code": "FR990"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-24T09:55",
+"arr": "2027-01-24T12:35",
+"price": 39,
+"code": "FR991"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-24T20:55",
+"arr": "2027-01-24T23:35",
+"price": 89,
+"code": "FR1000"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-24T20:55",
+"arr": "2027-01-24T23:35",
+"price": 89,
+"code": "FR1001"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-24T09:55",
+"arr": "2027-01-24T12:10",
+"price": 44,
+"code": "FR1010"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-24T09:55",
+"arr": "2027-01-24T12:10",
+"price": 44,
+"code": "FR1011"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-24T17:10",
+"arr": "2027-01-24T19:25",
+"price": 39,
+"code": "FR1020"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-24T17:10",
+"arr": "2027-01-24T19:25",
+"price": 39,
+"code": "FR1021"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-24T07:40",
+"arr": "2027-01-24T10:10",
+"price": 144,
+"code": "FR1030"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-24T07:40",
+"arr": "2027-01-24T10:10",
+"price": 154,
+"code": "FR1031"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-24T13:00",
+"arr": "2027-01-24T15:30",
+"price": 154,
+"code": "FR1040"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-24T13:00",
+"arr": "2027-01-24T15:30",
+"price": 144,
+"code": "FR1041"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-24T06:00",
+"arr": "2027-01-24T08:45",
+"price": 154,
+"code": "FR1050"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-24T06:00",
+"arr": "2027-01-24T08:45",
+"price": 144,
+"code": "FR1051"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-24T13:55",
+"arr": "2027-01-24T16:40",
+"price": 49,
+"code": "FR1060"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-24T13:55",
+"arr": "2027-01-24T16:40",
+"price": 49,
+"code": "FR1061"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-24T07:25",
+"arr": "2027-01-24T09:30",
+"price": 60,
+"code": "FR1070"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-24T07:25",
+"arr": "2027-01-24T09:30",
+"price": 50,
+"code": "FR1071"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-24T19:10",
+"arr": "2027-01-24T21:15",
+"price": 119,
+"code": "FR1080"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-24T19:10",
+"arr": "2027-01-24T21:15",
+"price": 119,
+"code": "FR1081"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-25T17:00",
+"arr": "2027-01-25T19:15",
+"price": 35,
+"code": "FR1090"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-25T17:00",
+"arr": "2027-01-25T19:15",
+"price": 45,
+"code": "FR1091"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-25T19:10",
+"arr": "2027-01-25T21:25",
+"price": 64,
+"code": "FR1100"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-25T19:10",
+"arr": "2027-01-25T21:25",
+"price": 69,
+"code": "FR1101"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-25T17:55",
+"arr": "2027-01-25T21:00",
+"price": 29,
+"code": "FR1110"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-25T17:55",
+"arr": "2027-01-25T21:00",
+"price": 34,
+"code": "FR1111"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-25T20:00",
+"arr": "2027-01-25T23:05",
+"price": 104,
+"code": "FR1120"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-25T20:00",
+"arr": "2027-01-25T23:05",
+"price": 109,
+"code": "FR1121"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-25T17:40",
+"arr": "2027-01-25T19:45",
+"price": 99,
+"code": "FR1130"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-25T17:40",
+"arr": "2027-01-25T19:45",
+"price": 109,
+"code": "FR1131"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-25T13:10",
+"arr": "2027-01-25T15:15",
+"price": 44,
+"code": "FR1140"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-25T13:10",
+"arr": "2027-01-25T15:15",
+"price": 49,
+"code": "FR1141"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-25T20:40",
+"arr": "2027-01-25T22:55",
+"price": 50,
+"code": "FR1150"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-25T20:40",
+"arr": "2027-01-25T22:55",
+"price": 50,
+"code": "FR1151"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-25T09:55",
+"arr": "2027-01-25T12:10",
+"price": 39,
+"code": "FR1160"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-25T09:55",
+"arr": "2027-01-25T12:10",
+"price": 49,
+"code": "FR1161"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-25T18:55",
+"arr": "2027-01-25T22:00",
+"price": 149,
+"code": "FR1170"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-25T18:55",
+"arr": "2027-01-25T22:00",
+"price": 144,
+"code": "FR1171"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-25T07:25",
+"arr": "2027-01-25T10:30",
+"price": 55,
+"code": "FR1180"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-25T07:25",
+"arr": "2027-01-25T10:30",
+"price": 55,
+"code": "FR1181"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-25T09:40",
+"arr": "2027-01-25T12:10",
+"price": 119,
+"code": "FR1190"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-25T09:40",
+"arr": "2027-01-25T12:10",
+"price": 119,
+"code": "FR1191"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-25T06:10",
+"arr": "2027-01-25T08:40",
+"price": 99,
+"code": "FR1200"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-25T06:10",
+"arr": "2027-01-25T08:40",
+"price": 99,
+"code": "FR1201"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-25T06:25",
+"arr": "2027-01-25T08:30",
+"price": 94,
+"code": "FR1210"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-25T06:25",
+"arr": "2027-01-25T08:30",
+"price": 94,
+"code": "FR1211"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-25T09:00",
+"arr": "2027-01-25T11:05",
+"price": 64,
+"code": "FR1220"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-25T09:00",
+"arr": "2027-01-25T11:05",
+"price": 64,
+"code": "FR1221"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-26T07:40",
+"arr": "2027-01-26T09:55",
+"price": 44,
+"code": "FR1230"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-26T07:40",
+"arr": "2027-01-26T09:55",
+"price": 49,
+"code": "FR1231"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-26T09:00",
+"arr": "2027-01-26T11:15",
+"price": 29,
+"code": "FR1240"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-26T09:00",
+"arr": "2027-01-26T11:15",
+"price": 24,
+"code": "FR1241"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-26T09:25",
+"arr": "2027-01-26T12:30",
+"price": 89,
+"code": "FR1250"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-26T09:25",
+"arr": "2027-01-26T12:30",
+"price": 84,
+"code": "FR1251"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-26T07:10",
+"arr": "2027-01-26T10:15",
+"price": 64,
+"code": "FR1260"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-26T07:10",
+"arr": "2027-01-26T10:15",
+"price": 59,
+"code": "FR1261"
+},
+{
+"origin": "NUE",
+"dest": "VLC",
+"dep": "2027-01-26T19:55",
+"arr": "2027-01-26T22:25",
+"price": 45,
+"code": "FR1270"
+},
+{
+"origin": "VLC",
+"dest": "NUE",
+"dep": "2027-01-26T19:55",
+"arr": "2027-01-26T22:25",
+"price": 35,
+"code": "FR1271"
+},
+{
+"origin": "NUE",
+"dest": "VLC",
+"dep": "2027-01-26T17:00",
+"arr": "2027-01-26T19:30",
+"price": 84,
+"code": "FR1280"
+},
+{
+"origin": "VLC",
+"dest": "NUE",
+"dep": "2027-01-26T17:00",
+"arr": "2027-01-26T19:30",
+"price": 89,
+"code": "FR1281"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-26T17:00",
+"arr": "2027-01-26T19:45",
+"price": 129,
+"code": "FR1290"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-26T17:00",
+"arr": "2027-01-26T19:45",
+"price": 129,
+"code": "FR1291"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-26T13:40",
+"arr": "2027-01-26T16:25",
+"price": 84,
+"code": "FR1300"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-26T13:40",
+"arr": "2027-01-26T16:25",
+"price": 84,
+"code": "FR1301"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-26T17:10",
+"arr": "2027-01-26T19:50",
+"price": 49,
+"code": "FR1310"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-26T17:10",
+"arr": "2027-01-26T19:50",
+"price": 54,
+"code": "FR1311"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-26T13:40",
+"arr": "2027-01-26T16:20",
+"price": 24,
+"code": "FR1320"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-26T13:40",
+"arr": "2027-01-26T16:20",
+"price": 34,
+"code": "FR1321"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-26T20:10",
+"arr": "2027-01-26T22:40",
+"price": 119,
+"code": "FR1330"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-26T20:10",
+"arr": "2027-01-26T22:40",
+"price": 119,
+"code": "FR1331"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-26T17:40",
+"arr": "2027-01-26T20:10",
+"price": 54,
+"code": "FR1340"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-26T17:40",
+"arr": "2027-01-26T20:10",
+"price": 44,
+"code": "FR1341"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-26T18:25",
+"arr": "2027-01-26T21:05",
+"price": 69,
+"code": "FR1350"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-26T18:25",
+"arr": "2027-01-26T21:05",
+"price": 59,
+"code": "FR1351"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-26T07:00",
+"arr": "2027-01-26T09:40",
+"price": 99,
+"code": "FR1360"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-26T07:00",
+"arr": "2027-01-26T09:40",
+"price": 99,
+"code": "FR1361"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-27T13:25",
+"arr": "2027-01-27T15:40",
+"price": 59,
+"code": "FR1370"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-27T13:25",
+"arr": "2027-01-27T15:40",
+"price": 64,
+"code": "FR1371"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-27T20:25",
+"arr": "2027-01-27T22:40",
+"price": 59,
+"code": "FR1380"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-27T20:25",
+"arr": "2027-01-27T22:40",
+"price": 69,
+"code": "FR1381"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-27T13:25",
+"arr": "2027-01-27T16:30",
+"price": 40,
+"code": "FR1390"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-27T13:25",
+"arr": "2027-01-27T16:30",
+"price": 40,
+"code": "FR1391"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-27T06:40",
+"arr": "2027-01-27T09:45",
+"price": 84,
+"code": "FR1400"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-27T06:40",
+"arr": "2027-01-27T09:45",
+"price": 79,
+"code": "FR1401"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-27T20:40",
+"arr": "2027-01-27T23:25",
+"price": 19,
+"code": "FR1410"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-27T20:40",
+"arr": "2027-01-27T23:25",
+"price": 24,
+"code": "FR1411"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-27T17:55",
+"arr": "2027-01-27T20:40",
+"price": 104,
+"code": "FR1420"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-27T17:55",
+"arr": "2027-01-27T20:40",
+"price": 99,
+"code": "FR1421"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-27T13:10",
+"arr": "2027-01-27T15:15",
+"price": 139,
+"code": "FR1430"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-27T13:10",
+"arr": "2027-01-27T15:15",
+"price": 129,
+"code": "FR1431"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-27T07:40",
+"arr": "2027-01-27T09:45",
+"price": 34,
+"code": "FR1440"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-27T07:40",
+"arr": "2027-01-27T09:45",
+"price": 24,
+"code": "FR1441"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-27T06:25",
+"arr": "2027-01-27T09:30",
+"price": 54,
+"code": "FR1450"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-27T06:25",
+"arr": "2027-01-27T09:30",
+"price": 49,
+"code": "FR1451"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-27T18:55",
+"arr": "2027-01-27T22:00",
+"price": 104,
+"code": "FR1460"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-27T18:55",
+"arr": "2027-01-27T22:00",
+"price": 94,
+"code": "FR1461"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-27T13:25",
+"arr": "2027-01-27T15:30",
+"price": 60,
+"code": "FR1470"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-27T13:25",
+"arr": "2027-01-27T15:30",
+"price": 50,
+"code": "FR1471"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-27T20:00",
+"arr": "2027-01-27T22:05",
+"price": 149,
+"code": "FR1480"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-27T20:00",
+"arr": "2027-01-27T22:05",
+"price": 149,
+"code": "FR1481"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-28T13:55",
+"arr": "2027-01-28T17:00",
+"price": 45,
+"code": "FR1490"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-28T13:55",
+"arr": "2027-01-28T17:00",
+"price": 35,
+"code": "FR1491"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-28T20:00",
+"arr": "2027-01-28T23:05",
+"price": 89,
+"code": "FR1500"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-28T20:00",
+"arr": "2027-01-28T23:05",
+"price": 89,
+"code": "FR1501"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-28T19:25",
+"arr": "2027-01-28T21:30",
+"price": 45,
+"code": "FR1510"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-28T19:25",
+"arr": "2027-01-28T21:30",
+"price": 40,
+"code": "FR1511"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-28T06:25",
+"arr": "2027-01-28T08:30",
+"price": 40,
+"code": "FR1520"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-28T06:25",
+"arr": "2027-01-28T08:30",
+"price": 35,
+"code": "FR1521"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-28T19:40",
+"arr": "2027-01-28T22:20",
+"price": 35,
+"code": "FR1530"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-28T19:40",
+"arr": "2027-01-28T22:20",
+"price": 40,
+"code": "FR1531"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-28T09:55",
+"arr": "2027-01-28T12:35",
+"price": 24,
+"code": "FR1540"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-28T09:55",
+"arr": "2027-01-28T12:35",
+"price": 29,
+"code": "FR1541"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-28T17:10",
+"arr": "2027-01-28T19:25",
+"price": 55,
+"code": "FR1550"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-28T17:10",
+"arr": "2027-01-28T19:25",
+"price": 50,
+"code": "FR1551"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-28T19:25",
+"arr": "2027-01-28T21:40",
+"price": 59,
+"code": "FR1560"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-28T19:25",
+"arr": "2027-01-28T21:40",
+"price": 69,
+"code": "FR1561"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-28T09:40",
+"arr": "2027-01-28T12:45",
+"price": 104,
+"code": "FR1570"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-28T09:40",
+"arr": "2027-01-28T12:45",
+"price": 94,
+"code": "FR1571"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-28T07:55",
+"arr": "2027-01-28T11:00",
+"price": 49,
+"code": "FR1580"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-28T07:55",
+"arr": "2027-01-28T11:00",
+"price": 44,
+"code": "FR1581"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-28T09:00",
+"arr": "2027-01-28T11:45",
+"price": 34,
+"code": "FR1590"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-28T09:00",
+"arr": "2027-01-28T11:45",
+"price": 39,
+"code": "FR1591"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-28T13:40",
+"arr": "2027-01-28T16:25",
+"price": 84,
+"code": "FR1600"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-28T13:40",
+"arr": "2027-01-28T16:25",
+"price": 74,
+"code": "FR1601"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-28T09:10",
+"arr": "2027-01-28T11:15",
+"price": 54,
+"code": "FR1610"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-28T09:10",
+"arr": "2027-01-28T11:15",
+"price": 54,
+"code": "FR1611"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-28T20:40",
+"arr": "2027-01-28T22:45",
+"price": 39,
+"code": "FR1620"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-28T20:40",
+"arr": "2027-01-28T22:45",
+"price": 44,
+"code": "FR1621"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-28T18:40",
+"arr": "2027-01-28T21:20",
+"price": 44,
+"code": "FR1630"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-28T18:40",
+"arr": "2027-01-28T21:20",
+"price": 44,
+"code": "FR1631"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-28T09:00",
+"arr": "2027-01-28T11:40",
+"price": 59,
+"code": "FR1640"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-28T09:00",
+"arr": "2027-01-28T11:40",
+"price": 64,
+"code": "FR1641"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-29T07:10",
+"arr": "2027-01-29T09:25",
+"price": 84,
+"code": "FR1650"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-29T07:10",
+"arr": "2027-01-29T09:25",
+"price": 84,
+"code": "FR1651"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-29T17:40",
+"arr": "2027-01-29T19:55",
+"price": 24,
+"code": "FR1660"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-29T17:40",
+"arr": "2027-01-29T19:55",
+"price": 34,
+"code": "FR1661"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-29T18:40",
+"arr": "2027-01-29T21:45",
+"price": 40,
+"code": "FR1670"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-29T18:40",
+"arr": "2027-01-29T21:45",
+"price": 40,
+"code": "FR1671"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-29T17:40",
+"arr": "2027-01-29T20:45",
+"price": 29,
+"code": "FR1680"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-29T17:40",
+"arr": "2027-01-29T20:45",
+"price": 24,
+"code": "FR1681"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-29T19:40",
+"arr": "2027-01-29T22:25",
+"price": 24,
+"code": "FR1690"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-29T19:40",
+"arr": "2027-01-29T22:25",
+"price": 19,
+"code": "FR1691"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-29T06:00",
+"arr": "2027-01-29T08:45",
+"price": 44,
+"code": "FR1700"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-29T06:00",
+"arr": "2027-01-29T08:45",
+"price": 54,
+"code": "FR1701"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-29T18:25",
+"arr": "2027-01-29T21:05",
+"price": 24,
+"code": "FR1710"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-29T18:25",
+"arr": "2027-01-29T21:05",
+"price": 29,
+"code": "FR1711"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-01-29T09:25",
+"arr": "2027-01-29T12:05",
+"price": 49,
+"code": "FR1720"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-01-29T09:25",
+"arr": "2027-01-29T12:05",
+"price": 44,
+"code": "FR1721"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-29T07:10",
+"arr": "2027-01-29T09:25",
+"price": 44,
+"code": "FR1730"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-29T07:10",
+"arr": "2027-01-29T09:25",
+"price": 49,
+"code": "FR1731"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-29T06:40",
+"arr": "2027-01-29T08:55",
+"price": 99,
+"code": "FR1740"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-29T06:40",
+"arr": "2027-01-29T08:55",
+"price": 99,
+"code": "FR1741"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-29T09:10",
+"arr": "2027-01-29T12:15",
+"price": 44,
+"code": "FR1750"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-29T09:10",
+"arr": "2027-01-29T12:15",
+"price": 39,
+"code": "FR1751"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-01-29T13:10",
+"arr": "2027-01-29T16:15",
+"price": 55,
+"code": "FR1760"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-01-29T13:10",
+"arr": "2027-01-29T16:15",
+"price": 55,
+"code": "FR1761"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-29T07:10",
+"arr": "2027-01-29T09:40",
+"price": 94,
+"code": "FR1770"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-29T07:10",
+"arr": "2027-01-29T09:40",
+"price": 94,
+"code": "FR1771"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-29T17:40",
+"arr": "2027-01-29T20:10",
+"price": 49,
+"code": "FR1780"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-29T17:40",
+"arr": "2027-01-29T20:10",
+"price": 39,
+"code": "FR1781"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-29T18:40",
+"arr": "2027-01-29T21:25",
+"price": 39,
+"code": "FR1790"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-29T18:40",
+"arr": "2027-01-29T21:25",
+"price": 44,
+"code": "FR1791"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-29T07:55",
+"arr": "2027-01-29T10:40",
+"price": 39,
+"code": "FR1800"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-29T07:55",
+"arr": "2027-01-29T10:40",
+"price": 39,
+"code": "FR1801"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-29T20:10",
+"arr": "2027-01-29T22:15",
+"price": 49,
+"code": "FR1810"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-29T20:10",
+"arr": "2027-01-29T22:15",
+"price": 49,
+"code": "FR1811"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-01-29T07:55",
+"arr": "2027-01-29T10:00",
+"price": 60,
+"code": "FR1820"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-01-29T07:55",
+"arr": "2027-01-29T10:00",
+"price": 60,
+"code": "FR1821"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-29T07:25",
+"arr": "2027-01-29T10:05",
+"price": 64,
+"code": "FR1830"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-29T07:25",
+"arr": "2027-01-29T10:05",
+"price": 69,
+"code": "FR1831"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-29T19:25",
+"arr": "2027-01-29T22:05",
+"price": 79,
+"code": "FR1840"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-29T19:25",
+"arr": "2027-01-29T22:05",
+"price": 84,
+"code": "FR1841"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-30T09:10",
+"arr": "2027-01-30T12:15",
+"price": 34,
+"code": "FR1850"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-30T09:10",
+"arr": "2027-01-30T12:15",
+"price": 39,
+"code": "FR1851"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-01-30T07:10",
+"arr": "2027-01-30T10:15",
+"price": 59,
+"code": "FR1860"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-01-30T07:10",
+"arr": "2027-01-30T10:15",
+"price": 64,
+"code": "FR1861"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-30T07:40",
+"arr": "2027-01-30T09:45",
+"price": 19,
+"code": "FR1870"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-30T07:40",
+"arr": "2027-01-30T09:45",
+"price": 19,
+"code": "FR1871"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-01-30T18:40",
+"arr": "2027-01-30T20:45",
+"price": 40,
+"code": "FR1880"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-01-30T18:40",
+"arr": "2027-01-30T20:45",
+"price": 40,
+"code": "FR1881"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-30T13:25",
+"arr": "2027-01-30T16:10",
+"price": 144,
+"code": "FR1890"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-30T13:25",
+"arr": "2027-01-30T16:10",
+"price": 149,
+"code": "FR1891"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-30T06:55",
+"arr": "2027-01-30T09:40",
+"price": 69,
+"code": "FR1900"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-30T06:55",
+"arr": "2027-01-30T09:40",
+"price": 59,
+"code": "FR1901"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-30T18:00",
+"arr": "2027-01-30T20:40",
+"price": 79,
+"code": "FR1910"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-30T18:00",
+"arr": "2027-01-30T20:40",
+"price": 74,
+"code": "FR1911"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-30T07:00",
+"arr": "2027-01-30T09:40",
+"price": 55,
+"code": "FR1920"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-30T07:00",
+"arr": "2027-01-30T09:40",
+"price": 50,
+"code": "FR1921"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-31T13:00",
+"arr": "2027-01-31T15:15",
+"price": 64,
+"code": "FR1930"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-31T13:00",
+"arr": "2027-01-31T15:15",
+"price": 69,
+"code": "FR1931"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-01-31T19:25",
+"arr": "2027-01-31T21:40",
+"price": 39,
+"code": "FR1940"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-01-31T19:25",
+"arr": "2027-01-31T21:40",
+"price": 34,
+"code": "FR1941"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-31T20:40",
+"arr": "2027-01-31T23:25",
+"price": 29,
+"code": "FR1950"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-31T20:40",
+"arr": "2027-01-31T23:25",
+"price": 34,
+"code": "FR1951"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-01-31T06:55",
+"arr": "2027-01-31T09:40",
+"price": 39,
+"code": "FR1960"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-01-31T06:55",
+"arr": "2027-01-31T09:40",
+"price": 39,
+"code": "FR1961"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-31T19:25",
+"arr": "2027-01-31T21:40",
+"price": 94,
+"code": "FR1970"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-31T19:25",
+"arr": "2027-01-31T21:40",
+"price": 99,
+"code": "FR1971"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-01-31T09:55",
+"arr": "2027-01-31T12:10",
+"price": 79,
+"code": "FR1980"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-01-31T09:55",
+"arr": "2027-01-31T12:10",
+"price": 79,
+"code": "FR1981"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-31T18:10",
+"arr": "2027-01-31T20:40",
+"price": 104,
+"code": "FR1990"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-31T18:10",
+"arr": "2027-01-31T20:40",
+"price": 99,
+"code": "FR1991"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-01-31T20:10",
+"arr": "2027-01-31T22:40",
+"price": 39,
+"code": "FR2000"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-01-31T20:10",
+"arr": "2027-01-31T22:40",
+"price": 34,
+"code": "FR2001"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-31T07:55",
+"arr": "2027-01-31T10:40",
+"price": 79,
+"code": "FR2010"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-31T07:55",
+"arr": "2027-01-31T10:40",
+"price": 74,
+"code": "FR2011"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-01-31T13:10",
+"arr": "2027-01-31T15:55",
+"price": 34,
+"code": "FR2020"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-01-31T13:10",
+"arr": "2027-01-31T15:55",
+"price": 44,
+"code": "FR2021"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-31T19:55",
+"arr": "2027-01-31T22:35",
+"price": 84,
+"code": "FR2030"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-31T19:55",
+"arr": "2027-01-31T22:35",
+"price": 84,
+"code": "FR2031"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-01-31T06:10",
+"arr": "2027-01-31T08:50",
+"price": 49,
+"code": "FR2040"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-01-31T06:10",
+"arr": "2027-01-31T08:50",
+"price": 49,
+"code": "FR2041"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-02-01T13:10",
+"arr": "2027-02-01T15:55",
+"price": 24,
+"code": "FR2050"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-02-01T13:10",
+"arr": "2027-02-01T15:55",
+"price": 24,
+"code": "FR2051"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-02-01T09:00",
+"arr": "2027-02-01T11:45",
+"price": 79,
+"code": "FR2060"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-02-01T09:00",
+"arr": "2027-02-01T11:45",
+"price": 89,
+"code": "FR2061"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-02-01T09:10",
+"arr": "2027-02-01T11:15",
+"price": 89,
+"code": "FR2070"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-02-01T09:10",
+"arr": "2027-02-01T11:15",
+"price": 79,
+"code": "FR2071"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-02-01T18:40",
+"arr": "2027-02-01T20:45",
+"price": 39,
+"code": "FR2080"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-02-01T18:40",
+"arr": "2027-02-01T20:45",
+"price": 29,
+"code": "FR2081"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-02-01T09:25",
+"arr": "2027-02-01T11:40",
+"price": 39,
+"code": "FR2090"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-02-01T09:25",
+"arr": "2027-02-01T11:40",
+"price": 39,
+"code": "FR2091"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-02-01T13:10",
+"arr": "2027-02-01T15:25",
+"price": 44,
+"code": "FR2100"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-02-01T13:10",
+"arr": "2027-02-01T15:25",
+"price": 44,
+"code": "FR2101"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-02-01T07:55",
+"arr": "2027-02-01T10:25",
+"price": 124,
+"code": "FR2110"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-02-01T07:55",
+"arr": "2027-02-01T10:25",
+"price": 124,
+"code": "FR2111"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-02-01T13:25",
+"arr": "2027-02-01T15:55",
+"price": 99,
+"code": "FR2120"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-02-01T13:25",
+"arr": "2027-02-01T15:55",
+"price": 104,
+"code": "FR2121"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-02-01T18:55",
+"arr": "2027-02-01T21:00",
+"price": 114,
+"code": "FR2130"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-02-01T18:55",
+"arr": "2027-02-01T21:00",
+"price": 114,
+"code": "FR2131"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-02-01T13:00",
+"arr": "2027-02-01T15:05",
+"price": 119,
+"code": "FR2140"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-02-01T13:00",
+"arr": "2027-02-01T15:05",
+"price": 114,
+"code": "FR2141"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-02-01T20:10",
+"arr": "2027-02-01T22:50",
+"price": 119,
+"code": "FR2150"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-02-01T20:10",
+"arr": "2027-02-01T22:50",
+"price": 114,
+"code": "FR2151"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-02-01T19:00",
+"arr": "2027-02-01T21:40",
+"price": 49,
+"code": "FR2160"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-02-01T19:00",
+"arr": "2027-02-01T21:40",
+"price": 49,
+"code": "FR2161"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-02-02T20:55",
+"arr": "2027-02-02T23:10",
+"price": 19,
+"code": "FR2170"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-02-02T20:55",
+"arr": "2027-02-02T23:10",
+"price": 29,
+"code": "FR2171"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-02-02T17:10",
+"arr": "2027-02-02T19:25",
+"price": 34,
+"code": "FR2180"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-02-02T17:10",
+"arr": "2027-02-02T19:25",
+"price": 29,
+"code": "FR2181"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-02-02T07:55",
+"arr": "2027-02-02T11:00",
+"price": 89,
+"code": "FR2190"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-02-02T07:55",
+"arr": "2027-02-02T11:00",
+"price": 79,
+"code": "FR2191"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-02-02T06:00",
+"arr": "2027-02-02T09:05",
+"price": 34,
+"code": "FR2200"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-02-02T06:00",
+"arr": "2027-02-02T09:05",
+"price": 34,
+"code": "FR2201"
+},
+{
+"origin": "NUE",
+"dest": "VLC",
+"dep": "2027-02-02T07:10",
+"arr": "2027-02-02T09:40",
+"price": 104,
+"code": "FR2210"
+},
+{
+"origin": "VLC",
+"dest": "NUE",
+"dep": "2027-02-02T07:10",
+"arr": "2027-02-02T09:40",
+"price": 99,
+"code": "FR2211"
+},
+{
+"origin": "NUE",
+"dest": "VLC",
+"dep": "2027-02-02T20:10",
+"arr": "2027-02-02T22:40",
+"price": 29,
+"code": "FR2220"
+},
+{
+"origin": "VLC",
+"dest": "NUE",
+"dep": "2027-02-02T20:10",
+"arr": "2027-02-02T22:40",
+"price": 34,
+"code": "FR2221"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-02-02T09:55",
+"arr": "2027-02-02T12:40",
+"price": 49,
+"code": "FR2230"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-02-02T09:55",
+"arr": "2027-02-02T12:40",
+"price": 44,
+"code": "FR2231"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-02-02T20:25",
+"arr": "2027-02-02T23:10",
+"price": 134,
+"code": "FR2240"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-02-02T20:25",
+"arr": "2027-02-02T23:10",
+"price": 129,
+"code": "FR2241"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-02-02T13:25",
+"arr": "2027-02-02T15:30",
+"price": 19,
+"code": "FR2250"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-02-02T13:25",
+"arr": "2027-02-02T15:30",
+"price": 19,
+"code": "FR2251"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-02-02T09:40",
+"arr": "2027-02-02T11:45",
+"price": 39,
+"code": "FR2260"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-02-02T09:40",
+"arr": "2027-02-02T11:45",
+"price": 34,
+"code": "FR2261"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-02-02T19:25",
+"arr": "2027-02-02T22:05",
+"price": 34,
+"code": "FR2270"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-02-02T19:25",
+"arr": "2027-02-02T22:05",
+"price": 24,
+"code": "FR2271"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-02-02T07:25",
+"arr": "2027-02-02T10:05",
+"price": 109,
+"code": "FR2280"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-02-02T07:25",
+"arr": "2027-02-02T10:05",
+"price": 109,
+"code": "FR2281"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-02-02T07:55",
+"arr": "2027-02-02T10:10",
+"price": 104,
+"code": "FR2290"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-02-02T07:55",
+"arr": "2027-02-02T10:10",
+"price": 99,
+"code": "FR2291"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-02-02T09:25",
+"arr": "2027-02-02T11:40",
+"price": 99,
+"code": "FR2300"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-02-02T09:25",
+"arr": "2027-02-02T11:40",
+"price": 104,
+"code": "FR2301"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-02-02T06:55",
+"arr": "2027-02-02T09:35",
+"price": 64,
+"code": "FR2310"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-02-02T06:55",
+"arr": "2027-02-02T09:35",
+"price": 69,
+"code": "FR2311"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-02-02T09:55",
+"arr": "2027-02-02T12:35",
+"price": 84,
+"code": "FR2320"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-02-02T09:55",
+"arr": "2027-02-02T12:35",
+"price": 74,
+"code": "FR2321"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-02-03T13:25",
+"arr": "2027-02-03T15:40",
+"price": 84,
+"code": "FR2330"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-02-03T13:25",
+"arr": "2027-02-03T15:40",
+"price": 89,
+"code": "FR2331"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-02-03T07:25",
+"arr": "2027-02-03T09:40",
+"price": 19,
+"code": "FR2340"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-02-03T07:25",
+"arr": "2027-02-03T09:40",
+"price": 24,
+"code": "FR2341"
+},
+{
+"origin": "NUE",
+"dest": "VLC",
+"dep": "2027-02-03T06:00",
+"arr": "2027-02-03T08:30",
+"price": 64,
+"code": "FR2350"
+},
+{
+"origin": "VLC",
+"dest": "NUE",
+"dep": "2027-02-03T06:00",
+"arr": "2027-02-03T08:30",
+"price": 59,
+"code": "FR2351"
+},
+{
+"origin": "NUE",
+"dest": "VLC",
+"dep": "2027-02-03T20:55",
+"arr": "2027-02-03T23:25",
+"price": 69,
+"code": "FR2360"
+},
+{
+"origin": "VLC",
+"dest": "NUE",
+"dep": "2027-02-03T20:55",
+"arr": "2027-02-03T23:25",
+"price": 59,
+"code": "FR2361"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-02-03T17:10",
+"arr": "2027-02-03T19:55",
+"price": 40,
+"code": "FR2370"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-02-03T17:10",
+"arr": "2027-02-03T19:55",
+"price": 45,
+"code": "FR2371"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-02-03T20:40",
+"arr": "2027-02-03T23:25",
+"price": 29,
+"code": "FR2380"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-02-03T20:40",
+"arr": "2027-02-03T23:25",
+"price": 29,
+"code": "FR2381"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-02-03T13:10",
+"arr": "2027-02-03T15:15",
+"price": 99,
+"code": "FR2390"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-02-03T13:10",
+"arr": "2027-02-03T15:15",
+"price": 99,
+"code": "FR2391"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-02-03T18:10",
+"arr": "2027-02-03T20:15",
+"price": 49,
+"code": "FR2400"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-02-03T18:10",
+"arr": "2027-02-03T20:15",
+"price": 49,
+"code": "FR2401"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-02-03T06:55",
+"arr": "2027-02-03T09:35",
+"price": 69,
+"code": "FR2410"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-02-03T06:55",
+"arr": "2027-02-03T09:35",
+"price": 69,
+"code": "FR2411"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-02-03T18:55",
+"arr": "2027-02-03T21:35",
+"price": 109,
+"code": "FR2420"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-02-03T18:55",
+"arr": "2027-02-03T21:35",
+"price": 109,
+"code": "FR2421"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-02-03T13:00",
+"arr": "2027-02-03T15:15",
+"price": 34,
+"code": "FR2430"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-02-03T13:00",
+"arr": "2027-02-03T15:15",
+"price": 44,
+"code": "FR2431"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-02-03T07:00",
+"arr": "2027-02-03T09:15",
+"price": 94,
+"code": "FR2440"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-02-03T07:00",
+"arr": "2027-02-03T09:15",
+"price": 94,
+"code": "FR2441"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-02-03T07:55",
+"arr": "2027-02-03T10:25",
+"price": 154,
+"code": "FR2450"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-02-03T07:55",
+"arr": "2027-02-03T10:25",
+"price": 144,
+"code": "FR2451"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-02-03T06:10",
+"arr": "2027-02-03T08:40",
+"price": 94,
+"code": "FR2460"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-02-03T06:10",
+"arr": "2027-02-03T08:40",
+"price": 104,
+"code": "FR2461"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-02-03T19:55",
+"arr": "2027-02-03T22:40",
+"price": 54,
+"code": "FR2470"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-02-03T19:55",
+"arr": "2027-02-03T22:40",
+"price": 49,
+"code": "FR2471"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-02-03T20:00",
+"arr": "2027-02-03T22:45",
+"price": 69,
+"code": "FR2480"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-02-03T20:00",
+"arr": "2027-02-03T22:45",
+"price": 59,
+"code": "FR2481"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-02-03T20:55",
+"arr": "2027-02-03T23:00",
+"price": 39,
+"code": "FR2490"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-02-03T20:55",
+"arr": "2027-02-03T23:00",
+"price": 39,
+"code": "FR2491"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-02-03T18:40",
+"arr": "2027-02-03T20:45",
+"price": 49,
+"code": "FR2500"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-02-03T18:40",
+"arr": "2027-02-03T20:45",
+"price": 49,
+"code": "FR2501"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-02-03T13:25",
+"arr": "2027-02-03T16:05",
+"price": 60,
+"code": "FR2510"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-02-03T13:25",
+"arr": "2027-02-03T16:05",
+"price": 50,
+"code": "FR2511"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-02-03T06:00",
+"arr": "2027-02-03T08:40",
+"price": 84,
+"code": "FR2520"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-02-03T06:00",
+"arr": "2027-02-03T08:40",
+"price": 84,
+"code": "FR2521"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-02-04T17:00",
+"arr": "2027-02-04T19:15",
+"price": 54,
+"code": "FR2530"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-02-04T17:00",
+"arr": "2027-02-04T19:15",
+"price": 54,
+"code": "FR2531"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-02-04T18:40",
+"arr": "2027-02-04T20:55",
+"price": 134,
+"code": "FR2540"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-02-04T18:40",
+"arr": "2027-02-04T20:55",
+"price": 134,
+"code": "FR2541"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-02-04T13:55",
+"arr": "2027-02-04T17:00",
+"price": 19,
+"code": "FR2550"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-02-04T13:55",
+"arr": "2027-02-04T17:00",
+"price": 24,
+"code": "FR2551"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-02-04T06:10",
+"arr": "2027-02-04T09:15",
+"price": 35,
+"code": "FR2560"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-02-04T06:10",
+"arr": "2027-02-04T09:15",
+"price": 45,
+"code": "FR2561"
+},
+{
+"origin": "NUE",
+"dest": "VLC",
+"dep": "2027-02-04T13:25",
+"arr": "2027-02-04T15:55",
+"price": 40,
+"code": "FR2570"
+},
+{
+"origin": "VLC",
+"dest": "NUE",
+"dep": "2027-02-04T13:25",
+"arr": "2027-02-04T15:55",
+"price": 45,
+"code": "FR2571"
+},
+{
+"origin": "NUE",
+"dest": "VLC",
+"dep": "2027-02-04T20:55",
+"arr": "2027-02-04T23:25",
+"price": 104,
+"code": "FR2580"
+},
+{
+"origin": "VLC",
+"dest": "NUE",
+"dep": "2027-02-04T20:55",
+"arr": "2027-02-04T23:25",
+"price": 109,
+"code": "FR2581"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-02-04T06:10",
+"arr": "2027-02-04T08:55",
+"price": 44,
+"code": "FR2590"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-02-04T06:10",
+"arr": "2027-02-04T08:55",
+"price": 49,
+"code": "FR2591"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-02-04T13:55",
+"arr": "2027-02-04T16:40",
+"price": 34,
+"code": "FR2600"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-02-04T13:55",
+"arr": "2027-02-04T16:40",
+"price": 24,
+"code": "FR2601"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-02-04T18:00",
+"arr": "2027-02-04T21:05",
+"price": 34,
+"code": "FR2610"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-02-04T18:00",
+"arr": "2027-02-04T21:05",
+"price": 34,
+"code": "FR2611"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-02-04T07:00",
+"arr": "2027-02-04T10:05",
+"price": 49,
+"code": "FR2620"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-02-04T07:00",
+"arr": "2027-02-04T10:05",
+"price": 39,
+"code": "FR2621"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-02-04T18:55",
+"arr": "2027-02-04T21:40",
+"price": 49,
+"code": "FR2630"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-02-04T18:55",
+"arr": "2027-02-04T21:40",
+"price": 44,
+"code": "FR2631"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-02-04T07:00",
+"arr": "2027-02-04T09:45",
+"price": 50,
+"code": "FR2640"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-02-04T07:00",
+"arr": "2027-02-04T09:45",
+"price": 50,
+"code": "FR2641"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-02-05T07:25",
+"arr": "2027-02-05T09:40",
+"price": 99,
+"code": "FR2650"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-02-05T07:25",
+"arr": "2027-02-05T09:40",
+"price": 99,
+"code": "FR2651"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-02-05T19:00",
+"arr": "2027-02-05T21:15",
+"price": 40,
+"code": "FR2660"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-02-05T19:00",
+"arr": "2027-02-05T21:15",
+"price": 40,
+"code": "FR2661"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-02-05T17:25",
+"arr": "2027-02-05T20:10",
+"price": 69,
+"code": "FR2670"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-02-05T17:25",
+"arr": "2027-02-05T20:10",
+"price": 69,
+"code": "FR2671"
+},
+{
+"origin": "NUE",
+"dest": "ALC",
+"dep": "2027-02-05T06:40",
+"arr": "2027-02-05T09:25",
+"price": 54,
+"code": "FR2680"
+},
+{
+"origin": "ALC",
+"dest": "NUE",
+"dep": "2027-02-05T06:40",
+"arr": "2027-02-05T09:25",
+"price": 54,
+"code": "FR2681"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-02-05T19:00",
+"arr": "2027-02-05T21:40",
+"price": 64,
+"code": "FR2690"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-02-05T19:00",
+"arr": "2027-02-05T21:40",
+"price": 69,
+"code": "FR2691"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-02-05T17:00",
+"arr": "2027-02-05T19:40",
+"price": 139,
+"code": "FR2700"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-02-05T17:00",
+"arr": "2027-02-05T19:40",
+"price": 129,
+"code": "FR2701"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-02-05T07:25",
+"arr": "2027-02-05T09:40",
+"price": 49,
+"code": "FR2710"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-02-05T07:25",
+"arr": "2027-02-05T09:40",
+"price": 44,
+"code": "FR2711"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-02-05T17:55",
+"arr": "2027-02-05T20:10",
+"price": 55,
+"code": "FR2720"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-02-05T17:55",
+"arr": "2027-02-05T20:10",
+"price": 50,
+"code": "FR2721"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-02-05T20:10",
+"arr": "2027-02-05T22:40",
+"price": 124,
+"code": "FR2730"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-02-05T20:10",
+"arr": "2027-02-05T22:40",
+"price": 119,
+"code": "FR2731"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-02-05T18:55",
+"arr": "2027-02-05T21:25",
+"price": 69,
+"code": "FR2740"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-02-05T18:55",
+"arr": "2027-02-05T21:25",
+"price": 59,
+"code": "FR2741"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-02-05T20:00",
+"arr": "2027-02-05T22:40",
+"price": 44,
+"code": "FR2750"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-02-05T20:00",
+"arr": "2027-02-05T22:40",
+"price": 49,
+"code": "FR2751"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-02-05T07:55",
+"arr": "2027-02-05T10:35",
+"price": 49,
+"code": "FR2760"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-02-05T07:55",
+"arr": "2027-02-05T10:35",
+"price": 44,
+"code": "FR2761"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-02-06T19:00",
+"arr": "2027-02-06T21:15",
+"price": 89,
+"code": "FR2770"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-02-06T19:00",
+"arr": "2027-02-06T21:15",
+"price": 79,
+"code": "FR2771"
+},
+{
+"origin": "NUE",
+"dest": "PMI",
+"dep": "2027-02-06T13:25",
+"arr": "2027-02-06T15:40",
+"price": 40,
+"code": "FR2780"
+},
+{
+"origin": "PMI",
+"dest": "NUE",
+"dep": "2027-02-06T13:25",
+"arr": "2027-02-06T15:40",
+"price": 40,
+"code": "FR2781"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-02-06T09:10",
+"arr": "2027-02-06T12:15",
+"price": 99,
+"code": "FR2790"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-02-06T09:10",
+"arr": "2027-02-06T12:15",
+"price": 109,
+"code": "FR2791"
+},
+{
+"origin": "NUE",
+"dest": "AGP",
+"dep": "2027-02-06T13:55",
+"arr": "2027-02-06T17:00",
+"price": 24,
+"code": "FR2800"
+},
+{
+"origin": "AGP",
+"dest": "NUE",
+"dep": "2027-02-06T13:55",
+"arr": "2027-02-06T17:00",
+"price": 29,
+"code": "FR2801"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-02-06T18:40",
+"arr": "2027-02-06T20:45",
+"price": 109,
+"code": "FR2810"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-02-06T18:40",
+"arr": "2027-02-06T20:45",
+"price": 104,
+"code": "FR2811"
+},
+{
+"origin": "NUE",
+"dest": "BCN",
+"dep": "2027-02-06T07:55",
+"arr": "2027-02-06T10:00",
+"price": 35,
+"code": "FR2820"
+},
+{
+"origin": "BCN",
+"dest": "NUE",
+"dep": "2027-02-06T07:55",
+"arr": "2027-02-06T10:00",
+"price": 40,
+"code": "FR2821"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-02-06T13:10",
+"arr": "2027-02-06T15:50",
+"price": 49,
+"code": "FR2830"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-02-06T13:10",
+"arr": "2027-02-06T15:50",
+"price": 54,
+"code": "FR2831"
+},
+{
+"origin": "NUE",
+"dest": "MAD",
+"dep": "2027-02-06T17:55",
+"arr": "2027-02-06T20:35",
+"price": 39,
+"code": "FR2840"
+},
+{
+"origin": "MAD",
+"dest": "NUE",
+"dep": "2027-02-06T17:55",
+"arr": "2027-02-06T20:35",
+"price": 29,
+"code": "FR2841"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-02-06T18:55",
+"arr": "2027-02-06T21:10",
+"price": 74,
+"code": "FR2850"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-02-06T18:55",
+"arr": "2027-02-06T21:10",
+"price": 74,
+"code": "FR2851"
+},
+{
+"origin": "MUC",
+"dest": "PMI",
+"dep": "2027-02-06T17:25",
+"arr": "2027-02-06T19:40",
+"price": 55,
+"code": "FR2860"
+},
+{
+"origin": "PMI",
+"dest": "MUC",
+"dep": "2027-02-06T17:25",
+"arr": "2027-02-06T19:40",
+"price": 60,
+"code": "FR2861"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-02-06T09:00",
+"arr": "2027-02-06T12:05",
+"price": 55,
+"code": "FR2870"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-02-06T09:00",
+"arr": "2027-02-06T12:05",
+"price": 50,
+"code": "FR2871"
+},
+{
+"origin": "MUC",
+"dest": "AGP",
+"dep": "2027-02-06T18:10",
+"arr": "2027-02-06T21:15",
+"price": 69,
+"code": "FR2880"
+},
+{
+"origin": "AGP",
+"dest": "MUC",
+"dep": "2027-02-06T18:10",
+"arr": "2027-02-06T21:15",
+"price": 64,
+"code": "FR2881"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-02-06T13:00",
+"arr": "2027-02-06T15:30",
+"price": 59,
+"code": "FR2890"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-02-06T13:00",
+"arr": "2027-02-06T15:30",
+"price": 64,
+"code": "FR2891"
+},
+{
+"origin": "MUC",
+"dest": "VLC",
+"dep": "2027-02-06T06:40",
+"arr": "2027-02-06T09:10",
+"price": 34,
+"code": "FR2900"
+},
+{
+"origin": "VLC",
+"dest": "MUC",
+"dep": "2027-02-06T06:40",
+"arr": "2027-02-06T09:10",
+"price": 39,
+"code": "FR2901"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-02-06T19:10",
+"arr": "2027-02-06T21:55",
+"price": 154,
+"code": "FR2910"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-02-06T19:10",
+"arr": "2027-02-06T21:55",
+"price": 149,
+"code": "FR2911"
+},
+{
+"origin": "MUC",
+"dest": "ALC",
+"dep": "2027-02-06T18:40",
+"arr": "2027-02-06T21:25",
+"price": 34,
+"code": "FR2920"
+},
+{
+"origin": "ALC",
+"dest": "MUC",
+"dep": "2027-02-06T18:40",
+"arr": "2027-02-06T21:25",
+"price": 39,
+"code": "FR2921"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-02-06T19:10",
+"arr": "2027-02-06T21:15",
+"price": 104,
+"code": "FR2930"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-02-06T19:10",
+"arr": "2027-02-06T21:15",
+"price": 104,
+"code": "FR2931"
+},
+{
+"origin": "MUC",
+"dest": "BCN",
+"dep": "2027-02-06T06:55",
+"arr": "2027-02-06T09:00",
+"price": 94,
+"code": "FR2940"
+},
+{
+"origin": "BCN",
+"dest": "MUC",
+"dep": "2027-02-06T06:55",
+"arr": "2027-02-06T09:00",
+"price": 104,
+"code": "FR2941"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-02-06T13:10",
+"arr": "2027-02-06T15:50",
+"price": 44,
+"code": "FR2950"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-02-06T13:10",
+"arr": "2027-02-06T15:50",
+"price": 44,
+"code": "FR2951"
+},
+{
+"origin": "MUC",
+"dest": "MAD",
+"dep": "2027-02-06T18:25",
+"arr": "2027-02-06T21:05",
+"price": 69,
+"code": "FR2960"
+},
+{
+"origin": "MAD",
+"dest": "MUC",
+"dep": "2027-02-06T18:25",
+"arr": "2027-02-06T21:05",
+"price": 69,
+"code": "FR2961"
+}
+]
