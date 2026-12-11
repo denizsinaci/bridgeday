@@ -33,6 +33,7 @@ key, and has no AI or natural-language layer.
 - [Install](#install)
 - [Supported countries](#supported-countries)
 - [Examples](#examples)
+- [HTML report](#html-report)
 - [How leave days are counted](#how-leave-days-are-counted)
 - [Time at the destination](#time-at-the-destination)
 - [Open-jaw and ground connections](#open-jaw-and-ground-connections)
@@ -209,9 +210,38 @@ bridgeday --from BER --to GR --months 2027-02..2027-03 --leave 1 \
 bridgeday --config bridgeday.toml --format json > trips.json
 bridgeday --config bridgeday.toml --format csv  > trips.csv
 
+# Also open an HTML report in the browser (or write it to a file with --html PATH)
+bridgeday --config bridgeday.toml --html
+
 # See what would be searched (airports, dates, number of requests), without searching
 bridgeday --from NUE --home-radius 200 --to ES --months 2027-01..2027-03 --leave 2 --dry-run
 ```
+
+## HTML report
+
+`--html` writes the results as a web page as well and opens it in your
+browser; the terminal output stays the same. `--html trips.html` writes it to
+that file instead, without opening it. In a config file, `html = true` (or
+`html = "trips.html"`).
+
+![HTML report for the query above: search summary, best trip per leave count, filters, and trip cards with a day-by-day timeline](docs/report.png)
+
+Each trip gets a card with a **timeline**, one square per day from departure
+to return: weekends, public holidays (hover for the name), workdays that cost
+no leave because you fly out in the evening or are back before work, and the
+leave days you take. The caption says what that buys, e.g. "2 leave days → 4
+days away". The card also lists both flights (times, airline, flight numbers,
+stops, a Google Flights link each), the cost of getting to the airports and of
+any ground transfer, and pricier options that save a leave day. Above the
+cards are the search summary, the best trip per number of leave days, and
+filters for price, leave days, hours there and airports, with sorting.
+
+The page is a single file with everything inline. It loads nothing from the
+internet, works offline, follows your system's light or dark mode, and links
+only to Google Flights. Without `PATH` it is saved in a `reports` folder next
+to bridgeday's flight cache (on macOS `~/Library/Caches/bridgeday/reports/`);
+the path is printed after the search. It is built from the same data as
+`--format json`.
 
 ## How leave days are counted
 
@@ -448,6 +478,7 @@ Run `bridgeday --help` for the full list. The most important ones:
 | `--currency`, `--adults` | EUR, 1 | Pricing |
 | `--top`, `--format`, `--sort` | 10, table, price | Output; `--sort value` = price per 24 h there |
 | `--wide`, `-w` | | Full table (~200 columns) instead of the compact one (~120) |
+| `--html [PATH]` | | Also write an HTML report: alone, to the cache folder and open it; with PATH, there without opening |
 | `--config` | | TOML file with any of the above |
 | `--dry-run` | | Show the plan and request count, then stop |
 | `--sweep` | auto | `country` or `airports` (see above) |

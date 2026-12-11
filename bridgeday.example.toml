@@ -46,3 +46,4 @@ adults = 1
 top = 10
 format = "table"          # table, json or csv
 wide = false              # true = full table (~200 columns) instead of the compact one
+html = false              # true = also open an HTML report; or a path: html = "trips.html"

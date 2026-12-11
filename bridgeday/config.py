@@ -232,6 +232,8 @@ class SearchConfig(BaseModel):
     top: int = Field(default=10, ge=1, le=200)
     output_format: Literal["table", "json", "csv"] = "table"
     wide: bool = False
+    #: HTML report: None = off, "" = write to the cache dir and open it, else a path.
+    html: str | None = None
     sort: Literal["price", "value", "leave"] = "price"
     candidates: int = Field(default=40, ge=1, le=500)
     workers: int = Field(default=4, ge=1, le=8)
@@ -247,6 +249,16 @@ class SearchConfig(BaseModel):
             if not re.fullmatch(r"[A-Z0-9]{3}", code):
                 raise ValueError(f"{code!r} is not an IATA airport code")
         return list(dict.fromkeys(v))
+
+    @field_validator("html", mode="before")
+    @classmethod
+    def _html_flag(cls, v: object) -> object:
+        # TOML: html = true / false, or html = "report.html".
+        if v is True:
+            return ""
+        if v is False:
+            return None
+        return v
 
     @field_validator("destinations")
     @classmethod
@@ -317,6 +329,7 @@ _KEY_MAP = {
     "top": "top",
     "format": "output_format",
     "wide": "wide",
+    "html": "html",
     "sort": "sort",
     "candidates": "candidates",
     "workers": "workers",

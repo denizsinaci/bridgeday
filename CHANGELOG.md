@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-11
+
+### Added
+
+- `--html [PATH]` (or `html = true` / `html = "PATH"` in TOML): a
+  self-contained HTML report next to the terminal output, opened in the
+  browser or written to PATH. It shows the search summary, the best trip per
+  leave count, client-side filters and sorting, and a card per trip with a
+  day-by-day timeline (weekends, holidays, leave days, workdays that need no
+  leave), flights with Google Flights links, access and transfer costs, and
+  alternatives. No new dependencies; works offline; light and dark mode.
+- `--format json` lists the weekday holidays in the window (or the nearest
+  ones), each leave count's summary status, and the stats line.
+
 ## [1.0.0] - 2026-12-11
 
 First release. Not yet published on PyPI; the changes made on GitHub before

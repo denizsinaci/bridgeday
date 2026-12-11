@@ -320,11 +320,7 @@ def header(config: SearchConfig, plan: SearchPlan, db: AirportDB, rules: LeaveRu
             plan.holiday_region or "none",
         ),
     ]
-    in_window = [
-        f"{describe_day(d)} {name}"
-        for d, name in sorted(rules.holidays.items())
-        if config.start <= d <= config.return_window_end and d.weekday() in rules.workdays
-    ]
+    in_window = [f"{describe_day(d)} {name}" for d, name in weekday_holidays(config, rules)]
     departure_holidays = any(
         config.start <= d <= config.end and d.weekday() in rules.workdays for d in rules.holidays
     )
@@ -489,8 +485,24 @@ def _json_default(value: Any) -> Any:
     return str(value)
 
 
-def to_json(result: SearchResult, config: SearchConfig) -> str:
-    payload = {
+def weekday_holidays(config: SearchConfig, rules: LeaveRules) -> list[tuple[date, str]]:
+    """Public holidays on workdays from the first departure to the last return."""
+    return [
+        (d, name)
+        for d, name in sorted(rules.holidays.items())
+        if config.start <= d <= config.return_window_end and d.weekday() in rules.workdays
+    ]
+
+
+def to_payload(
+    result: SearchResult, config: SearchConfig, rules: LeaveRules | None = None
+) -> dict[str, Any]:
+    """The data model behind ``--format json`` and the HTML report.
+
+    With ``rules``, the plan also lists the weekday holidays in the window
+    (or a hint naming the nearest ones) and every holiday in the trips' dates.
+    """
+    payload: dict[str, Any] = {
         "bridgeday_version": __version__,
         "query": config.model_dump(mode="json"),
         "plan": {
@@ -507,7 +519,12 @@ def to_json(result: SearchResult, config: SearchConfig) -> str:
         "results": [t.to_dict() for t in result.trips],
         "best_by_leave_days": {str(k): v.to_dict() for k, v in result.best_by_leave.items()},
         "leave_days_checked": {
-            str(k): {"verified_candidates": c.verified, "exhaustive": c.exhaustive}
+            str(k): {
+                "verified_candidates": c.verified,
+                "exhaustive": c.exhaustive,
+                # What the summary says when this count has no trip.
+                "status": None if k in result.best_by_leave else _unfound(result, k, config),
+            }
             for k, c in result.leave_checks.items()
         },
         "best_value": result.best_value.to_dict() if result.best_value else None,
@@ -524,9 +541,21 @@ def to_json(result: SearchResult, config: SearchConfig) -> str:
             "verified_trips": result.stats.verified,
             "seconds": round(result.stats.seconds, 1),
             "warnings": result.stats.warnings,
+            "summary": stats_line(result).plain,
         },
         "disclaimer": DISCLAIMER,
     }
+    if rules is not None:
+        holidays = weekday_holidays(config, rules)
+        departure_holidays = any(config.start <= d <= config.end for d, _ in holidays)
+        plan = payload["plan"]
+        plan["weekday_holidays"] = [{"date": d.isoformat(), "name": n} for d, n in holidays]
+        plan["holiday_hint"] = None if departure_holidays else nearest_holidays_hint(config, rules)
+    return payload
+
+
+def to_json(result: SearchResult, config: SearchConfig, rules: LeaveRules | None = None) -> str:
+    payload = to_payload(result, config, rules)
     return json.dumps(payload, indent=2, ensure_ascii=False, default=_json_default)
 
 

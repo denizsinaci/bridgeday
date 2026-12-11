@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import typer
+import typer.core
 from rich.console import Console
 from rich.logging import RichHandler
 from rich.progress import (
@@ -20,6 +21,24 @@ from rich.progress import (
 from rich.table import Table
 
 from bridgeday import __version__
+
+#: What a bare ``--html`` (no path) turns into before Click parses it.
+HTML_AUTO = ""
+
+
+class _Command(typer.core.TyperCommand):
+    """Lets ``--html`` take an optional value: ``--html`` or ``--html PATH``."""
+
+    def parse_args(self, ctx, args):  # type: ignore[no-untyped-def]
+        fixed: list[str] = []
+        for i, arg in enumerate(args):
+            following = args[i + 1] if i + 1 < len(args) else None
+            if arg == "--html" and (following is None or following.startswith("-")):
+                fixed.append(f"--html={HTML_AUTO}")
+            else:
+                fixed.append(arg)
+        return super().parse_args(ctx, fixed)
+
 
 app = typer.Typer(
     add_completion=False,
@@ -98,6 +117,7 @@ def _make_provider(config, use_cache: bool):  # type: ignore[no-untyped-def]
         "Uses Google Flights through the unofficial fli library. Not affiliated with Google. "
         "Please keep request volumes low."
     ),
+    cls=_Command,
 )
 def search(
     origins: str | None = typer.Option(
@@ -286,6 +306,15 @@ def search(
         help="[b]table[/], [b]json[/] or [b]csv[/]. [dim]\\[default: table][/]",
         rich_help_panel=OUTPUT,
     ),
+    html: str | None = typer.Option(
+        None,
+        "--html",
+        metavar="[PATH]",
+        help="Also write a self-contained HTML report. Alone: save it to the cache folder and "
+        "open it in your browser; with PATH: write it there without opening.",
+        rich_help_panel=OUTPUT,
+        show_default=False,
+    ),
     wide: bool = typer.Option(
         False,
         "--wide",
@@ -423,6 +452,7 @@ def search(
         "top": top,
         "output_format": output_format,
         "wide": True if wide else None,
+        "html": html,
         "sort": sort,
         "candidates": candidates,
         "workers": workers,
@@ -464,11 +494,21 @@ def search(
         raise typer.Exit(130) from None
 
     if config.output_format == "json":
-        sys.stdout.write(to_json(result, config) + "\n")
+        sys.stdout.write(to_json(result, config, rules) + "\n")
     elif config.output_format == "csv":
         sys.stdout.write(to_csv(result))
     else:
         render_table(out, result, config, db, rules, with_header=False)
+    if config.html is not None:
+        from bridgeday.output import to_payload
+        from bridgeday.report import write_report
+
+        path = write_report(
+            to_payload(result, config, rules),
+            Path(config.html).expanduser() if config.html else None,
+            open_browser=not config.html,
+        )
+        err.print(f"[dim]HTML report: {path}[/]")
     if not result.trips:
         raise typer.Exit(1)
 
