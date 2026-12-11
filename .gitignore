@@ -10,3 +10,4 @@ dist/
 .coverage
 htmlcov/
 bridgeday.toml
+.DS_Store
