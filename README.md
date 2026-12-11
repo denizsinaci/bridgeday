@@ -31,6 +31,7 @@ key, and has no AI or natural-language layer.
 ## Contents
 
 - [Install](#install)
+- [Supported countries](#supported-countries)
 - [Examples](#examples)
 - [How leave days are counted](#how-leave-days-are-counted)
 - [Time at the destination](#time-at-the-destination)
@@ -44,16 +45,78 @@ key, and has no AI or natural-language layer.
 
 ## Install
 
-Requires Python 3.10 or newer.
+bridgeday needs Python 3.10 or newer and
+[pipx](https://pipx.pypa.io/), which installs command-line tools in their own
+environment so they don't interfere with anything else.
+
+**1. Install pipx** (once), with the line for your system:
+
+| System | Command |
+| --- | --- |
+| macOS ([Homebrew](https://brew.sh)) | `brew install pipx && pipx ensurepath` |
+| Windows | `py -m pip install --user pipx && py -m pipx ensurepath` |
+| Debian / Ubuntu Linux | `sudo apt install pipx && pipx ensurepath` |
+
+Then close and reopen your terminal so the `bridgeday` command is found.
+
+**2. Install bridgeday:**
 
 ```bash
-pipx install .            # from a clone of this repository
+pipx install git+https://github.com/denizsinaci/bridgeday.git
+```
+
+**3. Try it:**
+
+```bash
 bridgeday --help
 ```
 
-`pip install .` in a virtual environment works too. The only runtime
-dependencies are [`flights`](https://pypi.org/project/flights/) (fli),
-`typer`, `rich`, `pydantic`, `holidays` and `platformdirs`.
+To update to the latest version later:
+
+```bash
+pipx upgrade bridgeday
+```
+
+**For developers**, from a clone of this repository:
+
+```bash
+git clone https://github.com/denizsinaci/bridgeday.git
+cd bridgeday
+pipx install .            # or: pip install -e ".[dev]" in a virtual environment
+```
+
+The only runtime dependencies are
+[`flights`](https://pypi.org/project/flights/) (fli), `typer`, `rich`,
+`pydantic`, `holidays` and `platformdirs`.
+
+## Supported countries
+
+`--to` accepts any country code or airport list, and bridgeday works for any
+destination with scheduled flights. For these 31 countries it can search the
+**whole country in one request per date**, which is fast:
+
+| | | | |
+| --- | --- | --- | --- |
+| AL Albania | AT Austria | BE Belgium | BG Bulgaria |
+| CH Switzerland | CY Cyprus | CZ Czechia | DE Germany |
+| EG Egypt | ES Spain | FI Finland | FR France |
+| GB United Kingdom | GR Greece | HR Croatia | HU Hungary |
+| IE Ireland | IS Iceland | IT Italy | MA Morocco |
+| ME Montenegro | MT Malta | NL Netherlands | NO Norway |
+| PL Poland | PT Portugal | RO Romania | SE Sweden |
+| TN Tunisia | TR Türkiye | US United States | |
+
+Any other country (for example DK Denmark, which Google didn't answer for in
+testing) is searched as **lists of up to 10 airports**: one request per group
+of airports per date. That gives the same kind of results but takes more
+requests and longer; `--dry-run` shows how many. Specific airports
+(`--to AGP,ALC`) are always searched that way. The fast country search relies
+on undocumented Google identifiers; see
+[About fli](#about-fli-notes-for-developers).
+
+Public holidays work for every country the
+[`holidays`](https://pypi.org/project/holidays/) package knows, independent of
+this list.
 
 ## Examples
 
@@ -211,8 +274,12 @@ Only dates and wall-clock times are compared, so daylight-saving changes and
 time zones need no special handling. Nights are counted from the outbound
 departure date to the return departure date. Public holidays come from the
 [`holidays`](https://pypi.org/project/holidays/) package; if you give no
-`--country-holidays`, the country of your first home airport is used (without
-regional holidays: add `--state` for those).
+`--country-holidays`, the country of your first home airport is used.
+
+Without `--state`, only **nationwide** holidays count, and bridgeday prints a
+note saying so. Many holidays are regional: in Germany, Epiphany (6 January)
+is a holiday in Bavaria (`--state BY`) but not in Berlin. Add `--state` with
+your region's code (e.g. `BY`, `NW`, `BE`) to include them.
 
 `--start`/`--end` bound the **departure** day; the return may fall up to
 `--max-nights` after `--end`.
@@ -337,9 +404,8 @@ things work differently in fli 0.11 from what older documentation suggests:
   (`fli.search._tfs`, `fli.search._decoders`), which are internal modules.
   If a future fli moves them, bridgeday falls back to airport-list searches
   through fli's public `SearchFlights` API (slower: one request per group of
-  10 airports per date). Countries without a verified place ID (currently
-  everything except 30 European and nearby countries plus the US) are always
-  searched that way. `--sweep airports` forces it.
+  10 airports per date). Countries without a verified place ID (see
+  [Supported countries](#supported-countries)) are always searched that way. `--sweep airports` forces it.
 - Google Flights booking links come from fli's `build_flight_booking_url`.
 
 ## All options

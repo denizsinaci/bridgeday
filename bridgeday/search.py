@@ -163,6 +163,22 @@ def resolve_homes(config: SearchConfig, db: AirportDB) -> list[str]:
     return homes
 
 
+def nationwide_holidays_note(config: SearchConfig) -> str | None:
+    """A hint when --country-holidays is given without --state for a country with regions."""
+    country = config.holiday_country
+    if not country or config.holiday_state:
+        return None
+    import holidays as holidays_lib
+
+    regions = holidays_lib.list_supported_countries().get(country, [])
+    if not regions:
+        return None
+    return (
+        f"Only nationwide {country} holidays are used; add --state (e.g. --state "
+        f"{regions[0]}) for regional ones."
+    )
+
+
 def estimate_access(straight_km: float) -> HomeAccess:
     """Rough door-to-airport cost and time for an airport ``straight_km`` from home.
 
@@ -237,6 +253,9 @@ def build_plan(
         raise ConfigError("The travel window is entirely in the past")
     if start > config.start:
         notes.append(f"Window starts in the past; searching from {start.isoformat()}")
+    note = nationwide_holidays_note(config)
+    if note:
+        notes.append(note)
     outbound, inbound = feasible_dates(
         rules, start, config.end, config.leave, config.min_nights, config.max_nights
     )

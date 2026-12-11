@@ -496,3 +496,12 @@ def test_min_hours_drops_short_stays(db):
     result = make(db, _two_trips(), leave=0, min_hours=36)[0].run()
     assert [t.outbound.flight_codes for t in result.trips] == ["FR1"]
     assert make(db, _two_trips(), leave=0, min_hours=48)[0].run().trips == []
+
+
+def test_note_when_country_holidays_have_no_state(db):
+    engine, _ = make(db, [], holiday_country="DE")
+    assert any("Only nationwide DE holidays" in n and "--state" in n for n in engine.plan.notes)
+    engine, _ = make(db, [], holiday_country="DE", holiday_state="BY")
+    assert not any("nationwide" in n for n in engine.plan.notes)
+    engine, _ = make(db, [])  # no --country-holidays given
+    assert not any("nationwide" in n for n in engine.plan.notes)
