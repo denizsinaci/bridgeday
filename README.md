@@ -19,7 +19,9 @@ shows the cheapest trips that fit your budget. Trips don't have to be
 Friday to Monday: Thursday evening to Tuesday morning, or Tuesday evening to
 Thursday around a mid-week holiday, are all fine. What matters is how many
 leave days the trip costs, and that it covers at least one weekend day or
-public holiday.
+public holiday. If getting to an airport takes time or money (a three-hour
+bus to Memmingen), tell bridgeday with `--home-access` and it adds the cost
+to the price and moves the after-work departure time accordingly.
 
 It is a standalone command-line tool. It runs on your machine, needs no API
 key, and has no AI or natural-language layer.
@@ -52,27 +54,33 @@ dependencies are [`flights`](https://pypi.org/project/flights/) (fli),
 
 ## Examples
 
-The query above, run on 11 December 2026 (abridged). It took 66 seconds with an
-empty cache; running it again took half a second.
+The query above, run on 11 December 2026 (abridged). It took 95 seconds with an
+empty cache; running it again takes about a second.
 
 ```text
 From NUE (+ MUC, KLV, STR, ERF, FMM, MHG, FRA within 200 km)  to ES (42 airports)
-Departing 2027-01-01 – 2027-03-31  ·  up to 2 leave days  ·  1–6 nights  ·  holidays DE-BY
+Departing 2027-01-01 – 2027-03-31  ·  up to 2 leave days  ·  2–6 nights  ·  holidays DE-BY
 Weekday holidays: Fri 1 Jan New Year's Day; Wed 6 Jan Epiphany; Fri 26 Mar Good Friday; Mon 29 Mar Easter Monday
+Workday rules: work ends 17:00, 90 min check-in · back home by 08:30 · leave home from 06:00
+Open-jaw: home return to the departure airport · destination ≤ 300 km apart
+Re-searched one by one: ALC, VLC, SVQ, AGP, PMI
 
  # Price  When                     Leave           Outbound                       Return                         Ground
- 1   €39  Fri 15 Jan → Sat 16 Jan  1 day           FMM 06:15 → ALC 08:40          ALC 09:00 → FMM 11:25          —
-          1 night                  Fri 15          FR2409 Ryanair · direct · €18  FR2408 Ryanair · direct · €21
- 2   €40  Fri 15 Jan → Sat 16 Jan  1 day           FMM 06:15 → ALC 08:40          VLC 12:10 → FMM 14:25          ALC → VLC
-          1 night                  Fri 15          FR2409 Ryanair · direct · €18  FR1849 Ryanair · direct · €22  ~175 km by land
- 5   €46  Sat 30 Jan → Sun 31 Jan  0 days          FMM 09:20 → VLC 11:35          ALC 15:00 → FMM 17:25          VLC → ALC
-          1 night                                  FR1848 Ryanair · direct · €22  FR2408 Ryanair · direct · €24  ~175 km by land
+ 1   €46  Fri 29 Jan → Sun 31 Jan  1 day           FMM 06:15 → ALC 08:40          ALC 15:00 → FMM 17:25          —
+          2 nights                 Fri 29          FR2409 Ryanair · direct · €22  FR2408 Ryanair · direct · €24
+ 2   €47  Thu 14 Jan → Sat 16 Jan  2 days          FMM 16:30 → ALC 18:55          VLC 12:10 → FMM 14:25          ALC → VLC
+          2 nights                 Thu 14, Fri 15  FR2409 Ryanair · direct · €25  FR1849 Ryanair · direct · €22  ~175 km by land
+ 4   €53  Fri 29 Jan → Mon 1 Feb   2 days          NUE 17:25 → VLC 19:50          ALC 20:50 → NUE 23:25          VLC → ALC
+          3 nights                 Fri 29, Mon 1   FR1131 Ryanair · direct · €28  FR7571 Ryanair · direct · €25  ~175 km by land
+10   €67  Fri 19 Feb → Sun 21 Feb  0 days          NUE 19:40 → PMI 21:55          PMI 06:10 → NUE 08:25          —
+          2 nights                                 FR439 Ryanair · direct · €35   FR440 Ryanair · direct · €32
  …
 
-Best with 0 leave days: €46 · Sat 30 Jan → Sun 31 Jan · FMM → VLC…ALC → FMM
-Best with 1 leave day: €39 · Fri 15 Jan → Sat 16 Jan · FMM → ALC → FMM
-Best with 2 leave days: €44 · Thu 14 Jan → Sat 16 Jan · NUE → VLC…ALC → FMM
+Best with 0 leave days: €67 · Fri 19 Feb → Sun 21 Feb · NUE → PMI → NUE
+Best with 1 leave day: €46 · Fri 29 Jan → Sun 31 Jan · FMM → ALC → FMM
+Best with 2 leave days: €47 · Thu 14 Jan → Sat 16 Jan · FMM → ALC…VLC → FMM
 Best value: €13.25/day · 4 days for €53 · Fri 29 Jan → Mon 1 Feb · NUE → VLC…ALC → NUE · 2 leave
+139 calendar queries · 20 refinement queries · 119 flight lookups · 256 requests sent, 0 from cache
 ```
 
 Flight numbers in the table are clickable links to the Google Flights booking
@@ -89,6 +97,15 @@ bridgeday --from MUC --to PT,IT --months 2027-05 --leave 0 --max-stops 0
 bridgeday --from FRA,HHN --to AGP,ALC,VLC --months 2027-04..2027-06 \
           --leave 3 --min-nights 3 --sort value
 
+# Memmingen is 3 hours and €35 away, Munich 1 hour and €15; work ends at 16:30
+bridgeday --from NUE --home-radius 200 --to ES --months 2027-01..2027-03 --leave 2 \
+          --home-access NUE=5:30,FMM=35:180,MUC=15:60 --work-end 16:30
+
+# Fly home to a different home airport (up to 250 km away) or from a
+# different Spanish airport up to 400 km from the one you landed at
+bridgeday --from NUE --home-radius 200 --to ES --months 2027-02 --leave 1 \
+          --home-ground-km 250 --dest-ground-km 400
+
 # I work Tuesday to Saturday and already have 15 Feb off
 bridgeday --from BER --to GR --months 2027-02..2027-03 --leave 1 \
           --workdays tue-sat --extra-days-off 2027-02-15
@@ -103,31 +120,61 @@ bridgeday --from NUE --home-radius 200 --to ES --months 2027-01..2027-03 --leave
 
 ## How leave days are counted
 
-For an outbound flight leaving home on date **D1** at time **T1**, and a
-return flight landing at home on date **D2** at time **T2** (both local times,
-as printed on the ticket):
+The model: on a workday you work until `--work-end` (default 17:00), then
+travel to the airport, then need `--checkin-buffer` minutes there (default
+90) before your flight leaves. If the flight leaves earlier than that, you
+take that day off. On the way back you need to be home by `--arrive-before`
+(default 08:30) to start work, otherwise that day is a leave day too.
+
+The travel time to the airport comes from `--home-access`, per home airport:
+`FMM=35:180` means Memmingen costs €35 each way and is 180 minutes from your
+door. Airports you don't list count as free and 0 minutes away, which is
+optimistic even for your local airport, so list every airport you'd use.
+
+For an outbound flight leaving home airport **A** on date **D1** at time
+**T1**, and a return flight landing at home airport **B** on date **D2** at
+time **T2** (both local times, as printed on the ticket):
 
 1. **Free days** are weekends (days not in `--workdays`, default Mon–Fri),
    public holidays for `--country-holidays`/`--state`, and your
    `--extra-days-off`.
 2. Every **workday strictly between D1 and D2** costs 1 leave day.
-3. **D1**, if a workday, costs nothing when the outbound leaves at or after
-   `--depart-after` (default 17:30), otherwise 1 day.
-4. **D2**, if a workday, costs nothing when the return lands at or before
-   `--arrive-before` (default 08:30), otherwise 1 day.
-5. A trip is valid when it costs at most `--leave` days, lasts between
-   `--min-nights` and `--max-nights` nights (at least one), and contains at
-   least one free day in `[D1, D2]`.
+3. **D1**, if a workday, costs nothing when
+   `T1 − access time to A − check-in buffer ≥ work end`, otherwise 1 day.
+   With the defaults and no access time that is a departure at 18:30 or later.
+4. **D2**, if a workday, costs nothing when
+   `T2 + access time from B ≤ arrive-before`, otherwise 1 day.
+5. On **any** day, flights leaving before `--earliest-start` (default 06:00)
+   plus the access time to A are skipped: you can't get there in time.
+6. A trip is valid when it costs at most `--leave` days, lasts between
+   `--min-nights` (default 2) and `--max-nights` nights, and contains at least
+   one free day in `[D1, D2]`.
 
-Examples with Monday–Friday workdays:
+So with `--leave 0` an early Friday flight is simply not an option; with
+`--leave 1` it is, and costs you the Friday.
+
+Examples with Monday–Friday workdays, the default times and no access time:
 
 | Trip | Leave days |
 | --- | --- |
-| Fri 18:00 → Sun 21:00 | 0 |
-| Fri 09:00 → Sun 21:00 | 1 (Friday: leaves before 17:30) |
-| Thu 18:00 → Tue 08:00 | 2 (Friday and Monday) |
-| Sun 23:10 → lands Mon 01:20 | Monday is free: the return lands before 08:30 |
+| Fri 18:45 → Sun 21:00 | 0 |
+| Fri 17:45 → Sun 21:00 | 1 (Friday: you'd need to leave work at 16:15) |
+| Thu 19:00 → Tue 08:00 | 2 (Friday and Monday) |
+| Sun 23:10 → lands Mon 01:20 | Monday is free: you are home before 08:30 |
 | Tue 19:00 → Thu 07:45 around Wed 6 Jan 2027 in Bavaria | 0 (Epiphany is a holiday) |
+
+And with `--home-access FMM=35:180` (3 hours to Memmingen):
+
+| Trip from/to FMM | Leave days | Access cost |
+| --- | --- | --- |
+| Fri 21:30 → Sun 21:00 | 0 (17:00 + 3 h + 90 min = 21:30) | €70 |
+| Fri 20:00 → Sun 21:00 | 1 (Friday) | €70 |
+| Sat 08:30 → … | not possible (06:00 + 3 h = 09:00) | |
+| … → lands Mon 07:00 | 1 (home at 10:00) | |
+
+The access cost is added to every trip's price, for both directions, so a €20
+flight from an airport that costs €35 each way to reach ranks as €90. With
+`--home-access` set, the table shows it in its own **Access** column.
 
 Only dates and wall-clock times are compared, so daylight-saving changes and
 time zones need no special handling. Nights are counted from the outbound
@@ -146,7 +193,9 @@ airport than the one you flew into, and land at a different home airport than
 the one you left from. bridgeday allows this when the two airports are:
 
 - in the same **ground group** (same landmass), and
-- within `--max-ground-km` of each other in a straight line (default 300 km).
+- within a straight-line distance: `--dest-ground-km` at the destination
+  (default 300 km) and `--home-ground-km` at home (default **0**: you come
+  back to the airport you left from, where your car is).
 
 The table shows a rough road distance (straight line × 1.3).
 
@@ -166,13 +215,24 @@ Nuremberg and Karlovy Vary are connected), and anything not listed defaults to
    costs **one request per date and direction**: about 140 requests for the
    example above, instead of one per airport pair and date (8 home × 42
    Spanish airports would be ~47,000).
+
+   Those area searches return only a sample of itineraries (see
+   [Limitations](#limitations)), so bridgeday then **refines** the most
+   promising airports: for the 5 destination airports with the cheapest trips
+   so far (`--refine-airports`), it runs one more search per direction from
+   your home airports to just that airport, on the dates of its 3 cheapest
+   candidate trips. That costs up to 30 more requests and catches connections
+   the country search left out (in testing, Munich → Málaga showed as €286 in
+   the country search and €114 in the narrower one).
 2. **Combine.** In memory, pair every outbound day price with every return day
    price whose airports are ground-connected, whose length fits, and whose
-   best-case leave cost fits your budget. Keep the cheapest 40 (`--candidates`),
-   at most 3 per pair of dates so the results span different weekends.
+   best-case leave cost fits your budget, adding the home-access cost. Keep the
+   cheapest 40 (`--candidates`), at most 3 per pair of dates so the results
+   span different weekends.
 3. **Verify.** For each leg of those candidates, fetch the full list of
    flights for that route and day, try every outbound × return combination,
-   compute the exact leave cost from the real times, and keep the cheapest
+   drop flights you can't reach (`--earliest-start` + access time), compute
+   the exact leave cost from the real times, and keep the cheapest
    combination per leave cost. A slightly pricier evening flight that saves a
    leave day is shown as an alternative. If fewer than `--top` trips survive,
    the next 40 candidates are verified (up to three rounds).
@@ -200,8 +260,18 @@ things work differently in fli 0.11 from what older documentation suggests:
   for many airports at once, which yields the same day prices plus real flight
   times.
 - One search accepts **up to 10 airports per side** (in testing, 12 was refused).
-- Whole-country searches use Google's place IDs (for example `/m/06mkj` for
-  Spain), which fli's public models cannot express. bridgeday encodes those
+- Whole-country searches use **Google place IDs** (Knowledge Graph IDs such as
+  `/m/06mkj` for Spain), hard-coded in
+  [`fli_provider.py`](bridgeday/providers/fli_provider.py). **These are not a
+  documented interface.** They were found by trying them against the live
+  site, which accepted 31 of them (Denmark's returned nothing and is left
+  out), and Google can stop accepting them, or change what they cover, at any
+  time without notice. bridgeday guards against the obvious failure: a country
+  search that returns nothing at all for the whole window is redone airport by
+  airport, with a warning. A place ID that silently returns *fewer* results
+  would go unnoticed, apart from the refinement step above. If you suspect
+  this, compare with `--sweep airports`.
+- fli's public models cannot express place IDs, so bridgeday encodes those
   searches itself and uses fli's page transport and row decoder
   (`fli.search._tfs`, `fli.search._decoders`), which are internal modules.
   If a future fli moves them, bridgeday falls back to airport-list searches
@@ -223,23 +293,31 @@ Run `bridgeday --help` for the full list. The most important ones:
 | `--start`, `--end` / `--months` | (required) | Departure window: dates, or `2027-01..2027-03` |
 | `--leave` | (required) | Maximum leave days |
 | `--country-holidays`, `--state` | home country | Public holidays, e.g. `DE` + `BY` |
-| `--min-nights`, `--max-nights` | 1, leave + 4 | Trip length |
-| `--depart-after` | 17:30 | Leaving at/after this on a workday is free |
-| `--arrive-before` | 08:30 | Landing at/before this on a workday is free |
+| `--min-nights`, `--max-nights` | 2, leave + 4 | Trip length |
+| `--home-access` | free, 0 min | Per home airport: `FMM=35:180` = €35 each way, 180 min |
+| `--work-end` | 17:00 | End of your workday |
+| `--checkin-buffer` | 90 | Minutes at the airport before departure |
+| `--arrive-before` | 08:30 | Be home by this on a workday to start work |
+| `--earliest-start` | 06:00 | Never leave home before this |
 | `--workdays` | mon-fri | Your working days |
 | `--extra-days-off` | | Dates and ranges you already have off |
-| `--max-ground-km` | 300 | Open-jaw distance limit |
+| `--home-ground-km` | 0 | Open-jaw at home: 0 = return to the departure airport |
+| `--dest-ground-km` | 300 | Open-jaw at the destination |
 | `--max-stops` | 1 | Stops per direction (0–2) |
 | `--currency`, `--adults` | EUR, 1 | Pricing |
 | `--top`, `--format`, `--sort` | 10, table, price | Output |
 | `--config` | | TOML file with any of the above |
 | `--dry-run` | | Show the plan and request count, then stop |
 | `--sweep` | auto | `country` or `airports` (see above) |
+| `--refine-airports` | 5 | Destination airports re-searched one by one (0 = off) |
 | `--candidates`, `--workers` | 40, 4 | Search effort |
 | `--cache-ttl`, `--no-cache`, `--clear-cache` | 6 h | Cache control |
 | `--update-airports` | | Download fresh OurAirports data |
 
 Exit codes: 0 with results, 1 when nothing fits, 2 for invalid input.
+`--depart-after` and `--max-ground-km` from version 1.0 were replaced by
+`--work-end` and `--home-ground-km`/`--dest-ground-km`; using them prints a
+hint.
 
 ## Config file
 
@@ -254,10 +332,18 @@ months = "2027-01..2027-03"
 leave = 2
 country-holidays = "DE"
 state = "BY"
-depart-after = "17:30"
+work-end = "17:00"
 arrive-before = "08:30"
 max-stops = 1
+
+[home-access]                # cost each way : minutes from your door
+NUE = "5:30"
+FMM = "35:180"
+MUC = { cost = 15, minutes = 60 }
 ```
+
+TOML tables must come after the plain keys, so keep `[home-access]` at the
+end (or write it inline: `home-access = { FMM = "35:180" }`).
 
 ```bash
 bridgeday --config bridgeday.toml --leave 1   # override one value
@@ -269,18 +355,25 @@ bridgeday --config bridgeday.toml --leave 1   # override one value
   a limited set of Google's top itineraries for that date (typically 10–60),
   not every flight between every pair. Cheap direct flights (what you want for a cheap getaway) show up
   reliably; pricier connections may be missing or overpriced in phase 1.
-  Every candidate is re-checked with a complete single-route search in phase 3,
-  but a trip whose legs never surfaced in phase 1 cannot be found. Use
-  `--sweep airports` or fewer destination airports for a more thorough search.
+  The refinement step re-searches the best dates of the 5 most promising
+  airports, and every candidate is re-checked with a complete single-route
+  search in phase 3, but a trip whose legs never surfaced in phase 1 cannot
+  be found. Use `--sweep airports`, a higher `--refine-airports` or fewer
+  destination airports for a more thorough search.
+- **Country search relies on undocumented Google place IDs** (see the fli
+  notes above). They can break without notice.
 - **Prices are for the search moment** and exclude checked bags, seat
   selection and other extras. Low-cost carriers dominate the cheapest results.
 - **Open-jaw trips are two separate tickets.** There is no connection
   protection, and the ground transfer (time and cost) is up to you; distances
   are straight-line estimates, not routes.
-- **Open-jaw at home** (out from Nuremberg, back to Memmingen) means getting
-  back to your car or home from another airport.
-- **Leave rules are simplified**: the same `--depart-after`/`--arrive-before`
-  for every workday, and no travel time to or from the airport.
+- **Open-jaw at home** (out from Nuremberg, back to Memmingen; off unless you
+  set `--home-ground-km`) means getting back to your car from another airport.
+  The access cost and time are taken from each airport's own `--home-access`.
+- **Leave rules are simplified**: the same work hours for every workday, one
+  access time per airport (no rush hour, no timetable for the train or bus),
+  and the check-in buffer is the same for every airport. Half days off are
+  not modelled.
 - Airports come from OurAirports; only airports marked large or medium with
   scheduled service are used when expanding a country or a radius.
 - Results depend on an unofficial interface that can change or stop working

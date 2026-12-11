@@ -196,7 +196,11 @@ class GroundTransfer:
 
 @dataclass(frozen=True, slots=True)
 class Trip:
-    """A verified getaway: two one-way tickets plus the leave they cost."""
+    """A verified getaway: two one-way tickets plus the leave they cost.
+
+    ``access_costs`` is what getting to and from the home airports costs
+    (home → outbound airport, return airport → home), from ``--home-access``.
+    """
 
     outbound: Leg
     inbound: Leg
@@ -204,10 +208,20 @@ class Trip:
     destination_transfer: GroundTransfer | None = None
     home_transfer: GroundTransfer | None = None
     alternatives: tuple[Trip, ...] = field(default=())
+    access_costs: tuple[float, float] = (0.0, 0.0)
+
+    @property
+    def flight_price(self) -> float:
+        return round(self.outbound.price + self.inbound.price, 2)
+
+    @property
+    def access_cost(self) -> float:
+        return round(sum(self.access_costs), 2)
 
     @property
     def price(self) -> float:
-        return round(self.outbound.price + self.inbound.price, 2)
+        """Total: both flights plus home-airport access."""
+        return round(self.flight_price + self.access_cost, 2)
 
     @property
     def currency(self) -> str:
@@ -245,6 +259,8 @@ class Trip:
     def to_dict(self) -> dict[str, Any]:
         return {
             "price": self.price,
+            "flight_price": self.flight_price,
+            "access_cost": self.access_cost,
             "currency": self.currency,
             "start": self.start.isoformat(),
             "end": self.end.isoformat(),

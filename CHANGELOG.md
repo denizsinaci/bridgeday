@@ -4,6 +4,40 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `--home-access AIRPORT=COST:MINUTES,...` (also a `[home-access]` TOML table):
+  door-to-airport cost and time per home airport. The cost is added to every
+  trip, both directions, and shown in a new Access column; the time moves the
+  after-work departure and before-work arrival thresholds.
+- `--earliest-start` (default 06:00): flights leaving before this plus the
+  access time are skipped on any day.
+- `--checkin-buffer` (default 90 minutes).
+- Phase-1 refinement (`--refine-airports`, default 5): the best dates of the
+  most promising destination airports are searched again from the home
+  airports to just that airport, which finds connections the whole-country
+  search misses.
+- JSON and CSV include `flight_price` and `access_cost`.
+
+### Changed
+
+- **Breaking:** `--depart-after` is replaced by `--work-end` (default 17:00).
+  A workday departure is free when it leaves at or after work end + access
+  time + check-in buffer (18:30 with the defaults and no access time, instead
+  of 17:30). `--arrive-before` now applies to the time you are home (landing +
+  access time).
+- **Breaking:** `--max-ground-km` is split into `--home-ground-km` (default 0:
+  return to the airport you left from) and `--dest-ground-km` (default 300).
+  The old flags and TOML keys print a hint.
+- `--min-nights` defaults to 2.
+
+### Fixed
+
+- The CLI help test failed on GitHub Actions, where Typer forces coloured
+  output.
+
 ## [1.0.0] - 2026-12-11
 
 First public release.

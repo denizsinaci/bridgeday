@@ -9,22 +9,29 @@
 from = ["NUE"]            # home airport(s)
 home-radius = 200         # also use commercial airports within 200 km of home
 to = "ES"                 # a country code, airports (e.g. ["AGP", "ALC"]), or a mix
-max-ground-km = 300       # open-jaw: max straight-line km between the two airports
+dest-ground-km = 300      # open-jaw at the destination: max straight-line km between airports
+home-ground-km = 0        # 0 = return to the airport you left from
+# Door-to-airport cost (each way, in `currency`) and minutes, per home airport.
+# Airports not listed count as free and 0 minutes away.
+# home-access = { NUE = "5:30", FMM = "35:180", MUC = "15:60" }
 
 # When (use either months, or start + end). Dates bound the departure day;
 # the return can be up to max-nights later.
 months = "2027-01..2027-03"
 # start = "2027-01-01"
 # end = "2027-03-31"
-min-nights = 1
+min-nights = 2
 # max-nights = 6          # default: leave + 4
 
 # Leave rules
 leave = 2                 # maximum leave days you are willing to take
 country-holidays = "DE"   # public holidays (default: country of the first home airport)
 state = "BY"              # regional holidays, e.g. Bavaria
-depart-after = "17:30"    # leaving at/after this on a workday costs no leave
-arrive-before = "08:30"   # landing at/before this on a workday costs no leave
+work-end = "17:00"        # a workday departure is free if it leaves at or after
+                          # work-end + time to the airport + checkin-buffer
+checkin-buffer = 90       # minutes at the airport before departure
+arrive-before = "08:30"   # a workday return is free if you are home (landing + access) by then
+earliest-start = "06:00"  # never leave home before this (any day)
 workdays = "mon-fri"
 # extra-days-off = ["2027-02-15", "2027-03-01..2027-03-03"]
 

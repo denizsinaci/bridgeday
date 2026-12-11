@@ -122,14 +122,32 @@ def search(
         help="Country code ([b]ES[/]) and/or airports ([b]AGP,ALC,VLC[/]).",
         rich_help_panel=WHERE,
     ),
-    max_ground_km: float | None = typer.Option(
+    home_access: str | None = typer.Option(
         None,
-        "--max-ground-km",
-        metavar="KM",
-        help="Max straight-line distance for open-jaw: between the arrival and return airport "
-        "at the destination, and between the two home airports. [dim]\\[default: 300][/]",
+        "--home-access",
+        metavar="AIRPORT=COST:MIN,...",
+        help="Cost (each way, in --currency) and minutes from your door to a home airport, "
+        "e.g. [b]FMM=35:180,MUC=15:60[/]. Added to the price and to the workday timing. "
+        "[dim]\\[default: free, 0 min][/]",
         rich_help_panel=WHERE,
     ),
+    home_ground_km: float | None = typer.Option(
+        None,
+        "--home-ground-km",
+        metavar="KM",
+        help="Allow returning to a different home airport up to this far from the departure "
+        "airport. [b]0[/] = come back to the airport you left from. [dim]\\[default: 0][/]",
+        rich_help_panel=WHERE,
+    ),
+    dest_ground_km: float | None = typer.Option(
+        None,
+        "--dest-ground-km",
+        metavar="KM",
+        help="Allow flying home from a different destination airport up to this far (straight "
+        "line) from the arrival airport. [dim]\\[default: 300][/]",
+        rich_help_panel=WHERE,
+    ),
+    max_ground_km: float | None = typer.Option(None, "--max-ground-km", hidden=True),
     start: str | None = typer.Option(
         None,
         "--start",
@@ -154,7 +172,7 @@ def search(
     min_nights: int | None = typer.Option(
         None,
         "--min-nights",
-        help="Minimum nights away. [dim]\\[default: 1][/]",
+        help="Minimum nights away. [dim]\\[default: 2][/]",
         rich_help_panel=WHEN,
     ),
     max_nights: int | None = typer.Option(
@@ -183,20 +201,38 @@ def search(
         help="Subdivision for regional holidays, e.g. [b]BY[/] (Bavaria).",
         rich_help_panel=LEAVE,
     ),
-    depart_after: str | None = typer.Option(
+    work_end: str | None = typer.Option(
         None,
-        "--depart-after",
+        "--work-end",
         metavar="HH:MM",
-        help="On a workday, leaving at/after this time costs no leave. [dim]\\[default: 17:30][/]",
+        help="When your workday ends. A workday departure is free of leave if it leaves at or "
+        "after work end + time to the airport + check-in buffer. [dim]\\[default: 17:00][/]",
+        rich_help_panel=LEAVE,
+    ),
+    checkin_buffer: int | None = typer.Option(
+        None,
+        "--checkin-buffer",
+        metavar="MIN",
+        help="Minutes needed at the airport before departure. [dim]\\[default: 90][/]",
         rich_help_panel=LEAVE,
     ),
     arrive_before: str | None = typer.Option(
         None,
         "--arrive-before",
         metavar="HH:MM",
-        help="On a workday, landing at/before this time costs no leave. [dim]\\[default: 08:30][/]",
+        help="On a workday, being home (landing + time from the airport) by this time costs no "
+        "leave. [dim]\\[default: 08:30][/]",
         rich_help_panel=LEAVE,
     ),
+    earliest_start: str | None = typer.Option(
+        None,
+        "--earliest-start",
+        metavar="HH:MM",
+        help="Earliest you leave home on any day; flights departing before this + time to the "
+        "airport are skipped. [dim]\\[default: 06:00][/]",
+        rich_help_panel=LEAVE,
+    ),
+    depart_after: str | None = typer.Option(None, "--depart-after", hidden=True),
     workdays: str | None = typer.Option(
         None,
         "--workdays",
@@ -266,6 +302,14 @@ def search(
         help="Concurrent requests (1-8). [dim]\\[default: 4][/]",
         rich_help_panel=MISC,
     ),
+    refine_airports: int | None = typer.Option(
+        None,
+        "--refine-airports",
+        metavar="N",
+        help="Re-search the best dates of the N most promising destination airports one by one, "
+        "to catch connections the country search misses ([b]0[/] = off). [dim]\\[default: 5][/]",
+        rich_help_panel=MISC,
+    ),
     sweep: str | None = typer.Option(
         None,
         "--sweep",
@@ -322,11 +366,22 @@ def search(
     from bridgeday.output import render_table, to_csv, to_json
     from bridgeday.search import SearchEngine, build_plan, make_rules
 
+    replaced = {
+        "--depart-after": (depart_after, "use --work-end (plus --checkin-buffer, --home-access)"),
+        "--max-ground-km": (max_ground_km, "use --home-ground-km and --dest-ground-km"),
+    }
+    for flag, (value, hint) in replaced.items():
+        if value is not None:
+            err.print(f"[bold red]Error:[/] {flag} was removed; {hint}.")
+            raise typer.Exit(2)
+
     cli_values = {
         "origins": origins,
         "home_radius_km": home_radius,
         "destinations": destinations,
-        "max_ground_km": max_ground_km,
+        "home_access": home_access,
+        "home_ground_km": home_ground_km,
+        "dest_ground_km": dest_ground_km,
         "start": start,
         "end": end,
         "months": months,
@@ -335,8 +390,10 @@ def search(
         "leave": leave,
         "holiday_country": country_holidays,
         "holiday_state": state,
-        "depart_after": depart_after,
+        "work_end": work_end,
+        "checkin_buffer_min": checkin_buffer,
         "arrive_before": arrive_before,
+        "earliest_start": earliest_start,
         "workdays": workdays,
         "extra_days_off": extra_days_off,
         "max_stops": max_stops,
@@ -348,6 +405,7 @@ def search(
         "candidates": candidates,
         "workers": workers,
         "sweep": sweep,
+        "refine_airports": refine_airports,
         "cache_ttl_hours": cache_ttl,
         "no_cache": True if no_cache else None,
     }
@@ -449,6 +507,12 @@ def _print_plan(config, plan, db, provider) -> None:  # type: ignore[no-untyped-
     table.add_row("Return dates", f"{len(plan.return_dates)}")
     table.add_row("Holidays", plan.holiday_region or "none")
     table.add_row("Phase 1 requests", f"≈{plan.phase1_requests} (before cache)")
+    if config.refine_airports:
+        table.add_row(
+            "Refinement requests",
+            f"≤{plan.max_refine_requests(config.refine_airports)} "
+            f"(best dates of the {config.refine_airports} cheapest destination airports)",
+        )
     table.add_row("Phase 3 requests", f"≤{2 * config.candidates} per round (one per distinct leg)")
     out.print(table)
     for note in plan.notes:

@@ -43,6 +43,8 @@ class FakeProvider(BaseProvider):
     * ``area_limit``: for multi-airport/country queries, return only the
       cheapest ``area_limit`` legs per airport pair (mimics Google's lossy
       area searches); single-pair queries return everything.
+    * ``hidden_in_country``: legs on these (origin, dest) pairs never show up in
+      whole-country queries (Google's area searches miss connections).
     * ``fail_pairs``: single-pair queries for these (origin, dest) raise.
     * ``throttle``: every query raises a throttling error.
     """
@@ -58,7 +60,9 @@ class FakeProvider(BaseProvider):
         fail_pairs: set[tuple[str, str]] | None = None,
         throttle: bool = False,
         per_side: int = 10,
+        hidden_in_country: set[tuple[str, str]] | None = None,
     ):
+        self.hidden_in_country = hidden_in_country or set()
         self.legs = legs
         self.countries = countries
         self.area_limit = area_limit
@@ -86,6 +90,8 @@ class FakeProvider(BaseProvider):
             for leg in self.legs
             if leg.departure.date() == day and leg.origin in origin and leg.destination in dest
         ]
+        if origin.country or dest.country:
+            found = [x for x in found if (x.origin, x.destination) not in self.hidden_in_country]
         if not single and self.area_limit is not None:
             by_pair: dict[tuple[str, str], list[Leg]] = {}
             for item in sorted(found, key=lambda x: x.price):

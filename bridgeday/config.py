@@ -135,6 +135,63 @@ def parse_dates(value: Any) -> list[date]:
     return sorted(set(out))
 
 
+class HomeAccess(BaseModel):
+    """Getting from home to a home airport (and back): cost per direction, minutes."""
+
+    model_config = ConfigDict(frozen=True)
+
+    cost: float = Field(default=0, ge=0)
+    minutes: int = Field(default=0, ge=0, le=1440)
+
+
+NO_ACCESS = HomeAccess()
+
+
+def _access_value(code: str, value: Any) -> HomeAccess:
+    if isinstance(value, HomeAccess):
+        return value
+    if isinstance(value, dict):
+        return HomeAccess(**value)
+    if isinstance(value, (list, tuple)) and len(value) == 2:
+        return HomeAccess(cost=value[0], minutes=value[1])
+    match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*:\s*(\d+)\s*", str(value))
+    if not match:
+        raise ConfigError(
+            f"Invalid home access {code}={value!r}; use COST:MINUTES, e.g. {code}=35:180"
+        )
+    return HomeAccess(cost=float(match[1]), minutes=int(match[2]))
+
+
+def parse_home_access(value: Any) -> dict[str, HomeAccess]:
+    """``"FMM=35:180,MUC=15:60"`` or a TOML table → {airport: HomeAccess}.
+
+    The cost is per direction (home → airport, or airport → home), in the
+    search currency; minutes are door-to-airport travel time.
+    """
+    if value is None:
+        return {}
+    items: list[tuple[str, Any]]
+    if isinstance(value, dict):
+        items = [(str(k), v) for k, v in value.items()]
+    else:
+        items = []
+        for token in split_list(value):
+            if "=" not in token:
+                raise ConfigError(f"Invalid home access {token!r}; use AIRPORT=COST:MINUTES")
+            code, _, rest = token.partition("=")
+            items.append((code, rest))
+    out: dict[str, HomeAccess] = {}
+    for code, raw in items:
+        code = code.strip().upper()
+        if not re.fullmatch(r"[A-Z0-9]{3}", code):
+            raise ConfigError(f"{code!r} in --home-access is not an IATA airport code")
+        try:
+            out[code] = _access_value(code, raw)
+        except ValidationError as exc:
+            raise ConfigError(f"Invalid home access for {code}: {exc.errors()[0]['msg']}") from None
+    return out
+
+
 # ---------------------------------------------------------------------------
 # The validated configuration
 # ---------------------------------------------------------------------------
@@ -151,13 +208,17 @@ class SearchConfig(BaseModel):
     leave: int = Field(ge=0, le=30)
     holiday_country: str | None = None
     holiday_state: str | None = None
-    min_nights: int = Field(default=1, ge=1, le=30)
+    min_nights: int = Field(default=2, ge=1, le=30)
     max_nights: int = Field(ge=1, le=30)
-    depart_after: time = time(17, 30)
+    work_end: time = time(17, 0)
+    checkin_buffer_min: int = Field(default=90, ge=0, le=600)
+    earliest_start: time = time(6, 0)
     arrive_before: time = time(8, 30)
     workdays: frozenset[int] = DEFAULT_WORKDAYS
     extra_days_off: tuple[date, ...] = ()
-    max_ground_km: float = Field(default=300, ge=0, le=2000)
+    home_access: dict[str, HomeAccess] = Field(default_factory=dict)
+    home_ground_km: float = Field(default=0, ge=0, le=2000)
+    dest_ground_km: float = Field(default=300, ge=0, le=2000)
     max_stops: int = Field(default=1, ge=0, le=2)
     currency: str = "EUR"
     adults: int = Field(default=1, ge=1, le=9)
@@ -169,6 +230,7 @@ class SearchConfig(BaseModel):
     cache_ttl_hours: float = Field(default=6, ge=0)
     use_cache: bool = True
     sweep: Literal["auto", "country", "airports"] = "auto"
+    refine_airports: int = Field(default=5, ge=0, le=20)
 
     @field_validator("origins")
     @classmethod
@@ -215,6 +277,10 @@ class SearchConfig(BaseModel):
     def return_window_end(self) -> date:
         return self.end + timedelta(days=self.max_nights)
 
+    def access(self, airport: str) -> HomeAccess:
+        """Access cost/time for a home airport (zero if not configured)."""
+        return self.home_access.get(airport, NO_ACCESS)
+
 
 # Keys accepted in TOML (and their CLI flag names), mapped to model fields.
 _KEY_MAP = {
@@ -231,11 +297,15 @@ _KEY_MAP = {
     "state": "holiday_state",
     "min_nights": "min_nights",
     "max_nights": "max_nights",
-    "depart_after": "depart_after",
+    "work_end": "work_end",
+    "checkin_buffer": "checkin_buffer_min",
+    "earliest_start": "earliest_start",
     "arrive_before": "arrive_before",
     "workdays": "workdays",
     "extra_days_off": "extra_days_off",
-    "max_ground_km": "max_ground_km",
+    "home_access": "home_access",
+    "home_ground_km": "home_ground_km",
+    "dest_ground_km": "dest_ground_km",
     "max_stops": "max_stops",
     "currency": "currency",
     "adults": "adults",
@@ -247,6 +317,13 @@ _KEY_MAP = {
     "cache_ttl": "cache_ttl_hours",
     "no_cache": "no_cache",
     "sweep": "sweep",
+    "refine_airports": "refine_airports",
+}
+
+# Keys from bridgeday 1.0 that were replaced, with a hint for the user.
+_REPLACED_KEYS = {
+    "depart_after": "it was replaced by work-end (plus checkin-buffer and home-access)",
+    "max_ground_km": "it was split into home-ground-km and dest-ground-km",
 }
 
 
@@ -263,6 +340,10 @@ def load_toml(path: Path) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for key, value in data.items():
         norm = key.replace("-", "_").lower()
+        if norm in _REPLACED_KEYS:
+            raise ConfigError(
+                f"Key {key!r} in {path} is no longer supported: {_REPLACED_KEYS[norm]}"
+            )
         if norm not in _KEY_MAP:
             raise ConfigError(f"Unknown key {key!r} in {path}")
         out[_KEY_MAP[norm]] = value
@@ -302,10 +383,13 @@ def build_config(cli: dict[str, Any], config_file: Path | None = None) -> Search
         if "max_nights" in raw:
             values["max_nights"] = int(raw.pop("max_nights"))
         else:
-            values["max_nights"] = values["leave"] + 4
-        for key in ("depart_after", "arrive_before"):
+            min_nights = int(raw.get("min_nights", SearchConfig.model_fields["min_nights"].default))
+            values["max_nights"] = max(values["leave"] + 4, min_nights)
+        for key in ("work_end", "earliest_start", "arrive_before"):
             if key in raw:
                 values[key] = parse_time(raw.pop(key))
+        if "home_access" in raw:
+            values["home_access"] = parse_home_access(raw.pop("home_access"))
         if "workdays" in raw:
             values["workdays"] = parse_workdays(raw.pop("workdays"))
         if "extra_days_off" in raw:

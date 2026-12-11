@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import re
 from datetime import date
 
 import pytest
@@ -11,6 +12,15 @@ from bridgeday import cli, search
 from bridgeday.providers.base import CachingProvider
 
 runner = CliRunner()
+# Typer forces colour when GITHUB_ACTIONS is set, so help text can contain
+# ANSI styles and OSC 8 links; compare plain text.
+_ANSI = re.compile(r"\x1b\[[0-9;]*m|\x1b\]8;[^\x1b]*\x1b\\")
+
+
+def plain(text: str) -> str:
+    return _ANSI.sub("", text)
+
+
 ARGS = [
     "--from",
     "NUE,MUC",
@@ -40,9 +50,31 @@ def fake_world(monkeypatch):
 def test_help_and_version():
     result = runner.invoke(cli.app, ["--help"])
     assert result.exit_code == 0
-    assert "--leave" in result.stdout and "--home-radius" in result.stdout
+    text = plain(result.stdout)
+    for flag in ("--leave", "--home-radius", "--home-access", "--work-end", "--dest-ground-km"):
+        assert flag in text
+    assert "--depart-after" not in text and "--max-ground-km" not in text  # hidden
     result = runner.invoke(cli.app, ["--version"])
-    assert result.exit_code == 0 and "bridgeday" in result.stdout
+    assert result.exit_code == 0 and "bridgeday" in plain(result.stdout)
+
+
+@pytest.mark.parametrize(
+    ("flag", "hint"),
+    [("--depart-after", "--work-end"), ("--max-ground-km", "--dest-ground-km")],
+)
+def test_removed_flags_point_to_replacements(flag, hint):
+    result = runner.invoke(cli.app, [*ARGS, flag, "100"])
+    assert result.exit_code == 2
+    assert hint in plain(result.output)
+
+
+def test_access_column_appears_with_home_access():
+    result = runner.invoke(cli.app, [*ARGS, "--top", "3"])
+    assert "Access" not in plain(result.stdout)
+    result = runner.invoke(cli.app, [*ARGS, "--top", "3", "--home-access", "NUE=5:30,MUC=15:60"])
+    assert result.exit_code == 0, result.output
+    out = plain(result.stdout)
+    assert "Access" in out and "Home access (each way): NUE €5/30 min, MUC €15/60 min" in out
 
 
 def test_table_output():

@@ -103,19 +103,36 @@ def _ground_cell(trip: Trip) -> Text:
     return Text("\n".join(parts) if parts else "—", style="" if parts else "dim")
 
 
-def trips_table(trips: list[Trip]) -> Table:
+def _access_cell(trip: Trip) -> Text:
+    if not trip.access_cost:
+        return Text("—", style="dim")
+    text = Text(money(trip.access_cost, trip.currency), style="bold")
+    to_airport, from_airport = trip.access_costs
+    text.append(
+        f"\n{trip.outbound.origin} {money(to_airport, trip.currency)}"
+        f" + {trip.inbound.destination} {money(from_airport, trip.currency)}",
+        style="dim",
+    )
+    return text
+
+
+def trips_table(trips: list[Trip], show_access: bool = False) -> Table:
     table = Table(show_lines=True, header_style="bold cyan", expand=False, pad_edge=False)
     table.add_column("#", justify="right", style="dim")
     table.add_column("Price", justify="right", style="bold green", no_wrap=True)
+    if show_access:
+        table.add_column("Access", justify="right", no_wrap=True)
     table.add_column("When", no_wrap=True)
     table.add_column("Leave", no_wrap=True)
     table.add_column("Outbound")
     table.add_column("Return")
     table.add_column("Ground")
     for i, trip in enumerate(trips, 1):
+        access = [_access_cell(trip)] if show_access else []
         table.add_row(
             str(i),
             money(trip.price, trip.currency),
+            *access,
             _when_cell(trip),
             _leave_cell(trip),
             _leg_cell(trip.outbound, show_date=False),
@@ -172,6 +189,39 @@ def header(config: SearchConfig, plan: SearchPlan, db: AirportDB, rules: LeaveRu
     ]
     if in_window:
         lines.append(Text.assemble(("Weekday holidays: ", "dim"), "; ".join(in_window)))
+    lines.append(
+        Text.assemble(
+            ("Workday rules: ", "dim"),
+            f"work ends {config.work_end:%H:%M}, {config.checkin_buffer_min} min check-in"
+            f" · back home by {config.arrive_before:%H:%M}"
+            f" · leave home from {config.earliest_start:%H:%M}",
+        )
+    )
+    if config.home_access:
+        access = ", ".join(
+            f"{code} {money(a.cost, config.currency)}/{a.minutes} min"
+            for code, a in config.home_access.items()
+        )
+        lines.append(
+            Text.assemble(
+                ("Home access (each way): ", "dim"), access, ("  · others: free, 0 min", "dim")
+            )
+        )
+    home_rule = (
+        "return to the departure airport"
+        if config.home_ground_km <= 0
+        else f"≤ {config.home_ground_km:g} km apart"
+    )
+    lines.append(
+        Text.assemble(
+            ("Open-jaw: ", "dim"),
+            f"home {home_rule} · destination ≤ {config.dest_ground_km:g} km apart",
+        )
+    )
+    if plan.refined_airports:
+        lines.append(
+            Text.assemble(("Re-searched one by one: ", "dim"), ", ".join(plan.refined_airports))
+        )
     for note in plan.notes:
         lines.append(Text(note, style="yellow"))
     return Group(*lines)
@@ -202,8 +252,9 @@ def stats_line(result: SearchResult) -> Text:
     s = result.stats
     minutes, seconds = divmod(round(s.seconds), 60)
     took = f"{minutes}m{seconds:02d}s" if minutes else f"{seconds}s"
+    refine = f"{s.refine_tasks} refinement queries · " if s.refine_tasks else ""
     return Text(
-        f"{s.phase1_tasks} calendar queries · {s.phase3_tasks} flight lookups · "
+        f"{s.phase1_tasks} calendar queries · {refine}{s.phase3_tasks} flight lookups · "
         f"{s.provider_requests} requests sent, {s.cache_hits} from cache · "
         f"{s.candidates} date/airport combinations · {took}",
         style="dim",
@@ -220,7 +271,7 @@ def render_table(
     console.print(header(config, result.plan, db, rules))
     console.print()
     if result.trips:
-        console.print(trips_table(result.trips))
+        console.print(trips_table(result.trips, show_access=bool(config.home_access)))
         console.print()
         console.print(summary(result, config))
     else:
@@ -258,6 +309,7 @@ def to_json(result: SearchResult, config: SearchConfig) -> str:
             "outbound_dates": len(result.plan.outbound_dates),
             "return_dates": len(result.plan.return_dates),
             "holiday_region": result.plan.holiday_region,
+            "refined_airports": result.plan.refined_airports,
             "notes": result.plan.notes,
         },
         "results": [t.to_dict() for t in result.trips],
@@ -266,6 +318,8 @@ def to_json(result: SearchResult, config: SearchConfig) -> str:
         "stats": {
             "calendar_queries": result.stats.phase1_tasks,
             "calendar_failed": result.stats.phase1_failed,
+            "refinement_queries": result.stats.refine_tasks,
+            "refinement_failed": result.stats.refine_failed,
             "flight_lookups": result.stats.phase3_tasks,
             "flight_lookups_failed": result.stats.phase3_failed,
             "requests_sent": result.stats.provider_requests,
@@ -283,6 +337,8 @@ def to_json(result: SearchResult, config: SearchConfig) -> str:
 CSV_FIELDS = [
     "rank",
     "price",
+    "flight_price",
+    "access_cost",
     "currency",
     "start",
     "end",
@@ -324,6 +380,8 @@ def to_csv(result: SearchResult) -> str:
             {
                 "rank": rank,
                 "price": t.price,
+                "flight_price": t.flight_price,
+                "access_cost": t.access_cost,
                 "currency": t.currency,
                 "start": t.start.isoformat(),
                 "end": t.end.isoformat(),

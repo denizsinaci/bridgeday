@@ -28,7 +28,7 @@ from typing import Protocol, TypeVar
 from bridgeday.airports import AirportDB
 from bridgeday.calendar import LeaveRules, feasible_dates, load_public_holidays
 from bridgeday.config import ConfigError, SearchConfig
-from bridgeday.models import GroundTransfer, Leg, Trip
+from bridgeday.models import DayPrice, GroundTransfer, Leg, Trip
 from bridgeday.providers.base import Endpoint, FlightProvider, ProviderError, restrict
 
 log = logging.getLogger(__name__)
@@ -39,6 +39,8 @@ CANDIDATES_PER_DATES = 3
 RESULTS_PER_DATES = 2
 #: Extra phase-3 rounds when too few candidates survive verification.
 MAX_VERIFY_ROUNDS = 3
+#: Phase-1 refinement: cheapest candidate date pairs re-searched per destination airport.
+REFINE_DATE_PAIRS = 3
 #: Consecutive throttling answers after which the search stops early.
 THROTTLE_BREAKER = 8
 
@@ -86,11 +88,16 @@ class SearchPlan:
     return_dates: list[date]
     holiday_region: str | None
     notes: list[str] = field(default_factory=list)
+    refined_airports: list[str] = field(default_factory=list)
 
     @property
     def phase1_requests(self) -> int:
         pairs = len(self.home_endpoints) * len(self.dest_endpoints)
         return pairs * (len(self.outbound_dates) + len(self.return_dates))
+
+    def max_refine_requests(self, airports: int) -> int:
+        """Upper bound on the phase-1 refinement searches for ``airports`` airports."""
+        return airports * len(self.home_endpoints) * 2 * REFINE_DATE_PAIRS
 
 
 def chunked(items: Sequence[T], size: int) -> list[list[T]]:
@@ -113,8 +120,10 @@ def make_rules(config: SearchConfig, db: AirportDB) -> tuple[LeaveRules, str | N
         workdays=config.workdays,
         holidays=holidays,
         extra_days_off=frozenset(config.extra_days_off),
-        depart_after=config.depart_after,
+        work_end=config.work_end,
+        checkin_buffer_min=config.checkin_buffer_min,
         arrive_before=config.arrive_before,
+        earliest_start=config.earliest_start,
     )
     return rules, region
 
@@ -129,7 +138,15 @@ def resolve_homes(config: SearchConfig, db: AirportDB) -> list[str]:
         for code in config.origins:
             for airport in db.within_radius(code, config.home_radius_km):
                 homes.append(airport.iata)
-    return list(dict.fromkeys(homes))
+    homes = list(dict.fromkeys(homes))
+    stray = sorted(set(config.home_access) - set(homes))
+    if stray:
+        raise ConfigError(
+            f"--home-access names {', '.join(stray)}, which "
+            f"{'is' if len(stray) == 1 else 'are'} not among the home airports "
+            f"({', '.join(homes)})"
+        )
+    return homes
 
 
 def build_plan(
@@ -216,16 +233,19 @@ class Candidate:
     ret_day: date
     ret_price: float
     optimistic_leave: int
+    access_cost: float = 0.0
 
     @property
     def total(self) -> float:
-        return self.out_price + self.ret_price
+        return self.out_price + self.ret_price + self.access_cost
 
 
 @dataclass
 class SearchStats:
     phase1_tasks: int = 0
     phase1_failed: int = 0
+    refine_tasks: int = 0
+    refine_failed: int = 0
     phase3_tasks: int = 0
     phase3_failed: int = 0
     provider_requests: int = 0
@@ -269,8 +289,11 @@ class SearchEngine:
         self.plan = plan
         self.progress: Progress = progress or NullProgress()
         self.stats = SearchStats()
-        # Which phase-1 query covered each airport pair (for phase-3 fallbacks).
-        self._area_of: dict[tuple[str, str], tuple[Endpoint, Endpoint]] = {}
+        # Which phase-1 queries covered each airport pair on each day (phase 3
+        # merges their rows with the single-route search, at no extra cost).
+        self._areas_of: dict[tuple[str, str, date], list[tuple[Endpoint, Endpoint]]] = defaultdict(
+            list
+        )
         self._throttle_lock = threading.Lock()
         self._consecutive_throttled = 0
         self._aborted = False
@@ -356,10 +379,7 @@ class SearchEngine:
                 if price.origin not in origin or price.destination not in dest:
                     continue
                 found_per_endpoint[area.key] += 1
-                days = grid[(price.origin, price.destination)]
-                if price.day not in days or price.price < days[price.day]:
-                    days[price.day] = price.price
-                self._area_of.setdefault((price.origin, price.destination), (origin, dest))
+                self._record(grid, price, origin, dest)
 
         if self._aborted:
             self.stats.warnings.append(
@@ -395,13 +415,68 @@ class SearchEngine:
                     grid[pair].update(days)
         return out_grid, ret_grid
 
+    def _record(self, grid: Grid, price: DayPrice, origin: Endpoint, dest: Endpoint) -> None:
+        days = grid[(price.origin, price.destination)]
+        if price.day not in days or price.price < days[price.day]:
+            days[price.day] = price.price
+        areas = self._areas_of[(price.origin, price.destination, price.day)]
+        if (origin, dest) not in areas:
+            areas.append((origin, dest))
+
+    def refine(self, out_grid: Grid, ret_grid: Grid, combos: Sequence[Candidate]) -> int:
+        """Re-search the best dates of the most promising destination airports.
+
+        Area searches return a sample of itineraries, so connections are often
+        missing or overpriced. For the ``refine_airports`` destination airports
+        with the cheapest phase-2 trips, this runs an extra search from the
+        home airports to that one airport on the dates of its cheapest
+        candidates, and merges the rows into the grids. Returns the number of
+        tasks run.
+        """
+        cfg = self.config
+        if cfg.refine_airports <= 0 or self._aborted:
+            return 0
+        best: dict[str, list[Candidate]] = defaultdict(list)
+        for c in combos:  # cheapest first
+            for airport in {c.out_dest, c.ret_origin}:
+                if len(best[airport]) < REFINE_DATE_PAIRS:
+                    best[airport].append(c)
+        single = {ep.airports[0] for ep in self.plan.dest_endpoints if len(ep.airports) == 1}
+        airports = [a for a in best if a not in single][: cfg.refine_airports]
+        tasks: list[tuple[str, Endpoint, Endpoint, date]] = []
+        for airport in airports:
+            target = Endpoint.of(airport)
+            out_days = sorted({c.out_day for c in best[airport] if c.out_dest == airport})
+            ret_days = sorted({c.ret_day for c in best[airport] if c.ret_origin == airport})
+            for home in self.plan.home_endpoints:
+                tasks += [("out", home, target, d) for d in out_days]
+                tasks += [("ret", target, home, d) for d in ret_days]
+        self.stats.refine_tasks = len(tasks)
+        self.plan.refined_airports = airports
+
+        def run(task: tuple[str, Endpoint, Endpoint, date]) -> object:
+            _, origin, dest, day = task
+            return self.provider.day_prices(origin, dest, day, day)
+
+        for (direction, origin, dest, _day), result in self._run_parallel(
+            tasks, run, "Phase 1/3 · refining best airports"
+        ):
+            if isinstance(result, Exception):
+                self.stats.refine_failed += 1
+                continue
+            grid = out_grid if direction == "out" else ret_grid
+            for price in result:  # type: ignore[attr-defined]
+                if price.origin in origin and price.destination in dest:
+                    self._record(grid, price, origin, dest)
+        return len(tasks)
+
     # -- phase 2 -----------------------------------------------------------------
 
     def combine(self, out_grid: Grid, ret_grid: Grid) -> list[Candidate]:
         cfg = self.config
         dest_airports = sorted({d for (_, d) in out_grid} | {o for (o, _) in ret_grid})
-        dest_links = self.db.connected_sets(dest_airports, cfg.max_ground_km)
-        home_links = self.db.connected_sets(self.plan.homes, cfg.max_ground_km)
+        dest_links = self.db.connected_sets(dest_airports, cfg.dest_ground_km)
+        home_links = self.db.connected_sets(self.plan.homes, cfg.home_ground_km)
 
         returns_by_day: dict[date, list[tuple[str, str, float]]] = defaultdict(list)
         for (origin, home), days in ret_grid.items():
@@ -421,6 +496,7 @@ class SearchEngine:
         for (home, airport), days in out_grid.items():
             reachable = dest_links.get(airport, frozenset({airport}))
             homes_ok = home_links.get(home, frozenset({home}))
+            out_access = cfg.access(home).cost
             for d1, p1 in days.items():
                 if not cfg.start <= d1 <= cfg.end:
                     continue
@@ -431,8 +507,11 @@ class SearchEngine:
                         continue
                     for origin, back_home, p2 in returns_by_day.get(d2, ()):
                         if origin in reachable and back_home in homes_ok:
+                            access = out_access + cfg.access(back_home).cost
                             combos.append(
-                                Candidate(home, airport, d1, p1, origin, back_home, d2, p2, leave)
+                                Candidate(
+                                    home, airport, d1, p1, origin, back_home, d2, p2, leave, access
+                                )
                             )
         combos.sort(key=lambda c: (c.total, c.optimistic_leave, c.out_day))
         return combos
@@ -467,12 +546,13 @@ class SearchEngine:
                 options[leg.key] = leg
         except ProviderError as exc:
             error = exc
-        area = self._area_of.get((origin, dest))
-        if area is not None:
+        for area_origin, area_dest in self._areas_of.get((origin, dest, day), ()):
+            if area_origin.key == origin and area_dest.key == dest:
+                continue  # that was the single-route search above
             try:
-                sweep_rows = self.provider.flights(area[0], area[1], day)
+                sweep_rows = self.provider.flights(area_origin, area_dest, day)
             except ProviderError:
-                sweep_rows = []
+                continue
             for leg in restrict(sweep_rows, Endpoint.of(origin), Endpoint.of(dest)):
                 if leg.key not in options or leg.price < options[leg.key].price:
                     options[leg.key] = leg
@@ -519,6 +599,9 @@ class SearchEngine:
         cfg = self.config
         best: dict[int, tuple[float, Leg, Leg]] = {}
         for out in outs:
+            out_access = cfg.access(out.origin)
+            if not self.rules.reachable(out.departure, out_access.minutes):
+                continue  # leaves before you can get to the airport
             for ret in rets:
                 nights = (ret.departure.date() - out.departure.date()).days
                 if not cfg.min_nights <= nights <= cfg.max_nights:
@@ -527,10 +610,13 @@ class SearchEngine:
                     continue
                 if ret.arrival.date() <= out.departure.date():
                     continue
-                leave = self.rules.leave_cost(out.departure, ret.arrival)
+                ret_access = cfg.access(ret.destination)
+                leave = self.rules.leave_cost(
+                    out.departure, ret.arrival, out_access.minutes, ret_access.minutes
+                )
                 if leave.total > cfg.leave or not leave.covers_free_day:
                     continue
-                price = out.price + ret.price
+                price = out.price + ret.price + out_access.cost + ret_access.cost
                 current = best.get(leave.total)
                 if current is None or price < current[0]:
                     best[leave.total] = (price, out, ret)
@@ -542,14 +628,7 @@ class SearchEngine:
             if not front or trip.leave.total < min(t.leave.total for t in front):
                 front.append(trip)
         primary, *alternatives = front
-        return Trip(
-            outbound=primary.outbound,
-            inbound=primary.inbound,
-            leave=primary.leave,
-            destination_transfer=primary.destination_transfer,
-            home_transfer=primary.home_transfer,
-            alternatives=tuple(alternatives),
-        )
+        return replace(primary, alternatives=tuple(alternatives))
 
     def _make_trip(self, out: Leg, ret: Leg) -> Trip:
         def transfer(a: str, b: str) -> GroundTransfer | None:
@@ -557,12 +636,17 @@ class SearchEngine:
                 return None
             return GroundTransfer(a, b, self.db.distance_km(a, b))
 
+        out_access = self.config.access(out.origin)
+        ret_access = self.config.access(ret.destination)
         return Trip(
             outbound=out,
             inbound=ret,
-            leave=self.rules.leave_cost(out.departure, ret.arrival),
+            leave=self.rules.leave_cost(
+                out.departure, ret.arrival, out_access.minutes, ret_access.minutes
+            ),
             destination_transfer=transfer(out.destination, ret.origin),
             home_transfer=transfer(ret.destination, out.origin),
+            access_costs=(out_access.cost, ret_access.cost),
         )
 
     # -- orchestration --------------------------------------------------------------
@@ -571,6 +655,8 @@ class SearchEngine:
         started = time.monotonic()
         out_grid, ret_grid = self.sweep()
         combos = self.combine(out_grid, ret_grid)
+        if self.refine(out_grid, ret_grid, combos):
+            combos = self.combine(out_grid, ret_grid)
         self.stats.candidates = len(combos)
 
         trips: dict[tuple[object, ...], Trip] = {}
@@ -587,6 +673,11 @@ class SearchEngine:
                     trips[trip.key] = trip
             if len(self.rank(list(trips.values()))) >= self.config.top:
                 break
+        if self.stats.refine_failed:
+            self.stats.warnings.append(
+                f"{self.stats.refine_failed} of {self.stats.refine_tasks} refinement "
+                "searches failed."
+            )
         if self.stats.phase3_failed:
             self.stats.warnings.append(
                 f"{self.stats.phase3_failed} of {self.stats.phase3_tasks} flight lookups failed."

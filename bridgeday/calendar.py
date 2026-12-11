@@ -6,12 +6,19 @@ The rules (see the README for the user-facing version):
   the configured country/subdivision, and personal ``extra_days_off``.
 * Every workday strictly between the outbound departure date ``D1`` and the
   return arrival date ``D2`` costs one leave day.
-* ``D1``, if a workday, is free when the outbound departs at or after
-  ``depart_after`` (local time); otherwise it costs a day.
-* ``D2``, if a workday, is free when the return lands at or before
-  ``arrive_before`` (local time); otherwise it costs a day.
+* ``D1``, if a workday, is free when you can finish work and still make the
+  flight: ``departure - access time - check-in buffer >= work_end``.
+  Otherwise it costs a day.
+* ``D2``, if a workday, is free when you are back early enough:
+  ``arrival + access time <= arrive_before``. Otherwise it costs a day.
+* On any day, an outbound flight is only possible if it leaves at or after
+  ``earliest_start + access time`` (you cannot leave home before
+  ``earliest_start``).
 * A trip must last at least one night (``D1 != D2``) and must contain at least
   one free day in ``[D1, D2]``.
+
+"Access time" is the per-home-airport travel time between home and that
+airport (``--home-access``); it is zero for airports without a setting.
 
 All times are local wall-clock times as printed on the ticket, so daylight
 saving changes need no special handling: only dates and clock readings are
@@ -72,8 +79,10 @@ class LeaveRules:
     workdays: frozenset[int] = DEFAULT_WORKDAYS
     holidays: dict[date, str] = field(default_factory=dict)
     extra_days_off: frozenset[date] = frozenset()
-    depart_after: time = time(17, 30)
+    work_end: time = time(17, 0)
+    checkin_buffer_min: int = 90
     arrive_before: time = time(8, 30)
+    earliest_start: time = time(6, 0)
 
     def free_reason(self, day: date) -> str | None:
         """Why ``day`` is free, or ``None`` if it is a normal workday."""
@@ -93,12 +102,36 @@ class LeaveRules:
 
     # -- exact cost --------------------------------------------------------
 
-    def leave_cost(self, departure: datetime, arrival: datetime) -> LeaveBreakdown:
+    def free_departure_from(self, day: date, access_min: int = 0) -> datetime:
+        """Earliest departure on ``day`` that costs no leave on a workday."""
+        return datetime.combine(day, self.work_end) + timedelta(
+            minutes=access_min + self.checkin_buffer_min
+        )
+
+    def free_arrival_until(self, day: date, access_min: int = 0) -> datetime:
+        """Latest landing on ``day`` that costs no leave on a workday."""
+        return datetime.combine(day, self.arrive_before) - timedelta(minutes=access_min)
+
+    def earliest_departure(self, day: date, access_min: int = 0) -> datetime:
+        """Earliest outbound departure you can reach on ``day``, workday or not."""
+        return datetime.combine(day, self.earliest_start) + timedelta(minutes=access_min)
+
+    def reachable(self, departure: datetime, access_min: int = 0) -> bool:
+        return departure >= self.earliest_departure(departure.date(), access_min)
+
+    def leave_cost(
+        self,
+        departure: datetime,
+        arrival: datetime,
+        out_access_min: int = 0,
+        ret_access_min: int = 0,
+    ) -> LeaveBreakdown:
         """Exact leave cost of leaving at ``departure`` and getting home at ``arrival``.
 
         ``departure`` is the outbound departure (local time at the home
         airport); ``arrival`` the return arrival (local time at the home
-        airport).
+        airport it lands at). ``out_access_min``/``ret_access_min`` are the
+        travel times between home and those two airports.
         """
         d1, d2 = departure.date(), arrival.date()
         if d2 <= d1:
@@ -111,18 +144,26 @@ class LeaveRules:
                 free.append(FreeDay(day, reason))
                 continue
             if day == d1:
-                if departure.time() < self.depart_after:
+                needed = self.free_departure_from(day, out_access_min)
+                if departure < needed:
                     leave.append(
                         LeaveDay(
                             day,
-                            f"outbound departs {departure:%H:%M}, before {self.depart_after:%H:%M}",
+                            f"outbound departs {departure:%H:%M}; after work ({self.work_end:%H:%M}"
+                            f" + {out_access_min} min to the airport + {self.checkin_buffer_min}"
+                            f" min check-in) needs {needed:%H:%M} or later",
                         )
                     )
             elif day == d2:
-                if arrival.time() > self.arrive_before:
+                latest = self.free_arrival_until(day, ret_access_min)
+                if arrival > latest:
+                    home = arrival + timedelta(minutes=ret_access_min)
                     leave.append(
                         LeaveDay(
-                            day, f"return lands {arrival:%H:%M}, after {self.arrive_before:%H:%M}"
+                            day,
+                            f"return lands {arrival:%H:%M}, home by {home:%H:%M}"
+                            f" ({ret_access_min} min from the airport), after"
+                            f" {self.arrive_before:%H:%M}",
                         )
                     )
             else:
