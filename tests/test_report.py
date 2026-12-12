@@ -261,7 +261,8 @@ def test_cli_lang_option(tmp_path, opened):
     result = runner.invoke(cli.app, [*ARGS, "--html", str(target), "--lang", "fr"])
     assert result.exit_code == 2 and "Input should be 'en', 'tr' or 'de'" in result.output
     toml = tmp_path / "bridgeday.toml"
-    toml.write_text(f'lang = "DE"\nhtml = "{target}"\n', encoding="utf-8")
+    # A literal TOML string, so the backslashes of a Windows path are not escapes.
+    toml.write_text(f"lang = \"DE\"\nhtml = '{target}'\n", encoding="utf-8")
     result = runner.invoke(cli.app, [*ARGS, "--config", str(toml)])
     assert result.exit_code == 0, result.output
     assert '<html lang="de" data-lang="de" data-explicit="1">' in target.read_text(encoding="utf-8")
