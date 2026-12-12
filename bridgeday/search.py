@@ -23,7 +23,7 @@ from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
-from typing import Protocol, TypeVar
+from typing import Any, Protocol, TypeVar
 
 from bridgeday.airports import AirportDB
 from bridgeday.calendar import LeaveRules, feasible_dates, load_public_holidays
@@ -75,7 +75,14 @@ class NullProgress:
 
 
 class SearchAborted(RuntimeError):
-    """Raised when the provider keeps refusing requests."""
+    """Raised when the provider keeps refusing requests (or the search is cancelled)."""
+
+
+#: Progress phase labels, and the short keys the web UI translates them by.
+PHASE_SWEEP = "Phase 1/3 · calendar sweep"
+PHASE_REFINE = "Phase 1/3 · refining best airports"
+PHASE_VERIFY = "Phase 3/3 · verifying flights"
+PHASE_KEYS = {PHASE_SWEEP: "sweep", PHASE_REFINE: "refine", PHASE_VERIFY: "verify"}
 
 
 def today() -> date:
@@ -98,6 +105,8 @@ class SearchPlan:
     return_dates: list[date]
     holiday_region: str | None
     notes: list[str] = field(default_factory=list)
+    #: The same notes as translation keys with parameters (``note.<key>``).
+    note_items: list[dict[str, Any]] = field(default_factory=list)
     refined_airports: list[str] = field(default_factory=list)
     #: Access cost/time per home airport (given or estimated).
     access: dict[str, HomeAccess] = field(default_factory=dict)
@@ -166,18 +175,24 @@ def resolve_homes(config: SearchConfig, db: AirportDB) -> list[str]:
 
 def nationwide_holidays_note(config: SearchConfig) -> str | None:
     """A hint when --country-holidays is given without --state for a country with regions."""
+    example = nationwide_example(config)
+    if example is None:
+        return None
+    return (
+        f"Only nationwide {config.holiday_country} holidays are used; add --state (e.g. --state "
+        f"{example}) for regional ones."
+    )
+
+
+def nationwide_example(config: SearchConfig) -> str | None:
+    """An example region code when only nationwide holidays are used, else ``None``."""
     country = config.holiday_country
     if not country or config.holiday_state:
         return None
     import holidays as holidays_lib
 
     regions = holidays_lib.list_supported_countries().get(country, [])
-    if not regions:
-        return None
-    return (
-        f"Only nationwide {country} holidays are used; add --state (e.g. --state "
-        f"{regions[0]}) for regional ones."
-    )
+    return regions[0] if regions else None
 
 
 def estimate_access(straight_km: float) -> HomeAccess:
@@ -217,6 +232,7 @@ def build_plan(
     """
     now = on or today()
     notes: list[str] = []
+    note_items: list[dict[str, Any]] = []
     homes = resolve_homes(config, db)
     per_side = max(provider.max_airports_per_side, 1)
 
@@ -232,6 +248,7 @@ def build_plan(
             area_ok = provider.supports_country(token) and per_side > 1
             if config.sweep == "country" and not area_ok:
                 notes.append(f"{token}: whole-country search not available, searching per airport")
+                note_items.append({"key": "no_country_search", "params": {"place": token}})
             if area_ok and config.sweep in ("auto", "country"):
                 dest_endpoints.append(Endpoint(tuple(airports), country=token))
             else:
@@ -254,9 +271,19 @@ def build_plan(
         raise ConfigError("The travel window is entirely in the past")
     if start > config.start:
         notes.append(f"Window starts in the past; searching from {start.isoformat()}")
+        note_items.append({"key": "window_past", "params": {"date": start.isoformat()}})
     note = nationwide_holidays_note(config)
     if note:
         notes.append(note)
+        note_items.append(
+            {
+                "key": "nationwide",
+                "params": {
+                    "country": config.holiday_country,
+                    "example": nationwide_example(config),
+                },
+            }
+        )
     outbound, inbound = feasible_dates(
         rules, start, config.end, config.leave, config.min_nights, config.max_nights
     )
@@ -269,6 +296,7 @@ def build_plan(
         return_dates=inbound,
         holiday_region=holiday_region,
         notes=notes,
+        note_items=note_items,
         access=resolve_access(config, db, homes),
         access_anchor=config.origins[0],
     )
@@ -314,6 +342,12 @@ class SearchStats:
     verified: int = 0
     seconds: float = 0.0
     warnings: list[str] = field(default_factory=list)
+    #: The same warnings as translation keys with parameters (``warning.<key>``).
+    warning_items: list[dict[str, Any]] = field(default_factory=list)
+
+    def warn(self, text: str, key: str, **params: Any) -> None:
+        self.warnings.append(text)
+        self.warning_items.append({"key": key, "params": params})
 
 
 @dataclass
@@ -386,6 +420,15 @@ class SearchEngine:
         self._throttle_lock = threading.Lock()
         self._consecutive_throttled = 0
         self._aborted = False
+        self.cancelled = False
+
+    def cancel(self) -> None:
+        """Stop the search soon: queued requests are skipped, running ones finish.
+
+        :meth:`run` then returns what was found so far; check :attr:`cancelled`.
+        """
+        self.cancelled = True
+        self._aborted = True
 
     # -- helpers ---------------------------------------------------------------
 
@@ -415,7 +458,9 @@ class SearchEngine:
 
         def guarded(task: T) -> object:
             if self._aborted:
-                raise SearchAborted("stopped after repeated refusals")
+                raise SearchAborted(
+                    "cancelled" if self.cancelled else "stopped after repeated refusals"
+                )
             try:
                 value = fn(task)
             except ProviderError as exc:
@@ -468,9 +513,7 @@ class SearchEngine:
         ret_grid: Grid = defaultdict(dict)
         found_per_endpoint: dict[str, int] = defaultdict(int)
         failed_per_endpoint: dict[str, int] = defaultdict(int)
-        for (direction, origin, dest, _day), result in self._run_parallel(
-            tasks, run, "Phase 1/3 · calendar sweep"
-        ):
+        for (direction, origin, dest, _day), result in self._run_parallel(tasks, run, PHASE_SWEEP):
             area = dest if direction == "out" else origin
             if isinstance(result, Exception):
                 self.stats.phase1_failed += 1
@@ -483,15 +526,19 @@ class SearchEngine:
                 found_per_endpoint[area.key] += 1
                 self._record(grid, price, origin, dest)
 
-        if self._aborted:
-            self.stats.warnings.append(
+        if self._aborted and not self.cancelled:
+            self.stats.warn(
                 "Google refused repeated requests, so the sweep stopped early and results are "
-                "partial. Wait a few minutes and run again (finished requests are cached)."
+                "partial. Wait a few minutes and run again (finished requests are cached).",
+                "throttled",
             )
-        elif self.stats.phase1_failed:
-            self.stats.warnings.append(
+        elif self.stats.phase1_failed and not self.cancelled:
+            self.stats.warn(
                 f"{self.stats.phase1_failed} of {len(tasks)} calendar requests failed; "
-                "some dates may be missing."
+                "some dates may be missing.",
+                "calendar_failed",
+                failed=self.stats.phase1_failed,
+                total=len(tasks),
             )
 
         # A whole-country search that found nothing at all is suspicious (e.g. an
@@ -504,8 +551,10 @@ class SearchEngine:
         if retry and not self._aborted:
             per_side = max(self.provider.max_airports_per_side, 1)
             for ep in retry:
-                self.stats.warnings.append(
-                    f"Whole-country search for {ep.country} returned nothing; retried per airport."
+                self.stats.warn(
+                    f"Whole-country search for {ep.country} returned nothing; retried per airport.",
+                    "country_retry",
+                    country=ep.country,
                 )
                 self.plan.dest_endpoints.remove(ep)
                 self.plan.dest_endpoints.extend(
@@ -560,9 +609,7 @@ class SearchEngine:
             _, origin, dest, day = task
             return self.provider.day_prices(origin, dest, day, day)
 
-        for (direction, origin, dest, _day), result in self._run_parallel(
-            tasks, run, "Phase 1/3 · refining best airports"
-        ):
+        for (direction, origin, dest, _day), result in self._run_parallel(tasks, run, PHASE_REFINE):
             if isinstance(result, Exception):
                 self.stats.refine_failed += 1
                 continue
@@ -677,7 +724,7 @@ class SearchEngine:
         self.stats.phase3_tasks += len(legs_needed)
         options: dict[tuple[str, str, date], list[Leg]] = {}
         for task, result in self._run_parallel(
-            legs_needed, lambda t: self._leg_options(*t), "Phase 3/3 · verifying flights"
+            legs_needed, lambda t: self._leg_options(*t), PHASE_VERIFY
         ):
             if isinstance(result, Exception):
                 self.stats.phase3_failed += 1
@@ -782,14 +829,20 @@ class SearchEngine:
             if self._enough(trips, combos, tried):
                 break
         self._fill_leave_buckets(trips, combos, tried)
-        if self.stats.refine_failed:
-            self.stats.warnings.append(
+        if self.stats.refine_failed and not self.cancelled:
+            self.stats.warn(
                 f"{self.stats.refine_failed} of {self.stats.refine_tasks} refinement "
-                "searches failed."
+                "searches failed.",
+                "refine_failed",
+                failed=self.stats.refine_failed,
+                total=self.stats.refine_tasks,
             )
-        if self.stats.phase3_failed:
-            self.stats.warnings.append(
-                f"{self.stats.phase3_failed} of {self.stats.phase3_tasks} flight lookups failed."
+        if self.stats.phase3_failed and not self.cancelled:
+            self.stats.warn(
+                f"{self.stats.phase3_failed} of {self.stats.phase3_tasks} flight lookups failed.",
+                "lookups_failed",
+                failed=self.stats.phase3_failed,
+                total=self.stats.phase3_tasks,
             )
 
         all_trips = list(trips.values())

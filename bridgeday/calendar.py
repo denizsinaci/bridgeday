@@ -62,14 +62,48 @@ def load_public_holidays(
     if subdiv is not None and subdiv not in supported[code]:
         valid = ", ".join(supported[code]) or "none"
         raise ValueError(f"Unknown subdivision {subdivision!r} for {code} (valid: {valid})")
-    try:
-        calendar = holidays_lib.country_holidays(
-            code, subdiv=subdiv, years=list(years), language="en_US"
-        )
-    except Exception:
-        # Some calendars have no English names; fall back to the local language.
-        calendar = holidays_lib.country_holidays(code, subdiv=subdiv, years=list(years))
+    return _holiday_calendar(code, subdiv, years, "en")
+
+
+#: The ``holidays`` package's language code for each bridgeday language.
+HOLIDAY_LANGUAGES = {"en": "en_US", "de": "de", "tr": "tr"}
+
+
+def _holiday_calendar(
+    code: str, subdiv: str | None, years: Iterable[int], lang: str
+) -> dict[date, str]:
+    import holidays as holidays_lib
+
+    available = holidays_lib.list_localized_countries().get(code, [])
+    wanted = HOLIDAY_LANGUAGES.get(lang, "en_US")
+    # Without a translation the package silently uses the country's own
+    # language, so fall back to English explicitly.
+    language = next((x for x in (wanted, "en_US") if x in available), None)
+    calendar = holidays_lib.country_holidays(
+        code, subdiv=subdiv, years=list(years), language=language
+    )
     return {d: str(name) for d, name in sorted(calendar.items())}
+
+
+def holiday_names(
+    region: str | None, days: Iterable[date], langs: Iterable[str]
+) -> dict[date, dict[str, str]]:
+    """Names of the public holidays on ``days`` in each language, for a region like ``DE-BY``.
+
+    Falls back to English where the ``holidays`` package has no translation.
+    """
+    wanted = sorted(set(days))
+    if not region or not wanted:
+        return {}
+    country, _, subdiv = region.partition("-")
+    years = sorted({d.year for d in wanted})
+    names: dict[date, dict[str, str]] = {d: {} for d in wanted}
+    for lang in langs:
+        calendar = _holiday_calendar(country, subdiv or None, years, lang)
+        for d in wanted:
+            if d in calendar:
+                names[d][lang] = calendar[d]
+    return {d: n for d, n in names.items() if n}
 
 
 @dataclass(frozen=True)
@@ -86,12 +120,23 @@ class LeaveRules:
 
     def free_reason(self, day: date) -> str | None:
         """Why ``day`` is free, or ``None`` if it is a normal workday."""
-        if day in self.holidays:
+        kind = self.free_kind(day)
+        if kind == "holiday":
             return f"holiday: {self.holidays[day]}"
-        if day.weekday() not in self.workdays:
+        if kind == "weekend":
             return WEEKDAY_NAMES[day.weekday()]
-        if day in self.extra_days_off:
+        if kind == "dayoff":
             return "personal day off"
+        return None
+
+    def free_kind(self, day: date) -> str | None:
+        """``holiday``, ``weekend`` (any non-workday), ``dayoff`` or ``None`` for a workday."""
+        if day in self.holidays:
+            return "holiday"
+        if day.weekday() not in self.workdays:
+            return "weekend"
+        if day in self.extra_days_off:
+            return "dayoff"
         return None
 
     def is_free(self, day: date) -> bool:
@@ -140,34 +185,42 @@ class LeaveRules:
         free: list[FreeDay] = []
         for day in date_range(d1, d2):
             reason = self.free_reason(day)
-            if reason is not None:
-                free.append(FreeDay(day, reason))
+            kind = self.free_kind(day)
+            if reason is not None and kind is not None:
+                free.append(FreeDay(day, reason, kind))
                 continue
             if day == d1:
                 needed = self.free_departure_from(day, out_access_min)
                 if departure < needed:
-                    leave.append(
-                        LeaveDay(
-                            day,
-                            f"outbound departs {departure:%H:%M}; after work ({self.work_end:%H:%M}"
-                            f" + {out_access_min} min to the airport + {self.checkin_buffer_min}"
-                            f" min check-in) needs {needed:%H:%M} or later",
-                        )
+                    params = {
+                        "departs": f"{departure:%H:%M}",
+                        "work_end": f"{self.work_end:%H:%M}",
+                        "access": out_access_min,
+                        "checkin": self.checkin_buffer_min,
+                        "needed": f"{needed:%H:%M}",
+                    }
+                    text = (
+                        "outbound departs {departs}; after work ({work_end} + {access} min to"
+                        " the airport + {checkin} min check-in) needs {needed} or later"
                     )
+                    leave.append(LeaveDay(day, text.format(**params), "departure", params))
             elif day == d2:
                 latest = self.free_arrival_until(day, ret_access_min)
                 if arrival > latest:
                     home = arrival + timedelta(minutes=ret_access_min)
-                    leave.append(
-                        LeaveDay(
-                            day,
-                            f"return lands {arrival:%H:%M}, home by {home:%H:%M}"
-                            f" ({ret_access_min} min from the airport), after"
-                            f" {self.arrive_before:%H:%M}",
-                        )
+                    params = {
+                        "lands": f"{arrival:%H:%M}",
+                        "home": f"{home:%H:%M}",
+                        "access": ret_access_min,
+                        "arrive_before": f"{self.arrive_before:%H:%M}",
+                    }
+                    text = (
+                        "return lands {lands}, home by {home} ({access} min from the airport),"
+                        " after {arrive_before}"
                     )
+                    leave.append(LeaveDay(day, text.format(**params), "return", params))
             else:
-                leave.append(LeaveDay(day, "workday away"))
+                leave.append(LeaveDay(day, "workday away", "away"))
         return LeaveBreakdown(start=d1, end=d2, leave_days=tuple(leave), free_days=tuple(free))
 
     # -- date-only bounds (used before flight times are known) --------------

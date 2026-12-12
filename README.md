@@ -25,15 +25,19 @@ bridgeday estimates this from the distance, and you can give your own values
 with `--home-access`. Each trip also shows how many hours you actually get at
 the destination.
 
-It is a standalone command-line tool. It runs on your machine, needs no API
-key, and has no AI or natural-language layer.
+It is a standalone command-line tool with an optional form in your browser
+(`bridgeday ui`). It runs on your machine, needs no API key, and has no AI or
+natural-language layer. The web UI and the HTML report are available in
+English, Turkish and German.
 
 ## Contents
 
 - [Install](#install)
 - [Supported countries](#supported-countries)
 - [Examples](#examples)
+- [Web UI](#web-ui)
 - [HTML report](#html-report)
+- [Languages and airport names](#languages-and-airport-names)
 - [How leave days are counted](#how-leave-days-are-counted)
 - [Time at the destination](#time-at-the-destination)
 - [Open-jaw and ground connections](#open-jaw-and-ground-connections)
@@ -217,6 +221,49 @@ bridgeday --config bridgeday.toml --html
 bridgeday --from NUE --home-radius 200 --to ES --months 2027-01..2027-03 --leave 2 --dry-run
 ```
 
+## Web UI
+
+```bash
+bridgeday ui
+```
+
+opens a search form in your browser instead of the command line: home
+airports, destination (countries and/or airports), departure window, leave
+days and whose public holidays count, plus an **Advanced** section for the
+home radius, minimum hours there, end of the workday, stops, open-jaw limits
+and sorting. Airport and country fields suggest as you type, by code, city,
+airport or country name, in any of the three languages and without caring
+about accents: `münchen`, `munich`, `sabiha`, `istanbul`, `ispanya` and
+`spanien` all work.
+
+![The bridgeday web UI: search form with Nuremberg as home airport and Spain as destination, and the search plan shown before searching](docs/ui-form.png)
+
+**Check the plan** shows which airports and dates would be searched and
+roughly how many requests that takes, without searching. Mistakes are marked
+next to their field, with the same rules as the command line. **Search**
+shows the phase and the number of requests as it goes, and can be cancelled.
+The result is the [HTML report](#html-report), in the page:
+
+![Search results in the web UI: the HTML report for Nuremberg to Spain, with the recent searches on the right](docs/ui-results.png)
+
+Finished searches are listed under **Recent searches**, so you can run one
+again (answers still in the cache are not fetched again) or load it back into
+the form to change it. The list and your language are stored next to the
+flight cache (on macOS `~/Library/Caches/bridgeday/ui/`).
+
+The server listens on 127.0.0.1 only, on a free port, and stops with Ctrl-C
+in the terminal or **Quit** in the page. Every session has a random token
+that comes in the URL bridgeday opens; requests without it are refused, as are
+requests from other sites. It uses only Python's standard library, loads
+nothing from the internet, and sends nothing anywhere except the flight
+searches themselves.
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--port` | 0 | Port to listen on; 0 = any free port |
+| `--no-browser` | | Print the URL without opening the browser |
+| `--verbose`, `-v` | | Log details to the terminal |
+
 ## HTML report
 
 `--html` writes the results as a web page as well and opens it in your
@@ -242,6 +289,30 @@ only to Google Flights. Without `PATH` it is saved in a `reports` folder next
 to bridgeday's flight cache (on macOS `~/Library/Caches/bridgeday/reports/`);
 the path is printed after the search. It is built from the same data as
 `--format json`.
+
+## Languages and airport names
+
+The web UI and the HTML report come in **English, Turkish and German**. Switch
+with **EN | TR | DE** at the top; the page changes at once, without searching
+again, and remembers your choice. `--lang tr` (or `lang = "tr"` in TOML) sets
+the language a report from the command line opens in. Dates, prices, the
+leave-day explanations and the messages follow the language ("Fri 15 Jan" /
+"15 Oca Cum" / "Fr., 15. Jan."; "€60" / "60 €"), and so do city and country
+names where a translation is known ("München", "Mailand", "İspanya").
+Public holidays are named in the language when the
+[holidays](https://pypi.org/project/holidays/) package has the names for that
+country (German names for German holidays, Turkish for Turkish), otherwise in
+English. The terminal output stays in English.
+
+Airports are shown as **city – airport (code)**, such as "Istanbul – Sabiha
+Gökçen (SAW)", "Milan – Bergamo (BGY)" or "Barcelona – Girona (GRO)", and as
+"City (CODE)" where space is tight, with the full name on hover. Names come
+from a curated list (`bridgeday/data/airport_names.toml`) covering every
+airport bridgeday uses in the 31 supported countries plus the main airports
+of the rest of Europe and the Mediterranean, using the city
+travellers know rather than the airport's town ("Milan", not "Orio al Serio").
+Other airports fall back to the OurAirports name. `--wide` uses the same
+names in the terminal table.
 
 ## How leave days are counted
 
@@ -479,6 +550,7 @@ Run `bridgeday --help` for the full list. The most important ones:
 | `--top`, `--format`, `--sort` | 10, table, price | Output; `--sort value` = price per 24 h there |
 | `--wide`, `-w` | | Full table (~200 columns) instead of the compact one (~120) |
 | `--html [PATH]` | | Also write an HTML report: alone, to the cache folder and open it; with PATH, there without opening |
+| `--lang` | en | Language the HTML report opens in: `en`, `tr` or `de` |
 | `--config` | | TOML file with any of the above |
 | `--dry-run` | | Show the plan and request count, then stop |
 | `--sweep` | auto | `country` or `airports` (see above) |
@@ -554,6 +626,8 @@ bridgeday --config bridgeday.toml --leave 1   # override one value
   matters, especially public transport and parking.
 - Airports come from OurAirports; only airports marked large or medium with
   scheduled service are used when expanding a country or a radius.
+- Readable names for US regional airports were generated from OurAirports and
+  only checked in bulk, not one by one.
 - Results depend on an unofficial interface that can change or stop working
   at any time.
 
@@ -594,7 +668,12 @@ bridgeday/
   cache.py          SQLite cache with TTL
   models.py         Leg, Trip, LeaveBreakdown, ...
   output.py         table / JSON / CSV rendering
-  data/             airports.csv (OurAirports, public domain), ground_groups.toml
+  report.py         HTML report (one pane per language)
+  ui.py             bridgeday ui: local server, form validation, search jobs
+  names.py          readable airport and country names, autocomplete
+  i18n/             en.json, tr.json, de.json and the formatting helpers
+  data/             airports.csv (OurAirports, public domain), ground_groups.toml,
+                    airport_names.toml, countries.toml, report and UI assets
 ```
 
 Another data source can be added by implementing the `FlightProvider` protocol

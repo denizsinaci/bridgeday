@@ -1,0 +1,292 @@
+{
+  "_meta": {
+    "name": "Deutsch",
+    "holiday_language": "de"
+  },
+  "weekdays_short": [
+    "Mo.",
+    "Di.",
+    "Mi.",
+    "Do.",
+    "Fr.",
+    "Sa.",
+    "So."
+  ],
+  "weekdays_long": [
+    "Montag",
+    "Dienstag",
+    "Mittwoch",
+    "Donnerstag",
+    "Freitag",
+    "Samstag",
+    "Sonntag"
+  ],
+  "months_short": [
+    "Jan.",
+    "Feb.",
+    "März",
+    "Apr.",
+    "Mai",
+    "Juni",
+    "Juli",
+    "Aug.",
+    "Sept.",
+    "Okt.",
+    "Nov.",
+    "Dez."
+  ],
+  "format": {
+    "decimal": ",",
+    "group": ".",
+    "money": "{value} {symbol}",
+    "money_code": "{value} {code}",
+    "day": "{wd}, {d}. {mon}",
+    "date_short": "{d}. {mon}",
+    "range_same_month": "{d1}.–{d2}. {mon}",
+    "range": "{first} – {last}",
+    "day_year": "{wd}, {d}. {mon} {year}",
+    "generated": "{d}. {mon} {year}, {time} Uhr",
+    "hours": "{n} Std.",
+    "duration_hm": "{h}:{m:02d} Std.",
+    "duration_m": "{m} Min.",
+    "km": "{n} km",
+    "list_sep": ", "
+  },
+  "count": {
+    "leave_days": {
+      "one": "{n} Urlaubstag",
+      "other": "{n} Urlaubstage"
+    },
+    "days": {
+      "one": "{n} Tag",
+      "other": "{n} Tage"
+    },
+    "nights": {
+      "one": "{n} Nacht",
+      "other": "{n} Nächte"
+    },
+    "airports": {
+      "one": "{n} Flughafen",
+      "other": "{n} Flughäfen"
+    },
+    "stops": {
+      "one": "{n} Stopp",
+      "other": "{n} Stopps"
+    },
+    "candidates": {
+      "one": "{n} Kandidat",
+      "other": "{n} Kandidaten"
+    },
+    "trips": {
+      "one": "{n} Reise",
+      "other": "{n} Reisen"
+    }
+  },
+  "lang": {
+    "label": "Sprache"
+  },
+  "report": {
+    "title": "bridgeday · {route} · {window}",
+    "heading": "Kurzurlaube von {homes} nach {dests}",
+    "from": "Ab",
+    "to": "Nach",
+    "departing": "Abflug",
+    "budget": "Budget",
+    "holidays": "Feiertage",
+    "workdays": "Arbeitstage",
+    "from_radius": "{homes} (+ {extra} im Umkreis von {km} km)",
+    "to_value": "{dests} ({airports})",
+    "budget_value": "bis zu {leave} · {min}–{max} Nächte",
+    "workdays_value": "Feierabend {work_end}, {checkin} Min. Check-in · zu Hause bis {arrive} · Aufbruch ab {earliest}",
+    "holidays_none": "keine",
+    "weekday_holidays": "Feiertage unter der Woche",
+    "access_summary": "Anreise zu den Abflughäfen, je Richtung",
+    "access_estimated": "~ = geschätzt aus der Entfernung zu {airport}",
+    "access_airport": "Flughafen",
+    "access_cost": "Kosten",
+    "access_time": "Zeit",
+    "summary": "Übersicht",
+    "best_with": "{leave}: günstigste Reise",
+    "best_value": "Bestes Preis-Leistungs-Verhältnis",
+    "per_24h": "{price} / 24 Std.",
+    "hours_for": "{hours} vor Ort für {price}",
+    "legend": "Farben der Zeitleiste",
+    "legend_weekend": "Wochenende",
+    "legend_holiday": "Feiertag",
+    "legend_free": "Arbeitstag ohne Urlaub (Abflug am Abend oder Rückflug am frühen Morgen)",
+    "legend_leave": "Urlaubstag",
+    "legend_dayoff": "persönlicher freier Tag",
+    "no_match": "Keine Reisen passen zu diesen Filtern.",
+    "nothing": "Keine Reisen gefunden, die ins Urlaubsbudget passen. Versuchen Sie mehr Urlaubstage, einen längeren Zeitraum, mehr Ziele oder mehr Stopps.",
+    "generated": "Erstellt mit bridgeday {version} am {when}.",
+    "stats": "{calendar} Kalenderabfragen · {refine} Verfeinerungen · {lookups} Flugabfragen · {sent} Anfragen gesendet, {cached} aus dem Cache · {combos} Datums-/Flughafen-Kombinationen",
+    "disclaimer": "Nicht mit Google verbunden. Die Daten stammen über die inoffizielle Bibliothek fli von Google Flights und können unvollständig oder veraltet sein. Die Preise gelten zum Zeitpunkt der Suche und enthalten kein Gepäck; Gabelflüge sind zwei getrennte Einzeltickets ohne Anschlussschutz. Prüfen Sie alles vor der Buchung.",
+    "holiday_region": "{country} ({state})"
+  },
+  "hint": {
+    "no_holidays": "Keine Feiertage unter der Woche in diesem Zeitraum.",
+    "no_holidays_nearest": "Keine Feiertage unter der Woche in diesem Zeitraum; die nächsten: {names} ({when})."
+  },
+  "note": {
+    "window_past": "Der Zeitraum beginnt in der Vergangenheit; gesucht wird ab {date}.",
+    "nationwide": "Es werden nur bundesweite Feiertage in {country} berücksichtigt; geben Sie ein Bundesland oder eine Region an (z. B. {example}), um regionale Feiertage einzubeziehen.",
+    "no_country_search": "{place}: Suche im ganzen Land nicht möglich, es wird Flughafen für Flughafen gesucht."
+  },
+  "status": {
+    "nothing_found": "nichts gefunden",
+    "not_checked": "nicht geprüft",
+    "not_fully": "nicht vollständig geprüft ({count} geprüft, nichts gefunden)",
+    "cheaper_fewer": "nichts günstiger als {price} ({days})"
+  },
+  "filter": {
+    "max_price": "Höchstpreis",
+    "leave": "Urlaub",
+    "any": "beliebig",
+    "at_most": "höchstens {days}",
+    "min_hours": "Mind. Stunden vor Ort",
+    "home": "Abflughafen",
+    "dest": "Ziel",
+    "sort": "Sortieren nach",
+    "reset": "Zurücksetzen",
+    "all": "Alle {trips}",
+    "some": "{shown} von {trips}"
+  },
+  "sort": {
+    "price": "Preis",
+    "value": "Preis pro 24 Std. vor Ort",
+    "leave": "wenigsten Urlaubstagen",
+    "hours": "meisten Stunden vor Ort",
+    "date": "Abflugdatum"
+  },
+  "trip": {
+    "route_nights": "{route} · {nights}",
+    "hours_there": "{hours} vor Ort",
+    "timeline": "{leave} → {days} unterwegs",
+    "timeline_none": "Keine Urlaubstage → {days} unterwegs",
+    "outbound": "Hinflug",
+    "return": "Rückflug",
+    "nonstop": "Direktflug",
+    "via": "{stops} über {airports}",
+    "book": "Google Flights",
+    "flights": "Flüge",
+    "access": "Anreise zum Flughafen",
+    "transfer": "Transfer vor Ort",
+    "estimate": "{amount} (geschätzt)",
+    "access_line": "Zum Flughafen: {out} · zurück nach Hause: {back}",
+    "transfer_line": "Transfer {from} → {to}: ~{km}, ~{time}, ~{cost} (mit dem Auto, geschätzt)",
+    "home_transfer": "Rückkehr nach {from} statt {to}",
+    "alternative": "oder {price} · {leave}",
+    "alt_outbound": "Hinflug",
+    "alt_return": "Rückflug"
+  },
+  "day": {
+    "weekend": "{day} · {name}",
+    "holiday": "{day} · Feiertag: {name}",
+    "dayoff": "{day} · persönlicher freier Tag",
+    "leave": "{day} · Urlaubstag: {reason}",
+    "free_out": "{day} · Arbeitstag, kein Urlaub nötig: Abflug um {time} nach Feierabend",
+    "free_back": "{day} · Arbeitstag, kein Urlaub nötig: vor Arbeitsbeginn zu Hause (Landung {time})"
+  },
+  "leave": {
+    "departure": "der Hinflug startet um {departs}; nach Feierabend ({work_end} + {access} Min. zum Flughafen + {checkin} Min. Check-in) müsste er um {needed} oder später starten",
+    "return": "der Rückflug landet um {lands}, zu Hause um {home} ({access} Min. vom Flughafen), also nach {arrive_before}",
+    "away": "Arbeitstag unterwegs"
+  },
+  "ui": {
+    "title": "bridgeday",
+    "tagline": "Der günstigste Kurzurlaub rund um Wochenenden und Feiertage.",
+    "quit": "Beenden",
+    "stopped": "bridgeday wurde beendet. Sie können diesen Tab schließen.",
+    "loading": "Wird geladen…",
+    "remove": "Entfernen",
+    "no_matches": "Keine passenden Flughäfen oder Länder",
+    "remove_place": "{name} entfernen",
+    "new_search": "Neue Suche"
+  },
+  "form": {
+    "origins": "Abflughäfen",
+    "origins_hint": "Stadt, Flughafen oder Code eingeben",
+    "destinations": "Ziel",
+    "destinations_hint": "Länder und/oder Flughäfen",
+    "start": "Abflug frühestens",
+    "end": "Abflug spätestens",
+    "leave": "Max. Urlaubstage",
+    "holiday_country": "Feiertage von",
+    "holiday_state": "Bundesland oder Region",
+    "advanced": "Erweitert",
+    "home_radius_km": "Auch Abflughäfen im Umkreis von (km)",
+    "min_hours": "Mind. Stunden vor Ort",
+    "work_end": "Feierabend um",
+    "max_stops": "Max. Stopps",
+    "dest_ground_km": "Rückflug von einem anderen Flughafen bis (Straßen-km)",
+    "home_ground_km": "Landung an einem anderen Heimatflughafen bis (Straßen-km)",
+    "sort": "Ergebnisse sortieren nach",
+    "plan": "Suchplan prüfen",
+    "search": "Suchen",
+    "edit": "Suche bearbeiten",
+    "holiday_country_default": "Land des ersten Abflughafens",
+    "holiday_state_all": "Nur landesweite Feiertage",
+    "optional": "optional"
+  },
+  "plan": {
+    "title": "Suchplan",
+    "homes": "Abflughäfen",
+    "destinations": "Ziele",
+    "dates": "Abflugtage",
+    "dates_value": "{n} ({first} – {last})",
+    "returns": "Rückflugtage",
+    "holidays": "Feiertage",
+    "requests": "Anfragen an Google Flights",
+    "requests_value": "≈{calendar} für den Kalender, bis zu {refine} zum Verfeinern, bis zu {verify} je Prüfrunde; zwischengespeicherte Antworten werden wiederverwendet"
+  },
+  "progress": {
+    "starting": "Startet…",
+    "sweep": "Kalender wird durchsucht",
+    "refine": "Beste Flughäfen werden einzeln gesucht",
+    "verify": "Flüge werden geprüft",
+    "counts": "{done} von {total} · {sent} Anfragen gesendet, {cached} aus dem Cache",
+    "cancel": "Abbrechen",
+    "cancelling": "Wird abgebrochen…",
+    "cancelled": "Suche abgebrochen.",
+    "failed": "Die Suche ist fehlgeschlagen: {error}",
+    "done": "{trips} gefunden in {seconds} s.",
+    "title": "Flüge werden gesucht"
+  },
+  "recent": {
+    "title": "Letzte Suchen",
+    "empty": "Noch keine Suchen.",
+    "rerun": "Erneut suchen",
+    "load": "Bearbeiten",
+    "summary": "{trips}, ab {price}",
+    "none_found": "keine Reisen gefunden",
+    "forget": "Aus der Liste entfernen"
+  },
+  "error": {
+    "required": "Pflichtfeld.",
+    "unknown_airport": "Unbekannter Flughafen: {code}.",
+    "unknown_place": "Kein bekanntes Land und kein Flughafen: {code}.",
+    "unknown_country": "Keine Feiertagsdaten für {code}.",
+    "unknown_state": "Unbekannte Region {state} für {country}. Gültig: {valid}.",
+    "state_without_country": "Bitte auch das Land der Feiertage wählen.",
+    "date": "Datum im Format 2027-01-31 eingeben.",
+    "end_before_start": "Muss am oder nach dem Startdatum liegen.",
+    "window_past": "Der Reisezeitraum liegt ganz in der Vergangenheit.",
+    "number": "Bitte eine Zahl eingeben.",
+    "integer": "Bitte eine ganze Zahl eingeben.",
+    "min": "Mindestens {limit}.",
+    "max": "Höchstens {limit}.",
+    "time": "Uhrzeit im Format 17:00 eingeben.",
+    "choice": "Bitte eine der Optionen wählen.",
+    "invalid": "Kein gültiger Wert.",
+    "other": "{message}",
+    "fix": "Bitte die markierten Felder korrigieren.",
+    "window_long": "Der Zeitraum ist länger als {days} Tage; bitte in kleinere Suchen aufteilen."
+  },
+  "warning": {
+    "throttled": "Google hat wiederholt Anfragen abgelehnt, deshalb wurde die Suche vorzeitig beendet und die Ergebnisse sind unvollständig. Warten Sie ein paar Minuten und suchen Sie erneut (abgeschlossene Anfragen sind zwischengespeichert).",
+    "calendar_failed": "{failed} von {total} Kalenderabfragen sind fehlgeschlagen; einige Tage fehlen möglicherweise.",
+    "country_retry": "Die landesweite Suche für {country} ergab nichts; sie wurde Flughafen für Flughafen wiederholt.",
+    "refine_failed": "{failed} von {total} Verfeinerungen sind fehlgeschlagen.",
+    "lookups_failed": "{failed} von {total} Flugabfragen sind fehlgeschlagen."
+  }
+}

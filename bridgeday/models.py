@@ -146,24 +146,39 @@ class DayPrice:
 
 @dataclass(frozen=True, slots=True)
 class LeaveDay:
-    """A date that costs (or would cost) a day of leave, and why."""
+    """A date that costs (or would cost) a day of leave, and why.
+
+    ``reason`` is the English explanation; ``kind`` (``departure``, ``return``
+    or ``away``) and ``params`` (the times in it) let other languages say the same.
+    """
 
     day: date
     reason: str
+    kind: str = "away"
+    params: dict[str, Any] = field(default_factory=dict, compare=False, hash=False)
 
     def to_dict(self) -> dict[str, Any]:
-        return {"date": self.day.isoformat(), "reason": self.reason}
+        return {
+            "date": self.day.isoformat(),
+            "reason": self.reason,
+            "kind": self.kind,
+            "params": dict(self.params),
+        }
 
 
 @dataclass(frozen=True, slots=True)
 class FreeDay:
-    """A non-working date inside the trip (weekend, holiday or personal day off)."""
+    """A non-working date inside the trip (weekend, holiday or personal day off).
+
+    ``kind`` is ``weekend``, ``holiday`` or ``dayoff``.
+    """
 
     day: date
     reason: str
+    kind: str = "weekend"
 
     def to_dict(self) -> dict[str, Any]:
-        return {"date": self.day.isoformat(), "reason": self.reason}
+        return {"date": self.day.isoformat(), "reason": self.reason, "kind": self.kind}
 
 
 @dataclass(frozen=True, slots=True)

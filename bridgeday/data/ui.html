@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="$lang" data-lang="$lang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>$title</title>
+<link rel="stylesheet" href="/static/report.css">
+<link rel="stylesheet" href="/static/ui.css">
+</head>
+<body>
+<nav class="topbar" data-i18n-aria="lang.label">
+  <span class="brand">bridgeday</span>
+  <span class="langs">
+    <button type="button" data-set-lang="en" lang="en" title="English">EN</button>
+    <button type="button" data-set-lang="tr" lang="tr" title="Türkçe">TR</button>
+    <button type="button" data-set-lang="de" lang="de" title="Deutsch">DE</button>
+  </span>
+  <button type="button" id="quit" class="quiet" data-i18n="ui.quit"></button>
+</nav>
+
+<main id="app">
+  <header class="page-head">
+    <h1>bridgeday <span data-i18n="ui.tagline"></span></h1>
+  </header>
+
+  <div class="layout">
+    <div class="column">
+      <section id="search-panel" class="panel">
+        <form id="search-form" novalidate autocomplete="off">
+          <div class="fields">
+            <div class="field span2" data-field="origins">
+              <label for="origins-input" data-i18n="form.origins"></label>
+              <div class="picker" data-name="origins" data-kinds="airport">
+                <ul class="picked" aria-live="polite"></ul>
+                <input id="origins-input" type="text" role="combobox" aria-autocomplete="list"
+                  aria-expanded="false" aria-controls="origins-list" data-i18n-placeholder="form.origins_hint">
+                <ul class="suggestions" id="origins-list" role="listbox" hidden></ul>
+              </div>
+              <p class="error" hidden></p>
+            </div>
+            <div class="field span2" data-field="destinations">
+              <label for="destinations-input" data-i18n="form.destinations"></label>
+              <div class="picker" data-name="destinations" data-kinds="country,airport">
+                <ul class="picked" aria-live="polite"></ul>
+                <input id="destinations-input" type="text" role="combobox" aria-autocomplete="list"
+                  aria-expanded="false" aria-controls="destinations-list" data-i18n-placeholder="form.destinations_hint">
+                <ul class="suggestions" id="destinations-list" role="listbox" hidden></ul>
+              </div>
+              <p class="error" hidden></p>
+            </div>
+            <div class="field" data-field="start">
+              <label for="start" data-i18n="form.start"></label>
+              <input id="start" name="start" type="date" required>
+              <p class="error" hidden></p>
+            </div>
+            <div class="field" data-field="end">
+              <label for="end" data-i18n="form.end"></label>
+              <input id="end" name="end" type="date" required>
+              <p class="error" hidden></p>
+            </div>
+            <div class="field" data-field="leave">
+              <label for="leave" data-i18n="form.leave"></label>
+              <input id="leave" name="leave" type="number" min="0" max="30" step="1" value="2" required>
+              <p class="error" hidden></p>
+            </div>
+            <div class="field" data-field="holiday_country">
+              <label for="holiday_country" data-i18n="form.holiday_country"></label>
+              <select id="holiday_country" name="holiday_country">
+                <option value="" data-i18n="form.holiday_country_default"></option>
+              </select>
+              <p class="error" hidden></p>
+            </div>
+            <div class="field" data-field="holiday_state">
+              <label for="holiday_state" data-i18n="form.holiday_state"></label>
+              <select id="holiday_state" name="holiday_state">
+                <option value="" data-i18n="form.holiday_state_all"></option>
+              </select>
+              <p class="error" hidden></p>
+            </div>
+          </div>
+
+          <details class="advanced">
+            <summary data-i18n="form.advanced"></summary>
+            <div class="fields">
+              <div class="field" data-field="home_radius_km">
+                <label for="home_radius_km" data-i18n="form.home_radius_km"></label>
+                <input id="home_radius_km" name="home_radius_km" type="number" min="0" max="1000" step="10" placeholder="0">
+                <p class="error" hidden></p>
+              </div>
+              <div class="field" data-field="min_hours">
+                <label for="min_hours" data-i18n="form.min_hours"></label>
+                <input id="min_hours" name="min_hours" type="number" min="0" max="720" step="1" placeholder="0">
+                <p class="error" hidden></p>
+              </div>
+              <div class="field" data-field="work_end">
+                <label for="work_end" data-i18n="form.work_end"></label>
+                <input id="work_end" name="work_end" type="time" placeholder="17:00">
+                <p class="error" hidden></p>
+              </div>
+              <div class="field" data-field="max_stops">
+                <label for="max_stops" data-i18n="form.max_stops"></label>
+                <select id="max_stops" name="max_stops">
+                  <option value="0">0</option><option value="1" selected>1</option><option value="2">2</option>
+                </select>
+                <p class="error" hidden></p>
+              </div>
+              <div class="field" data-field="dest_ground_km">
+                <label for="dest_ground_km" data-i18n="form.dest_ground_km"></label>
+                <input id="dest_ground_km" name="dest_ground_km" type="number" min="0" max="2000" step="10" placeholder="300">
+                <p class="error" hidden></p>
+              </div>
+              <div class="field" data-field="home_ground_km">
+                <label for="home_ground_km" data-i18n="form.home_ground_km"></label>
+                <input id="home_ground_km" name="home_ground_km" type="number" min="0" max="2000" step="10" placeholder="0">
+                <p class="error" hidden></p>
+              </div>
+              <div class="field" data-field="sort">
+                <label for="sort" data-i18n="form.sort"></label>
+                <select id="sort" name="sort">
+                  <option value="price" data-i18n="sort.price"></option>
+                  <option value="value" data-i18n="sort.value"></option>
+                  <option value="leave" data-i18n="sort.leave"></option>
+                </select>
+                <p class="error" hidden></p>
+              </div>
+            </div>
+          </details>
+
+          <p class="error form-error" hidden></p>
+          <p class="note form-note" hidden></p>
+          <div class="actions">
+            <button type="button" id="plan-button" data-i18n="form.plan"></button>
+            <button type="submit" id="search-button" class="primary" data-i18n="form.search"></button>
+          </div>
+        </form>
+        <section id="plan" class="plan" hidden></section>
+      </section>
+
+      <section id="progress" class="panel" hidden aria-live="polite">
+        <h2 data-i18n="progress.title"></h2>
+        <p class="phase"></p>
+        <progress max="1" value="0"></progress>
+        <p class="counts"></p>
+        <button type="button" id="cancel" data-i18n="progress.cancel"></button>
+      </section>
+
+      <section id="result" hidden>
+        <div class="result-bar panel">
+          <p class="result-message" aria-live="polite"></p>
+          <button type="button" id="edit" data-i18n="form.edit"></button>
+        </div>
+        <iframe id="report" title="bridgeday"></iframe>
+      </section>
+    </div>
+
+    <aside id="recent" class="panel">
+      <h2 data-i18n="recent.title"></h2>
+      <ul class="recent-list"></ul>
+      <p class="muted recent-empty" data-i18n="recent.empty"></p>
+    </aside>
+  </div>
+</main>
+
+<div id="stopped" class="stopped" hidden><p data-i18n="ui.stopped"></p></div>
+
+<script type="application/json" id="bootstrap">$bootstrap</script>
+<script src="/static/ui.js"></script>
+</body>
+</html>

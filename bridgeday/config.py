@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
+from pydantic_core import PydanticCustomError
 
 from bridgeday.calendar import DEFAULT_WORKDAYS, WEEKDAY_ABBR
 from bridgeday.models import HomeAccess
@@ -29,7 +30,17 @@ MAX_WINDOW_DAYS = 186
 
 
 class ConfigError(ValueError):
-    """Invalid user input, with a message meant for the terminal."""
+    """Invalid user input, with a message meant for the terminal.
+
+    ``details`` lists the individual problems for callers that show them per
+    field (the web UI): ``{"field", "type", "ctx", "message"}`` each, where
+    ``type`` is pydantic's error type (``greater_than_equal``, ...) or one of
+    bridgeday's own (``end_before_start``, ``window_too_long``, ...).
+    """
+
+    def __init__(self, message: str, details: list[dict[str, Any]] | None = None):
+        super().__init__(message)
+        self.details = details or []
 
 
 # ---------------------------------------------------------------------------
@@ -234,6 +245,8 @@ class SearchConfig(BaseModel):
     wide: bool = False
     #: HTML report: None = off, "" = write to the cache dir and open it, else a path.
     html: str | None = None
+    #: Language of the HTML report; None = English, with the reader's last choice remembered.
+    lang: Literal["en", "tr", "de"] | None = None
     sort: Literal["price", "value", "leave"] = "price"
     candidates: int = Field(default=40, ge=1, le=500)
     workers: int = Field(default=4, ge=1, le=8)
@@ -260,6 +273,11 @@ class SearchConfig(BaseModel):
             return None
         return v
 
+    @field_validator("lang", mode="before")
+    @classmethod
+    def _lang_code(cls, v: object) -> object:
+        return v.strip().lower() if isinstance(v, str) else v
+
     @field_validator("destinations")
     @classmethod
     def _check_destinations(cls, v: list[str]) -> list[str]:
@@ -281,16 +299,18 @@ class SearchConfig(BaseModel):
     @model_validator(mode="after")
     def _check_window(self) -> SearchConfig:
         if self.end < self.start:
-            raise ValueError("--end is before --start")
+            raise PydanticCustomError("end_before_start", "--end is before --start")
         if (self.end - self.start).days + 1 > MAX_WINDOW_DAYS:
-            raise ValueError(
-                f"The window is longer than {MAX_WINDOW_DAYS} days; split the search into "
-                "smaller windows (every date costs requests)"
+            raise PydanticCustomError(
+                "window_too_long",
+                "The window is longer than {days} days; split the search into "
+                "smaller windows (every date costs requests)",
+                {"days": MAX_WINDOW_DAYS},
             )
         if self.max_nights < self.min_nights:
-            raise ValueError("--max-nights is smaller than --min-nights")
+            raise PydanticCustomError("nights_order", "--max-nights is smaller than --min-nights")
         if self.candidates < self.top:
-            raise ValueError("--candidates must be at least --top")
+            raise PydanticCustomError("candidates_top", "--candidates must be at least --top")
         return self
 
     @property
@@ -330,6 +350,7 @@ _KEY_MAP = {
     "format": "output_format",
     "wide": "wide",
     "html": "html",
+    "lang": "lang",
     "sort": "sort",
     "candidates": "candidates",
     "workers": "workers",
@@ -422,8 +443,11 @@ def build_config(cli: dict[str, Any], config_file: Path | None = None) -> Search
         return SearchConfig(**values)
     except ValidationError as exc:
         messages = []
+        details = []
         for err in exc.errors():
             loc = ".".join(str(p) for p in err["loc"])
             msg = err["msg"].removeprefix("Value error, ")
             messages.append(f"{loc}: {msg}" if loc else msg)
-        raise ConfigError("; ".join(messages)) from None
+            ctx = {k: v for k, v in (err.get("ctx") or {}).items() if k != "error"}
+            details.append({"field": loc, "type": err["type"], "ctx": ctx, "message": msg})
+        raise ConfigError("; ".join(messages), details) from None

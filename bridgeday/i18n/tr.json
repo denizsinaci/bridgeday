@@ -1,0 +1,292 @@
+{
+  "_meta": {
+    "name": "Türkçe",
+    "holiday_language": "tr"
+  },
+  "weekdays_short": [
+    "Pzt",
+    "Sal",
+    "Çar",
+    "Per",
+    "Cum",
+    "Cmt",
+    "Paz"
+  ],
+  "weekdays_long": [
+    "Pazartesi",
+    "Salı",
+    "Çarşamba",
+    "Perşembe",
+    "Cuma",
+    "Cumartesi",
+    "Pazar"
+  ],
+  "months_short": [
+    "Oca",
+    "Şub",
+    "Mar",
+    "Nis",
+    "May",
+    "Haz",
+    "Tem",
+    "Ağu",
+    "Eyl",
+    "Eki",
+    "Kas",
+    "Ara"
+  ],
+  "format": {
+    "decimal": ",",
+    "group": ".",
+    "money": "{value} {symbol}",
+    "money_code": "{value} {code}",
+    "day": "{d} {mon} {wd}",
+    "date_short": "{d} {mon}",
+    "range_same_month": "{d1}–{d2} {mon}",
+    "range": "{first} – {last}",
+    "day_year": "{d} {mon} {year} {wd}",
+    "generated": "{d} {mon} {year} {time}",
+    "hours": "{n} sa",
+    "duration_hm": "{h} sa {m} dk",
+    "duration_m": "{m} dk",
+    "km": "{n} km",
+    "list_sep": ", "
+  },
+  "count": {
+    "leave_days": {
+      "one": "{n} izin günü",
+      "other": "{n} izin günü"
+    },
+    "days": {
+      "one": "{n} gün",
+      "other": "{n} gün"
+    },
+    "nights": {
+      "one": "{n} gece",
+      "other": "{n} gece"
+    },
+    "airports": {
+      "one": "{n} havalimanı",
+      "other": "{n} havalimanı"
+    },
+    "stops": {
+      "one": "{n} aktarma",
+      "other": "{n} aktarma"
+    },
+    "candidates": {
+      "one": "{n} aday",
+      "other": "{n} aday"
+    },
+    "trips": {
+      "one": "{n} seyahat",
+      "other": "{n} seyahat"
+    }
+  },
+  "lang": {
+    "label": "Dil"
+  },
+  "report": {
+    "title": "bridgeday · {route} · {window}",
+    "heading": "{homes} çıkışlı {dests} kısa tatilleri",
+    "from": "Kalkış",
+    "to": "Varış",
+    "departing": "Gidiş tarihi",
+    "budget": "Bütçe",
+    "holidays": "Tatiller",
+    "workdays": "İş günleri",
+    "from_radius": "{homes} (+ {km} km içinde {extra})",
+    "to_value": "{dests} ({airports})",
+    "budget_value": "en fazla {leave} · {min}–{max} gece",
+    "workdays_value": "iş bitişi {work_end}, {checkin} dk check-in · eve dönüş en geç {arrive} · evden çıkış en erken {earliest}",
+    "holidays_none": "yok",
+    "weekday_holidays": "Hafta içine denk gelen resmî tatiller",
+    "access_summary": "Kalkış havalimanlarına ulaşım, tek yön",
+    "access_estimated": "~ = {airport} uzaklığına göre tahmin",
+    "access_airport": "Havalimanı",
+    "access_cost": "Ücret",
+    "access_time": "Süre",
+    "summary": "Özet",
+    "best_with": "{leave}: en ucuz seyahat",
+    "best_value": "En iyi fiyat/süre oranı",
+    "per_24h": "{price} / 24 sa",
+    "hours_for": "{price} karşılığında {hours} orada",
+    "legend": "Zaman çizelgesi renkleri",
+    "legend_weekend": "hafta sonu",
+    "legend_holiday": "resmî tatil",
+    "legend_free": "izin gerekmeyen iş günü (akşam gidiş veya sabah erken dönüş)",
+    "legend_leave": "izin günü",
+    "legend_dayoff": "kişisel tatil günü",
+    "no_match": "Bu filtrelere uyan seyahat yok.",
+    "nothing": "İzin bütçesine uyan seyahat bulunamadı. Daha fazla izin günü, daha uzun bir dönem, daha fazla varış noktası veya daha fazla aktarma deneyin.",
+    "generated": "bridgeday {version} ile {when} tarihinde oluşturuldu.",
+    "stats": "{calendar} takvim sorgusu · {refine} ayrıntılı sorgu · {lookups} uçuş sorgusu · {sent} istek gönderildi, {cached} önbellekten · {combos} tarih/havalimanı kombinasyonu",
+    "disclaimer": "Google ile bağlantılı değildir. Veriler, resmî olmayan fli kütüphanesi aracılığıyla Google Flights'tan alınır; eksik veya güncel olmayabilir. Fiyatlar arama anındaki fiyatlardır ve bagaj içermez; farklı havalimanından dönüşlü seyahatler, aktarma güvencesi olmayan iki ayrı tek yön bilettir. Rezervasyondan önce her şeyi kontrol edin.",
+    "holiday_region": "{country} ({state})"
+  },
+  "hint": {
+    "no_holidays": "Bu dönemde hafta içine denk gelen resmî tatil yok.",
+    "no_holidays_nearest": "Bu dönemde hafta içine denk gelen resmî tatil yok; en yakınları: {names} ({when})."
+  },
+  "note": {
+    "window_past": "Dönem geçmişte başlıyor; arama {date} tarihinden itibaren yapılıyor.",
+    "nationwide": "Yalnızca {country} genelindeki resmî tatiller kullanılıyor; bölgesel tatiller için bir eyalet veya bölge seçin (ör. {example}).",
+    "no_country_search": "{place}: ülke çapında arama yapılamıyor, havalimanları tek tek aranıyor."
+  },
+  "status": {
+    "nothing_found": "bulunamadı",
+    "not_checked": "kontrol edilmedi",
+    "not_fully": "tamamı kontrol edilmedi ({count} kontrol edildi, sonuç yok)",
+    "cheaper_fewer": "{days} ile {price} fiyatından ucuzu yok"
+  },
+  "filter": {
+    "max_price": "En yüksek fiyat",
+    "leave": "İzin",
+    "any": "hepsi",
+    "at_most": "en fazla {days}",
+    "min_hours": "En az kalış (saat)",
+    "home": "Kalkış havalimanı",
+    "dest": "Varış noktası",
+    "sort": "Sıralama",
+    "reset": "Sıfırla",
+    "all": "{trips} (tümü)",
+    "some": "{trips} içinden {shown}"
+  },
+  "sort": {
+    "price": "fiyat",
+    "value": "orada geçen 24 saat başına fiyat",
+    "leave": "en az izin günü",
+    "hours": "orada en çok saat",
+    "date": "gidiş tarihi"
+  },
+  "trip": {
+    "route_nights": "{route} · {nights}",
+    "hours_there": "orada {hours}",
+    "timeline": "{leave} → {days} tatil",
+    "timeline_none": "İzinsiz → {days} tatil",
+    "outbound": "Gidiş",
+    "return": "Dönüş",
+    "nonstop": "aktarmasız",
+    "via": "{stops}: {airports}",
+    "book": "Google Flights",
+    "flights": "Uçuşlar",
+    "access": "Havalimanına ulaşım",
+    "transfer": "Varışta kara yolu transferi",
+    "estimate": "{amount} (tahmini)",
+    "access_line": "Havalimanına: {out} · eve dönüş: {back}",
+    "transfer_line": "Kara yolu transferi {from} → {to}: ~{km}, ~{time}, ~{cost} (arabayla, tahmini)",
+    "home_transfer": "Dönüş {to} yerine {from} havalimanına",
+    "alternative": "veya {price} · {leave}",
+    "alt_outbound": "gidiş",
+    "alt_return": "dönüş"
+  },
+  "day": {
+    "weekend": "{day} · {name}",
+    "holiday": "{day} · resmî tatil: {name}",
+    "dayoff": "{day} · kişisel tatil günü",
+    "leave": "{day} · izin günü: {reason}",
+    "free_out": "{day} · iş günü, izin gerekmez: uçuş iş çıkışı, saat {time}",
+    "free_back": "{day} · iş günü, izin gerekmez: işe başlamadan evde (iniş saati {time})"
+  },
+  "leave": {
+    "departure": "gidiş uçuşunun kalkış saati {departs}; iş çıkışından sonra ({work_end} + havalimanına {access} dk + {checkin} dk check-in) en erken {needed} olmalıydı",
+    "return": "dönüş uçuşunun iniş saati {lands}, eve varış {home} (havalimanından {access} dk), yani {arrive_before} sonrası",
+    "away": "seyahatte geçen iş günü"
+  },
+  "ui": {
+    "title": "bridgeday",
+    "tagline": "Hafta sonları ve resmî tatiller etrafında en ucuz kısa tatil.",
+    "quit": "Kapat",
+    "stopped": "bridgeday durduruldu. Bu sekmeyi kapatabilirsiniz.",
+    "loading": "Yükleniyor…",
+    "remove": "Kaldır",
+    "no_matches": "Eşleşen havalimanı veya ülke yok",
+    "remove_place": "{name} kaldır",
+    "new_search": "Yeni arama"
+  },
+  "form": {
+    "origins": "Kalkış havalimanları",
+    "origins_hint": "Şehir, havalimanı veya kod yazın",
+    "destinations": "Varış noktası",
+    "destinations_hint": "Ülkeler ve/veya havalimanları",
+    "start": "En erken gidiş",
+    "end": "En geç gidiş",
+    "leave": "En fazla izin günü",
+    "holiday_country": "Resmî tatiller",
+    "holiday_state": "Eyalet veya bölge",
+    "advanced": "Gelişmiş",
+    "home_radius_km": "Şu uzaklıktaki kalkış havalimanlarını da kullan (km)",
+    "min_hours": "Varış yerinde en az saat",
+    "work_end": "İşin bitiş saati",
+    "max_stops": "En fazla aktarma",
+    "dest_ground_km": "Başka bir havalimanından dönüş, en fazla (kara yolu km)",
+    "home_ground_km": "Başka bir kalkış havalimanına iniş, en fazla (kara yolu km)",
+    "sort": "Sonuç sıralaması",
+    "plan": "Arama planını göster",
+    "search": "Ara",
+    "edit": "Aramayı düzenle",
+    "holiday_country_default": "İlk kalkış havalimanının ülkesi",
+    "holiday_state_all": "Yalnızca ülke genelindeki tatiller",
+    "optional": "isteğe bağlı"
+  },
+  "plan": {
+    "title": "Arama planı",
+    "homes": "Kalkış havalimanları",
+    "destinations": "Varış noktaları",
+    "dates": "Gidiş tarihleri",
+    "dates_value": "{n} ({first} – {last})",
+    "returns": "Dönüş tarihleri",
+    "holidays": "Resmî tatiller",
+    "requests": "Google Flights istekleri",
+    "requests_value": "takvim için ≈{calendar}, ayrıntılı arama için en fazla {refine}, her doğrulama turunda en fazla {verify}; önbellekteki yanıtlar yeniden kullanılır"
+  },
+  "progress": {
+    "starting": "Başlıyor…",
+    "sweep": "Takvim taranıyor",
+    "refine": "En iyi havalimanları tek tek aranıyor",
+    "verify": "Uçuşlar kontrol ediliyor",
+    "counts": "{total} içinden {done} · {sent} istek gönderildi, {cached} önbellekten",
+    "cancel": "İptal",
+    "cancelling": "İptal ediliyor…",
+    "cancelled": "Arama iptal edildi.",
+    "failed": "Arama başarısız oldu: {error}",
+    "done": "{seconds} sn içinde {trips} bulundu.",
+    "title": "Uçuşlar aranıyor"
+  },
+  "recent": {
+    "title": "Son aramalar",
+    "empty": "Henüz arama yok.",
+    "rerun": "Yeniden ara",
+    "load": "Düzenle",
+    "summary": "{trips}, {price} fiyatından başlayan",
+    "none_found": "seyahat bulunamadı",
+    "forget": "Listeden kaldır"
+  },
+  "error": {
+    "required": "Zorunlu alan.",
+    "unknown_airport": "Bilinmeyen havalimanı: {code}.",
+    "unknown_place": "Bilinen bir ülke veya havalimanı değil: {code}.",
+    "unknown_country": "{code} için resmî tatil verisi yok.",
+    "unknown_state": "{country} için bilinmeyen bölge {state}. Geçerli olanlar: {valid}.",
+    "state_without_country": "Resmî tatil ülkesini de seçin.",
+    "date": "Tarihi 2027-01-31 biçiminde girin.",
+    "end_before_start": "Başlangıç tarihiyle aynı gün veya sonrası olmalı.",
+    "window_past": "Seyahat dönemi tamamen geçmişte.",
+    "number": "Bir sayı girin.",
+    "integer": "Tam sayı girin.",
+    "min": "En az {limit} olmalı.",
+    "max": "En fazla {limit} olmalı.",
+    "time": "Saati 17:00 biçiminde girin.",
+    "choice": "Seçeneklerden birini seçin.",
+    "invalid": "Geçerli bir değer değil.",
+    "other": "{message}",
+    "fix": "Lütfen işaretli alanları düzeltin.",
+    "window_long": "Dönem {days} günden uzun; lütfen daha küçük aramalara bölün."
+  },
+  "warning": {
+    "throttled": "Google istekleri art arda reddetti; bu yüzden arama erken durdu ve sonuçlar eksik. Birkaç dakika bekleyip yeniden arayın (tamamlanan istekler önbellekte).",
+    "calendar_failed": "{total} takvim sorgusundan {failed} tanesi başarısız oldu; bazı tarihler eksik olabilir.",
+    "country_retry": "{country} için ülke çapında arama sonuç vermedi; havalimanları tek tek yeniden arandı.",
+    "refine_failed": "{total} ayrıntılı aramadan {failed} tanesi başarısız oldu.",
+    "lookups_failed": "{total} uçuş sorgusundan {failed} tanesi başarısız oldu."
+  }
+}

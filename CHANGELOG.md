@@ -4,6 +4,39 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-12
+
+### Added
+
+- `bridgeday ui`: a search form in your browser, served from 127.0.0.1 on a
+  free port with a random per-session token (Ctrl-C or Quit stops it). Home
+  airports and destinations with autocomplete by code, city, airport or
+  country name in English, Turkish or German, accent- and case-insensitive;
+  holiday country and region pickers; an Advanced section. Validation uses the
+  same rules as the command line, with errors next to each field. A search
+  plan (airports, dates, request count) before searching, live progress with
+  cancel, the HTML report in the page, and recent searches that can be run
+  again from the cache. Standard library only; nothing is loaded from the
+  internet.
+- English, Turkish and German for the web UI and the HTML report: an EN | TR
+  | DE switch that changes the page at once and is remembered; localized
+  dates, prices, leave-day explanations and messages; localized city and
+  country names where known; holiday names from the `holidays` package in
+  that language when it has them (else English). `--lang en|tr|de` (or
+  `lang = ...` in TOML) picks the language a report opens in.
+- Readable airport names everywhere a code used to stand alone: "Milan –
+  Bergamo (BGY)", or "Milan (BGY)" with the full name on hover where space is
+  tight, from a curated list covering all airports used in the 31 supported
+  countries and the main airports of the rest of Europe and the
+  Mediterranean, with an OurAirports fallback. Countries are shown by name.
+  `--wide` uses the names too.
+
+### Changed
+
+- The HTML report contains one pane per language (about three times the
+  size, still a single offline file).
+- The terminal output stays in English; only `--wide` shows airport names.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added

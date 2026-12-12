@@ -1,0 +1,237 @@
+# Country names in English, German and Turkish, by ISO 3166-1 alpha-2 code,
+# for every country in the bundled airport data.
+
+[countries]
+AE = { en = "United Arab Emirates", de = "Vereinigte Arabische Emirate", tr = "Birleşik Arap Emirlikleri" }
+AF = { en = "Afghanistan", de = "Afghanistan", tr = "Afganistan" }
+AG = { en = "Antigua and Barbuda", de = "Antigua und Barbuda", tr = "Antigua ve Barbuda" }
+AI = { en = "Anguilla", de = "Anguilla", tr = "Anguilla" }
+AL = { en = "Albania", de = "Albanien", tr = "Arnavutluk" }
+AM = { en = "Armenia", de = "Armenien", tr = "Ermenistan" }
+AO = { en = "Angola", de = "Angola", tr = "Angola" }
+AR = { en = "Argentina", de = "Argentinien", tr = "Arjantin" }
+AS = { en = "American Samoa", de = "Amerikanisch-Samoa", tr = "Amerikan Samoası" }
+AT = { en = "Austria", de = "Österreich", tr = "Avusturya" }
+AU = { en = "Australia", de = "Australien", tr = "Avustralya" }
+AW = { en = "Aruba", de = "Aruba", tr = "Aruba" }
+AZ = { en = "Azerbaijan", de = "Aserbaidschan", tr = "Azerbaycan" }
+BA = { en = "Bosnia and Herzegovina", de = "Bosnien und Herzegowina", tr = "Bosna-Hersek" }
+BB = { en = "Barbados", de = "Barbados", tr = "Barbados" }
+BD = { en = "Bangladesh", de = "Bangladesch", tr = "Bangladeş" }
+BE = { en = "Belgium", de = "Belgien", tr = "Belçika" }
+BF = { en = "Burkina Faso", de = "Burkina Faso", tr = "Burkina Faso" }
+BG = { en = "Bulgaria", de = "Bulgarien", tr = "Bulgaristan" }
+BH = { en = "Bahrain", de = "Bahrain", tr = "Bahreyn" }
+BI = { en = "Burundi", de = "Burundi", tr = "Burundi" }
+BJ = { en = "Benin", de = "Benin", tr = "Benin" }
+BL = { en = "Saint Barthélemy", de = "Saint-Barthélemy", tr = "Saint Barthélemy" }
+BM = { en = "Bermuda", de = "Bermuda", tr = "Bermuda" }
+BN = { en = "Brunei", de = "Brunei", tr = "Brunei" }
+BO = { en = "Bolivia", de = "Bolivien", tr = "Bolivya" }
+BQ = { en = "Caribbean Netherlands", de = "Karibische Niederlande", tr = "Karayip Hollandası" }
+BR = { en = "Brazil", de = "Brasilien", tr = "Brezilya" }
+BS = { en = "Bahamas", de = "Bahamas", tr = "Bahamalar" }
+BT = { en = "Bhutan", de = "Bhutan", tr = "Butan" }
+BW = { en = "Botswana", de = "Botsuana", tr = "Botsvana" }
+BY = { en = "Belarus", de = "Belarus", tr = "Belarus" }
+BZ = { en = "Belize", de = "Belize", tr = "Belize" }
+CA = { en = "Canada", de = "Kanada", tr = "Kanada" }
+CC = { en = "Cocos (Keeling) Islands", de = "Kokosinseln", tr = "Cocos (Keeling) Adaları" }
+CD = { en = "DR Congo", de = "Demokratische Republik Kongo", tr = "Kongo Demokratik Cumhuriyeti" }
+CF = { en = "Central African Republic", de = "Zentralafrikanische Republik", tr = "Orta Afrika Cumhuriyeti" }
+CG = { en = "Republic of the Congo", de = "Republik Kongo", tr = "Kongo Cumhuriyeti" }
+CH = { en = "Switzerland", de = "Schweiz", tr = "İsviçre" }
+CI = { en = "Côte d'Ivoire", de = "Côte d'Ivoire", tr = "Fildişi Sahili" }
+CK = { en = "Cook Islands", de = "Cookinseln", tr = "Cook Adaları" }
+CL = { en = "Chile", de = "Chile", tr = "Şili" }
+CM = { en = "Cameroon", de = "Kamerun", tr = "Kamerun" }
+CN = { en = "China", de = "China", tr = "Çin" }
+CO = { en = "Colombia", de = "Kolumbien", tr = "Kolombiya" }
+CR = { en = "Costa Rica", de = "Costa Rica", tr = "Kosta Rika" }
+CU = { en = "Cuba", de = "Kuba", tr = "Küba" }
+CV = { en = "Cape Verde", de = "Kap Verde", tr = "Yeşil Burun Adaları" }
+CW = { en = "Curaçao", de = "Curaçao", tr = "Curaçao" }
+CX = { en = "Christmas Island", de = "Weihnachtsinsel", tr = "Christmas Adası" }
+CY = { en = "Cyprus", de = "Zypern", tr = "Kıbrıs" }
+CZ = { en = "Czechia", de = "Tschechien", tr = "Çekya" }
+DE = { en = "Germany", de = "Deutschland", tr = "Almanya" }
+DJ = { en = "Djibouti", de = "Dschibuti", tr = "Cibuti" }
+DK = { en = "Denmark", de = "Dänemark", tr = "Danimarka" }
+DM = { en = "Dominica", de = "Dominica", tr = "Dominika" }
+DO = { en = "Dominican Republic", de = "Dominikanische Republik", tr = "Dominik Cumhuriyeti" }
+DZ = { en = "Algeria", de = "Algerien", tr = "Cezayir" }
+EC = { en = "Ecuador", de = "Ecuador", tr = "Ekvador" }
+EE = { en = "Estonia", de = "Estland", tr = "Estonya" }
+EG = { en = "Egypt", de = "Ägypten", tr = "Mısır" }
+EH = { en = "Western Sahara", de = "Westsahara", tr = "Batı Sahra" }
+ER = { en = "Eritrea", de = "Eritrea", tr = "Eritre" }
+ES = { en = "Spain", de = "Spanien", tr = "İspanya" }
+ET = { en = "Ethiopia", de = "Äthiopien", tr = "Etiyopya" }
+FI = { en = "Finland", de = "Finnland", tr = "Finlandiya" }
+FJ = { en = "Fiji", de = "Fidschi", tr = "Fiji" }
+FK = { en = "Falkland Islands", de = "Falklandinseln", tr = "Falkland Adaları" }
+FM = { en = "Micronesia", de = "Mikronesien", tr = "Mikronezya" }
+FO = { en = "Faroe Islands", de = "Färöer", tr = "Faroe Adaları" }
+FR = { en = "France", de = "Frankreich", tr = "Fransa" }
+GA = { en = "Gabon", de = "Gabun", tr = "Gabon" }
+GB = { en = "United Kingdom", de = "Vereinigtes Königreich", tr = "Birleşik Krallık" }
+GD = { en = "Grenada", de = "Grenada", tr = "Grenada" }
+GE = { en = "Georgia", de = "Georgien", tr = "Gürcistan" }
+GF = { en = "French Guiana", de = "Französisch-Guayana", tr = "Fransız Guyanası" }
+GG = { en = "Guernsey", de = "Guernsey", tr = "Guernsey" }
+GH = { en = "Ghana", de = "Ghana", tr = "Gana" }
+GI = { en = "Gibraltar", de = "Gibraltar", tr = "Cebelitarık" }
+GL = { en = "Greenland", de = "Grönland", tr = "Grönland" }
+GM = { en = "Gambia", de = "Gambia", tr = "Gambiya" }
+GN = { en = "Guinea", de = "Guinea", tr = "Gine" }
+GP = { en = "Guadeloupe", de = "Guadeloupe", tr = "Guadeloupe" }
+GQ = { en = "Equatorial Guinea", de = "Äquatorialguinea", tr = "Ekvator Ginesi" }
+GR = { en = "Greece", de = "Griechenland", tr = "Yunanistan" }
+GT = { en = "Guatemala", de = "Guatemala", tr = "Guatemala" }
+GU = { en = "Guam", de = "Guam", tr = "Guam" }
+GW = { en = "Guinea-Bissau", de = "Guinea-Bissau", tr = "Gine-Bissau" }
+GY = { en = "Guyana", de = "Guyana", tr = "Guyana" }
+HK = { en = "Hong Kong", de = "Hongkong", tr = "Hong Kong" }
+HN = { en = "Honduras", de = "Honduras", tr = "Honduras" }
+HR = { en = "Croatia", de = "Kroatien", tr = "Hırvatistan" }
+HT = { en = "Haiti", de = "Haiti", tr = "Haiti" }
+HU = { en = "Hungary", de = "Ungarn", tr = "Macaristan" }
+ID = { en = "Indonesia", de = "Indonesien", tr = "Endonezya" }
+IE = { en = "Ireland", de = "Irland", tr = "İrlanda" }
+IL = { en = "Israel", de = "Israel", tr = "İsrail" }
+IM = { en = "Isle of Man", de = "Isle of Man", tr = "Man Adası" }
+IN = { en = "India", de = "Indien", tr = "Hindistan" }
+IQ = { en = "Iraq", de = "Irak", tr = "Irak" }
+IR = { en = "Iran", de = "Iran", tr = "İran" }
+IS = { en = "Iceland", de = "Island", tr = "İzlanda" }
+IT = { en = "Italy", de = "Italien", tr = "İtalya" }
+JE = { en = "Jersey", de = "Jersey", tr = "Jersey" }
+JM = { en = "Jamaica", de = "Jamaika", tr = "Jamaika" }
+JO = { en = "Jordan", de = "Jordanien", tr = "Ürdün" }
+JP = { en = "Japan", de = "Japan", tr = "Japonya" }
+KE = { en = "Kenya", de = "Kenia", tr = "Kenya" }
+KG = { en = "Kyrgyzstan", de = "Kirgisistan", tr = "Kırgızistan" }
+KH = { en = "Cambodia", de = "Kambodscha", tr = "Kamboçya" }
+KI = { en = "Kiribati", de = "Kiribati", tr = "Kiribati" }
+KM = { en = "Comoros", de = "Komoren", tr = "Komorlar" }
+KN = { en = "Saint Kitts and Nevis", de = "St. Kitts und Nevis", tr = "Saint Kitts ve Nevis" }
+KP = { en = "North Korea", de = "Nordkorea", tr = "Kuzey Kore" }
+KR = { en = "South Korea", de = "Südkorea", tr = "Güney Kore" }
+KW = { en = "Kuwait", de = "Kuwait", tr = "Kuveyt" }
+KY = { en = "Cayman Islands", de = "Kaimaninseln", tr = "Cayman Adaları" }
+KZ = { en = "Kazakhstan", de = "Kasachstan", tr = "Kazakistan" }
+LA = { en = "Laos", de = "Laos", tr = "Laos" }
+LB = { en = "Lebanon", de = "Libanon", tr = "Lübnan" }
+LC = { en = "Saint Lucia", de = "St. Lucia", tr = "Saint Lucia" }
+LK = { en = "Sri Lanka", de = "Sri Lanka", tr = "Sri Lanka" }
+LR = { en = "Liberia", de = "Liberia", tr = "Liberya" }
+LS = { en = "Lesotho", de = "Lesotho", tr = "Lesotho" }
+LT = { en = "Lithuania", de = "Litauen", tr = "Litvanya" }
+LU = { en = "Luxembourg", de = "Luxemburg", tr = "Lüksemburg" }
+LV = { en = "Latvia", de = "Lettland", tr = "Letonya" }
+LY = { en = "Libya", de = "Libyen", tr = "Libya" }
+MA = { en = "Morocco", de = "Marokko", tr = "Fas" }
+MD = { en = "Moldova", de = "Moldau", tr = "Moldova" }
+ME = { en = "Montenegro", de = "Montenegro", tr = "Karadağ" }
+MF = { en = "Saint Martin", de = "Saint-Martin", tr = "Saint Martin" }
+MG = { en = "Madagascar", de = "Madagaskar", tr = "Madagaskar" }
+MH = { en = "Marshall Islands", de = "Marshallinseln", tr = "Marshall Adaları" }
+MK = { en = "North Macedonia", de = "Nordmazedonien", tr = "Kuzey Makedonya" }
+ML = { en = "Mali", de = "Mali", tr = "Mali" }
+MM = { en = "Myanmar", de = "Myanmar", tr = "Myanmar" }
+MN = { en = "Mongolia", de = "Mongolei", tr = "Moğolistan" }
+MO = { en = "Macao", de = "Macau", tr = "Makao" }
+MP = { en = "Northern Mariana Islands", de = "Nördliche Marianen", tr = "Kuzey Mariana Adaları" }
+MQ = { en = "Martinique", de = "Martinique", tr = "Martinik" }
+MR = { en = "Mauritania", de = "Mauretanien", tr = "Moritanya" }
+MS = { en = "Montserrat", de = "Montserrat", tr = "Montserrat" }
+MT = { en = "Malta", de = "Malta", tr = "Malta" }
+MU = { en = "Mauritius", de = "Mauritius", tr = "Mauritius" }
+MV = { en = "Maldives", de = "Malediven", tr = "Maldivler" }
+MW = { en = "Malawi", de = "Malawi", tr = "Malavi" }
+MX = { en = "Mexico", de = "Mexiko", tr = "Meksika" }
+MY = { en = "Malaysia", de = "Malaysia", tr = "Malezya" }
+MZ = { en = "Mozambique", de = "Mosambik", tr = "Mozambik" }
+NA = { en = "Namibia", de = "Namibia", tr = "Namibya" }
+NC = { en = "New Caledonia", de = "Neukaledonien", tr = "Yeni Kaledonya" }
+NE = { en = "Niger", de = "Niger", tr = "Nijer" }
+NF = { en = "Norfolk Island", de = "Norfolkinsel", tr = "Norfolk Adası" }
+NG = { en = "Nigeria", de = "Nigeria", tr = "Nijerya" }
+NI = { en = "Nicaragua", de = "Nicaragua", tr = "Nikaragua" }
+NL = { en = "Netherlands", de = "Niederlande", tr = "Hollanda" }
+NO = { en = "Norway", de = "Norwegen", tr = "Norveç" }
+NP = { en = "Nepal", de = "Nepal", tr = "Nepal" }
+NR = { en = "Nauru", de = "Nauru", tr = "Nauru" }
+NU = { en = "Niue", de = "Niue", tr = "Niue" }
+NZ = { en = "New Zealand", de = "Neuseeland", tr = "Yeni Zelanda" }
+OM = { en = "Oman", de = "Oman", tr = "Umman" }
+PA = { en = "Panama", de = "Panama", tr = "Panama" }
+PE = { en = "Peru", de = "Peru", tr = "Peru" }
+PF = { en = "French Polynesia", de = "Französisch-Polynesien", tr = "Fransız Polinezyası" }
+PG = { en = "Papua New Guinea", de = "Papua-Neuguinea", tr = "Papua Yeni Gine" }
+PH = { en = "Philippines", de = "Philippinen", tr = "Filipinler" }
+PK = { en = "Pakistan", de = "Pakistan", tr = "Pakistan" }
+PL = { en = "Poland", de = "Polen", tr = "Polonya" }
+PM = { en = "Saint Pierre and Miquelon", de = "Saint-Pierre und Miquelon", tr = "Saint Pierre ve Miquelon" }
+PR = { en = "Puerto Rico", de = "Puerto Rico", tr = "Porto Riko" }
+PT = { en = "Portugal", de = "Portugal", tr = "Portekiz" }
+PW = { en = "Palau", de = "Palau", tr = "Palau" }
+PY = { en = "Paraguay", de = "Paraguay", tr = "Paraguay" }
+QA = { en = "Qatar", de = "Katar", tr = "Katar" }
+RE = { en = "Réunion", de = "Réunion", tr = "Réunion" }
+RO = { en = "Romania", de = "Rumänien", tr = "Romanya" }
+RS = { en = "Serbia", de = "Serbien", tr = "Sırbistan" }
+RU = { en = "Russia", de = "Russland", tr = "Rusya" }
+RW = { en = "Rwanda", de = "Ruanda", tr = "Ruanda" }
+SA = { en = "Saudi Arabia", de = "Saudi-Arabien", tr = "Suudi Arabistan" }
+SB = { en = "Solomon Islands", de = "Salomonen", tr = "Solomon Adaları" }
+SC = { en = "Seychelles", de = "Seychellen", tr = "Seyşeller" }
+SD = { en = "Sudan", de = "Sudan", tr = "Sudan" }
+SE = { en = "Sweden", de = "Schweden", tr = "İsveç" }
+SG = { en = "Singapore", de = "Singapur", tr = "Singapur" }
+SH = { en = "Saint Helena", de = "St. Helena", tr = "Saint Helena" }
+SI = { en = "Slovenia", de = "Slowenien", tr = "Slovenya" }
+SK = { en = "Slovakia", de = "Slowakei", tr = "Slovakya" }
+SL = { en = "Sierra Leone", de = "Sierra Leone", tr = "Sierra Leone" }
+SN = { en = "Senegal", de = "Senegal", tr = "Senegal" }
+SO = { en = "Somalia", de = "Somalia", tr = "Somali" }
+SR = { en = "Suriname", de = "Suriname", tr = "Surinam" }
+SS = { en = "South Sudan", de = "Südsudan", tr = "Güney Sudan" }
+ST = { en = "São Tomé and Príncipe", de = "São Tomé und Príncipe", tr = "São Tomé ve Príncipe" }
+SV = { en = "El Salvador", de = "El Salvador", tr = "El Salvador" }
+SX = { en = "Sint Maarten", de = "Sint Maarten", tr = "Sint Maarten" }
+SY = { en = "Syria", de = "Syrien", tr = "Suriye" }
+SZ = { en = "Eswatini", de = "Eswatini", tr = "Esvatini" }
+TC = { en = "Turks and Caicos Islands", de = "Turks- und Caicosinseln", tr = "Turks ve Caicos Adaları" }
+TD = { en = "Chad", de = "Tschad", tr = "Çad" }
+TG = { en = "Togo", de = "Togo", tr = "Togo" }
+TH = { en = "Thailand", de = "Thailand", tr = "Tayland" }
+TJ = { en = "Tajikistan", de = "Tadschikistan", tr = "Tacikistan" }
+TL = { en = "Timor-Leste", de = "Timor-Leste", tr = "Doğu Timor" }
+TM = { en = "Turkmenistan", de = "Turkmenistan", tr = "Türkmenistan" }
+TN = { en = "Tunisia", de = "Tunesien", tr = "Tunus" }
+TO = { en = "Tonga", de = "Tonga", tr = "Tonga" }
+TR = { en = "Türkiye", de = "Türkei", tr = "Türkiye" }
+TT = { en = "Trinidad and Tobago", de = "Trinidad und Tobago", tr = "Trinidad ve Tobago" }
+TV = { en = "Tuvalu", de = "Tuvalu", tr = "Tuvalu" }
+TW = { en = "Taiwan", de = "Taiwan", tr = "Tayvan" }
+TZ = { en = "Tanzania", de = "Tansania", tr = "Tanzanya" }
+UG = { en = "Uganda", de = "Uganda", tr = "Uganda" }
+UM = { en = "U.S. Outlying Islands", de = "Amerikanische Überseeinseln", tr = "ABD Küçük Dış Adaları" }
+US = { en = "United States", de = "Vereinigte Staaten", tr = "Amerika Birleşik Devletleri" }
+UY = { en = "Uruguay", de = "Uruguay", tr = "Uruguay" }
+UZ = { en = "Uzbekistan", de = "Usbekistan", tr = "Özbekistan" }
+VC = { en = "Saint Vincent and the Grenadines", de = "St. Vincent und die Grenadinen", tr = "Saint Vincent ve Grenadinler" }
+VE = { en = "Venezuela", de = "Venezuela", tr = "Venezuela" }
+VG = { en = "British Virgin Islands", de = "Britische Jungferninseln", tr = "Britanya Virjin Adaları" }
+VI = { en = "U.S. Virgin Islands", de = "Amerikanische Jungferninseln", tr = "ABD Virjin Adaları" }
+VN = { en = "Vietnam", de = "Vietnam", tr = "Vietnam" }
+VU = { en = "Vanuatu", de = "Vanuatu", tr = "Vanuatu" }
+WF = { en = "Wallis and Futuna", de = "Wallis und Futuna", tr = "Wallis ve Futuna" }
+WS = { en = "Samoa", de = "Samoa", tr = "Samoa" }
+XK = { en = "Kosovo", de = "Kosovo", tr = "Kosova" }
+YE = { en = "Yemen", de = "Jemen", tr = "Yemen" }
+YT = { en = "Mayotte", de = "Mayotte", tr = "Mayotte" }
+ZA = { en = "South Africa", de = "Südafrika", tr = "Güney Afrika" }
+ZM = { en = "Zambia", de = "Sambia", tr = "Zambiya" }
+ZW = { en = "Zimbabwe", de = "Simbabwe", tr = "Zimbabve" }

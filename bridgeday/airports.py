@@ -182,6 +182,9 @@ class AirportDB:
     def __len__(self) -> int:
         return len(self.by_iata)
 
+    def codes(self) -> list[str]:
+        return sorted(self.by_iata)
+
     def get(self, iata: str) -> Airport:
         try:
             return self.by_iata[iata.upper()]

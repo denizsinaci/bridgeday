@@ -111,7 +111,8 @@ def _make_provider(config, use_cache: bool):  # type: ignore[no-untyped-def]
         "Find the cheapest short getaway that makes the most of weekends and public holidays.\n\n"
         "Example:\n\n"
         "  bridgeday --from NUE --home-radius 200 --to ES --start 2027-01-01 --end 2027-03-31 "
-        "--leave 2 --country-holidays DE --state BY"
+        "--leave 2 --country-holidays DE --state BY\n\n"
+        "Prefer a form in your browser? Run [b]bridgeday ui[/]."
     ),
     epilog=(
         "Uses Google Flights through the unofficial fli library. Not affiliated with Google. "
@@ -315,6 +316,15 @@ def search(
         rich_help_panel=OUTPUT,
         show_default=False,
     ),
+    lang: str | None = typer.Option(
+        None,
+        "--lang",
+        metavar="en|tr|de",
+        help="Language the HTML report opens in (it can switch to the others). The terminal "
+        "output stays in English. [dim]\\[default: en][/]",
+        rich_help_panel=OUTPUT,
+        show_default=False,
+    ),
     wide: bool = typer.Option(
         False,
         "--wide",
@@ -405,7 +415,6 @@ def search(
     ),
 ) -> None:
     _setup_logging(verbose)
-
     if clear_cache or update_airports:
         _maintenance(clear_cache, update_airports)
         raise typer.Exit()
@@ -453,6 +462,7 @@ def search(
         "output_format": output_format,
         "wide": True if wide else None,
         "html": html,
+        "lang": lang,
         "sort": sort,
         "candidates": candidates,
         "workers": workers,
@@ -500,6 +510,7 @@ def search(
     else:
         render_table(out, result, config, db, rules, with_header=False)
     if config.html is not None:
+        from bridgeday.names import Names
         from bridgeday.output import to_payload
         from bridgeday.report import write_report
 
@@ -507,6 +518,8 @@ def search(
             to_payload(result, config, rules),
             Path(config.html).expanduser() if config.html else None,
             open_browser=not config.html,
+            lang=config.lang,
+            names=Names(db),
         )
         err.print(f"[dim]HTML report: {path}[/]")
     if not result.trips:
@@ -591,7 +604,51 @@ def _print_plan(config, plan, db, provider) -> None:  # type: ignore[no-untyped-
         out.print(f"[yellow]{note}[/]")
 
 
+ui_app = typer.Typer(
+    add_completion=False,
+    rich_markup_mode="rich",
+    context_settings={"help_option_names": ["-h", "--help"]},
+)
+
+
+@ui_app.command(
+    help=(
+        "Open bridgeday in your browser: a search form with live progress and the HTML report, "
+        "in English, Turkish or German.\n\n"
+        "Runs a small server on this computer only (127.0.0.1) that answers nobody but the "
+        "browser tab it opens. Press Ctrl-C here, or Quit in the page, to stop it."
+    )
+)
+def ui(
+    port: int = typer.Option(
+        0,
+        "--port",
+        help="Port to listen on. [dim]\\[default: any free port][/]",
+        show_default=False,
+    ),
+    no_browser: bool = typer.Option(
+        False, "--no-browser", help="Don't open the browser; just print the address."
+    ),
+    verbose: bool = typer.Option(False, "--verbose", "-v", help="Log details to stderr."),
+) -> None:
+    _setup_logging(verbose)
+    from bridgeday.ui import serve
+
+    try:
+        serve(
+            port=port,
+            open_browser=not no_browser,
+            echo=lambda text: err.print(text, markup=False, highlight=False),
+        )
+    except OSError as exc:
+        err.print(f"[bold red]Error:[/] could not start the web UI: {exc}")
+        raise typer.Exit(1) from None
+
+
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "ui":
+        ui_app(args=sys.argv[2:], prog_name="bridgeday ui")
+        return
     app()
 
 

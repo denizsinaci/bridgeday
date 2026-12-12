@@ -1,0 +1,1377 @@
+# Display names for airports: the city people search for and a short airport
+# name, shown as "City – Airport (CODE)", e.g. "Milan – Bergamo (BGY)".
+#
+# OurAirports' municipality is often not that city (BGY is "Orio al Serio",
+# GRO "Vilobí d'Onyar"), so these entries take precedence over it. city_de and
+# city_tr are the German and Turkish city names where they differ from English.
+# An airport without an entry falls back to OurAirports' data, cleaned up the
+# same way (bridgeday/names.py).
+#
+# The first block covers every airport with scheduled service in the 31
+# fast-search countries outside the US, the busiest airports elsewhere in
+# Europe and around the Mediterranean, and the large US airports. Each was
+# checked by hand. The second block, US regional airports, is OurAirports'
+# data after the automatic cleanup and was not checked one by one.
+
+[airports]
+AAC = { city = "El Arish" }
+AAE = { city = "Annaba", name = "Rabah Bitat" }
+AAL = { city = "Aalborg" }
+AAR = { city = "Aarhus" }
+ABA = { city = "Abakan" }
+ABQ = { city = "Albuquerque", name = "Sunport" }
+ABS = { city = "Abu Simbel" }
+ABZ = { city = "Aberdeen" }
+ACE = { city = "Lanzarote", name = "César Manrique" }
+ACH = { city = "St. Gallen", name = "Altenrhein" }
+ACI = { city = "Alderney" }
+ADB = { city = "Izmir", name = "Adnan Menderes", city_tr = "İzmir" }
+ADF = { city = "Adıyaman" }
+ADJ = { city = "Amman", name = "Marka" }
+AER = { city = "Sochi", city_de = "Sotschi", city_tr = "Soçi" }
+AES = { city = "Ålesund" }
+AEY = { city = "Akureyri" }
+AGA = { city = "Agadir", name = "Al Massira" }
+AGE = { city = "Wangerooge" }
+AGH = { city = "Ängelholm/Helsingborg" }
+AGP = { city = "Málaga", name = "Costa del Sol" }
+AHO = { city = "Alghero" }
+AHU = { city = "Al Hoceima", name = "Cherif Al Idrissi" }
+AJA = { city = "Ajaccio", name = "Napoléon Bonaparte" }
+AJI = { city = "Ağrı" }
+AJR = { city = "Arvidsjaur" }
+AKF = { city = "Kufra" }
+ALB = { city = "Albany" }
+ALC = { city = "Alicante", name = "Elche" }
+ALF = { city = "Alta" }
+ALG = { city = "Algiers", name = "Houari Boumediene", city_de = "Algier", city_tr = "Cezayir" }
+ALP = { city = "Aleppo", city_tr = "Halep" }
+AMM = { city = "Amman", name = "Queen Alia" }
+AMS = { city = "Amsterdam", name = "Schiphol" }
+ANC = { city = "Anchorage", name = "Ted Stevens" }
+ANR = { city = "Antwerp", name = "Deurne", city_de = "Antwerpen", city_tr = "Anvers" }
+ANX = { city = "Andøya" }
+AOE = { city = "Eskişehir", name = "Hasan Polatkan" }
+AOI = { city = "Ancona", name = "Marche" }
+AOK = { city = "Karpathos", city_tr = "Kerpe" }
+AQJ = { city = "Aqaba", city_de = "Akaba", city_tr = "Akabe" }
+ARN = { city = "Stockholm", name = "Arlanda", city_tr = "Stokholm" }
+ARW = { city = "Arad" }
+ASF = { city = "Astrakhan", name = "Narimanovo Boris M. Kustodiev" }
+ASR = { city = "Kayseri", name = "Erkilet" }
+ASW = { city = "Aswan", city_tr = "Asvan" }
+ATH = { city = "Athens", name = "Eleftherios Venizelos", city_de = "Athen", city_tr = "Atina" }
+ATL = { city = "Atlanta", name = "Hartsfield–Jackson" }
+ATZ = { city = "Asyut" }
+AUR = { city = "Aurillac" }
+AUS = { city = "Austin", name = "Bergstrom" }
+AVN = { city = "Avignon" }
+AXD = { city = "Alexandroupolis", name = "Democritus", city_tr = "Dedeağaç" }
+AYT = { city = "Antalya" }
+AZR = { city = "Adrar", name = "Touat-Cheikh Sidi Mohamed Belkebir" }
+BAL = { city = "Batman" }
+BAX = { city = "Barnaul", name = "Gherman Titov" }
+BAY = { city = "Baia Mare" }
+BBU = { city = "Bucharest", name = "Băneasa", city_de = "Bukarest", city_tr = "Bükreş" }
+BCM = { city = "Bacău" }
+BCN = { city = "Barcelona", name = "El Prat" }
+BDL = { city = "Hartford", name = "Bradley" }
+BDS = { city = "Brindisi" }
+BDU = { city = "Bardufoss" }
+BEB = { city = "Benbecula" }
+BEG = { city = "Belgrade", name = "Nikola Tesla", city_de = "Belgrad", city_tr = "Belgrad" }
+BEM = { city = "Beni Mellal" }
+BEN = { city = "Benghazi", name = "Benina", city_de = "Bengasi", city_tr = "Bingazi" }
+BER = { city = "Berlin", name = "Brandenburg" }
+BES = { city = "Brest" }
+BEY = { city = "Beirut", name = "Rafic Hariri", city_tr = "Beyrut" }
+BFS = { city = "Belfast", name = "International" }
+BGC = { city = "Bragança" }
+BGG = { city = "Bingöl" }
+BGO = { city = "Bergen" }
+BGY = { city = "Milan", name = "Bergamo", city_de = "Mailand", city_tr = "Milano" }
+BHD = { city = "Belfast", name = "George Best City" }
+BHM = { city = "Birmingham", name = "Shuttlesworth" }
+BHX = { city = "Birmingham" }
+BIA = { city = "Bastia", name = "Poretta" }
+BIO = { city = "Bilbao" }
+BIQ = { city = "Biarritz" }
+BJA = { city = "Béjaïa", name = "Soummam–Abane Ramdane" }
+BJF = { city = "Båtsfjord" }
+BJV = { city = "Bodrum", name = "Milas" }
+BJZ = { city = "Badajoz" }
+BLE = { city = "Borlänge" }
+BLJ = { city = "Batna", name = "Mostefa Ben Boulaid" }
+BLL = { city = "Billund" }
+BLQ = { city = "Bologna", name = "Guglielmo Marconi", city_tr = "Bolonya" }
+BMA = { city = "Stockholm", name = "Bromma", city_tr = "Stokholm" }
+BMK = { city = "Borkum" }
+BMR = { city = "Baltrum" }
+BMW = { city = "Bordj Badji Mokhtar" }
+BNA = { city = "Nashville" }
+BNN = { city = "Brønnøysund" }
+BNX = { city = "Banja Luka" }
+BOD = { city = "Bordeaux", name = "Mérignac" }
+BOH = { city = "Bournemouth" }
+BOI = { city = "Boise", name = "Air Terminal/Gowen Field" }
+BOJ = { city = "Burgas", city_tr = "Burgaz" }
+BOO = { city = "Bodø" }
+BOS = { city = "Boston", name = "Logan" }
+BQT = { city = "Brest" }
+BRE = { city = "Bremen" }
+BRI = { city = "Bari", name = "Karol Wojtyła" }
+BRN = { city = "Bern" }
+BRQ = { city = "Brno", name = "Tuřany" }
+BRR = { city = "Barra" }
+BRS = { city = "Bristol" }
+BRU = { city = "Brussels", name = "Zaventem", city_de = "Brüssel", city_tr = "Brüksel" }
+BSK = { city = "Biskra", name = "Mohamed Khider" }
+BSL = { city = "Basel/Mulhouse", name = "EuroAirport", city_de = "Basel/Mülhausen" }
+BTS = { city = "Bratislava", name = "M. R. Štefánik" }
+BUD = { city = "Budapest", name = "Ferenc Liszt", city_tr = "Budapeşte" }
+BUF = { city = "Buffalo", name = "Niagara" }
+BUR = { city = "Burbank", name = "Hollywood Burbank/Bob Hope" }
+BUS = { city = "Batumi", city_tr = "Batum" }
+BVA = { city = "Paris", name = "Beauvais" }
+BVE = { city = "Brive" }
+BVG = { city = "Berlevåg" }
+BWI = { city = "Baltimore" }
+BWK = { city = "Brač", name = "Bol" }
+BZG = { city = "Bydgoszcz" }
+BZI = { city = "Balıkesir" }
+BZO = { city = "Bolzano", city_de = "Bozen" }
+BZR = { city = "Béziers" }
+CAG = { city = "Cagliari" }
+CAI = { city = "Cairo", city_de = "Kairo", city_tr = "Kahire" }
+CAL = { city = "Campbeltown" }
+CAT = { city = "Cascais" }
+CBH = { city = "Béchar", name = "Boudghene Ben Ali Lotfi" }
+CCE = { city = "Cairo", name = "Capital", city_de = "Kairo", city_tr = "Kahire" }
+CCF = { city = "Carcassonne" }
+CDG = { city = "Paris", name = "Charles de Gaulle" }
+CDT = { city = "Castellón", name = "Costa Azahar" }
+CEK = { city = "Chelyabinsk", name = "Kurchatov" }
+CFE = { city = "Clermont-Ferrand" }
+CFK = { city = "Chlef", name = "Aboubakr Belkaid" }
+CFN = { city = "Donegal" }
+CFR = { city = "Caen" }
+CFU = { city = "Corfu", name = "Ioannis Kapodistrias", city_de = "Korfu", city_tr = "Korfu" }
+CGN = { city = "Cologne/Bonn", name = "Konrad Adenauer", city_de = "Köln/Bonn", city_tr = "Köln/Bonn" }
+CHQ = { city = "Chania", name = "Ioannis Daskalogiannis", city_tr = "Hanya" }
+CHS = { city = "Charleston" }
+CIA = { city = "Rome", name = "Ciampino", city_de = "Rom", city_tr = "Roma" }
+CIY = { city = "Comiso" }
+CKZ = { city = "Çanakkale" }
+CLE = { city = "Cleveland", name = "Hopkins" }
+CLJ = { city = "Cluj-Napoca", name = "Avram Iancu" }
+CLT = { city = "Charlotte", name = "Douglas" }
+CLY = { city = "Calvi" }
+CMF = { city = "Chambéry" }
+CMH = { city = "Columbus", name = "John Glenn" }
+CMN = { city = "Casablanca", name = "Mohammed V", city_tr = "Kazablanka" }
+CND = { city = "Constanța", name = "Mihail Kogălniceanu", city_tr = "Köstence" }
+COL = { city = "Coll" }
+COS = { city = "Colorado Springs" }
+COV = { city = "Adana/Mersin", name = "Çukurova" }
+CPH = { city = "Copenhagen", name = "Kastrup", city_de = "Kopenhagen", city_tr = "Kopenhag" }
+CRA = { city = "Craiova" }
+CRL = { city = "Brussels", name = "Charleroi", city_de = "Brüssel", city_tr = "Brüksel" }
+CRV = { city = "Crotone" }
+CSA = { city = "Colonsay" }
+CTA = { city = "Catania" }
+CUF = { city = "Cuneo" }
+CVG = { city = "Cincinnati" }
+CVU = { city = "Corvo" }
+CWL = { city = "Cardiff" }
+CZL = { city = "Constantine", city_tr = "Kosantine" }
+DAL = { city = "Dallas", name = "Love Field" }
+DAM = { city = "Damascus", city_de = "Damaskus", city_tr = "Şam" }
+DBB = { city = "El Alamein" }
+DBV = { city = "Dubrovnik" }
+DCA = { city = "Washington", name = "Reagan National" }
+DCM = { city = "Castres" }
+DEB = { city = "Debrecen" }
+DEN = { city = "Denver" }
+DFW = { city = "Dallas/Fort Worth" }
+DIY = { city = "Diyarbakır" }
+DJE = { city = "Djerba", city_tr = "Cerbe" }
+DJG = { city = "Djanet" }
+DJT = { city = "West Palm Beach", name = "President Donald J. Trump" }
+DLE = { city = "Dole" }
+DLM = { city = "Dalaman" }
+DME = { city = "Moscow", name = "Domodedovo", city_de = "Moskau", city_tr = "Moskova" }
+DND = { city = "Dundee" }
+DNZ = { city = "Denizli", name = "Çardak" }
+DOL = { city = "Deauville" }
+DRS = { city = "Dresden" }
+DSM = { city = "Des Moines" }
+DTM = { city = "Dortmund" }
+DTW = { city = "Detroit" }
+DUB = { city = "Dublin" }
+DUS = { city = "Düsseldorf" }
+EAS = { city = "San Sebastián" }
+EBA = { city = "Elba", name = "Marina di Campo" }
+EBJ = { city = "Esbjerg" }
+ECN = { city = "Nicosia", name = "Ercan", city_de = "Nikosia", city_tr = "Lefkoşa" }
+EDI = { city = "Edinburgh", city_tr = "Edinburg" }
+EDO = { city = "Edremit", name = "Koca Seyit" }
+EFL = { city = "Kefalonia", city_de = "Kefalonia", city_tr = "Kefalonya" }
+EGC = { city = "Bergerac" }
+EGS = { city = "Egilsstaðir" }
+EIN = { city = "Eindhoven" }
+ELG = { city = "El Menia" }
+ELP = { city = "El Paso" }
+ELU = { city = "El Oued", name = "Guemar" }
+EMA = { city = "East Midlands" }
+EME = { city = "Emden" }
+ENF = { city = "Enontekiö" }
+EOI = { city = "Eday" }
+EPU = { city = "Pärnu" }
+ERC = { city = "Erzincan" }
+ERF = { city = "Erfurt/Weimar" }
+ERH = { city = "Errachidia", name = "Moulay Ali Cherif" }
+ERZ = { city = "Erzurum" }
+ESB = { city = "Ankara", name = "Esenboğa" }
+ESU = { city = "Essaouira", name = "Mogador" }
+ETM = { city = "Eilat", name = "Ramon" }
+ETZ = { city = "Metz/Nancy" }
+EVE = { city = "Harstad/Narvik", name = "Evenes" }
+EVG = { city = "Sveg" }
+EVN = { city = "Yerevan", name = "Zvartnots", city_de = "Eriwan", city_tr = "Erivan" }
+EWR = { city = "New York", name = "Newark" }
+EXT = { city = "Exeter" }
+EZS = { city = "Elazığ" }
+FAE = { city = "Faroe Islands", name = "Vágar", city_de = "Färöer", city_tr = "Faroe Adaları" }
+FAO = { city = "Faro" }
+FAT = { city = "Fresno", name = "Yosemite" }
+FCN = { city = "Cuxhaven", name = "Nordholz" }
+FCO = { city = "Rome", name = "Fiumicino", city_de = "Rom", city_tr = "Roma" }
+FDE = { city = "Førde" }
+FDH = { city = "Friedrichshafen", name = "Bodensee" }
+FEZ = { city = "Fes", name = "Saïss", city_tr = "Fas" }
+FIE = { city = "Fair Isle" }
+FKB = { city = "Karlsruhe/Baden-Baden" }
+FLL = { city = "Fort Lauderdale", name = "Hollywood" }
+FLR = { city = "Florence", name = "Peretola", city_de = "Florenz", city_tr = "Floransa" }
+FLW = { city = "Flores" }
+FMM = { city = "Memmingen", name = "Allgäu" }
+FMO = { city = "Münster/Osnabrück" }
+FNC = { city = "Funchal", name = "Madeira" }
+FNI = { city = "Nîmes" }
+FOA = { city = "Foula" }
+FOG = { city = "Foggia" }
+FRA = { city = "Frankfurt" }
+FRL = { city = "Forlì" }
+FRO = { city = "Florø" }
+FSC = { city = "Figari" }
+FUE = { city = "Fuerteventura" }
+GBB = { city = "Gabala" }
+GCI = { city = "Guernsey" }
+GDN = { city = "Gdańsk", name = "Lech Wałęsa", city_de = "Danzig" }
+GEG = { city = "Spokane" }
+GEV = { city = "Gällivare" }
+GHA = { city = "Ghardaïa" }
+GHV = { city = "Brașov" }
+GIB = { city = "Gibraltar", city_tr = "Cebelitarık" }
+GJL = { city = "Jijel" }
+GLA = { city = "Glasgow" }
+GME = { city = "Gomel" }
+GMZ = { city = "La Gomera" }
+GNB = { city = "Grenoble" }
+GNJ = { city = "Ganja", city_tr = "Gence" }
+GNY = { city = "Şanlıurfa", name = "GAP" }
+GOA = { city = "Genoa", name = "Cristoforo Colombo", city_de = "Genua", city_tr = "Cenova" }
+GOJ = { city = "Nizhny Novgorod", name = "Strigino" }
+GOT = { city = "Gothenburg", name = "Landvetter", city_de = "Göteborg", city_tr = "Göteborg" }
+GPA = { city = "Patras", name = "Araxos" }
+GRO = { city = "Barcelona", name = "Girona" }
+GRQ = { city = "Groningen" }
+GRR = { city = "Grand Rapids", name = "Gerald R. Ford" }
+GRV = { city = "Grozny", name = "Akhmat Kadyrov" }
+GRW = { city = "Graciosa" }
+GRX = { city = "Granada", name = "F. G. Lorca" }
+GRY = { city = "Grímsey" }
+GRZ = { city = "Graz" }
+GSO = { city = "Greensboro", name = "Piedmont Triad" }
+GSV = { city = "Saratov", name = "Gagarin" }
+GVA = { city = "Geneva", city_de = "Genf", city_tr = "Cenevre" }
+GWT = { city = "Sylt", name = "Westerland" }
+GYD = { city = "Baku", name = "Heydar Aliyev", city_de = "Baku", city_tr = "Bakü" }
+GZP = { city = "Alanya", name = "Gazipaşa" }
+GZT = { city = "Gaziantep" }
+HAA = { city = "Hasvik" }
+HAD = { city = "Halmstad" }
+HAJ = { city = "Hanover", city_de = "Hannover", city_tr = "Hannover" }
+HAM = { city = "Hamburg", name = "Helmut Schmidt" }
+HAU = { city = "Haugesund" }
+HBE = { city = "Alexandria", name = "Borg El Arab", city_tr = "İskenderiye" }
+HDF = { city = "Heringsdorf", name = "Usedom" }
+HEI = { city = "Heide/Büsum" }
+HEL = { city = "Helsinki", name = "Vantaa" }
+HER = { city = "Heraklion", name = "Nikos Kazantzakis" }
+HFA = { city = "Haifa", city_tr = "Hayfa" }
+HFN = { city = "Höfn" }
+HFS = { city = "Hagfors" }
+HFT = { city = "Hammerfest" }
+HGL = { city = "Heligoland", name = "Düne", city_de = "Helgoland", city_tr = "Helgoland" }
+HHN = { city = "Frankfurt", name = "Hahn" }
+HMB = { city = "Sohag" }
+HME = { city = "Hassi Messaoud", name = "Oued Irara Krim Belkacem" }
+HMV = { city = "Hemavan" }
+HNL = { city = "Honolulu" }
+HOR = { city = "Horta" }
+HOU = { city = "Houston", name = "Hobby" }
+HOV = { city = "Ørsta/Volda" }
+HRG = { city = "Hurghada", city_tr = "Hurgada" }
+HTA = { city = "Chita", name = "Kadala" }
+HTY = { city = "Hatay" }
+HUY = { city = "Humberside" }
+HVG = { city = "Honningsvåg" }
+IAD = { city = "Washington", name = "Dulles" }
+IAH = { city = "Houston", name = "George Bush" }
+IAM = { city = "In Aménas", name = "Zarzaitine" }
+IAR = { city = "Yaroslavl" }
+IAS = { city = "Iași", city_tr = "Yaş" }
+IBZ = { city = "Ibiza" }
+IEG = { city = "Zielona Góra" }
+IFJ = { city = "Ísafjörður" }
+IGD = { city = "Iğdır" }
+IIA = { city = "Inishmaan" }
+IKT = { city = "Irkutsk" }
+ILD = { city = "Lleida", name = "Alguaire" }
+ILY = { city = "Islay" }
+IND = { city = "Indianapolis" }
+INI = { city = "Niš", name = "Constantine the Great", city_tr = "Niş" }
+INN = { city = "Innsbruck" }
+INQ = { city = "Inisheer" }
+INV = { city = "Inverness" }
+INZ = { city = "In Salah" }
+IOA = { city = "Ioannina", city_tr = "Yanya" }
+IOM = { city = "Isle of Man", city_tr = "Man Adası" }
+IOR = { city = "Inishmore" }
+ISC = { city = "Isles of Scilly", name = "St. Mary's" }
+ISE = { city = "Isparta", name = "Süleyman Demirel" }
+IST = { city = "Istanbul", city_tr = "İstanbul" }
+IVL = { city = "Ivalo" }
+JAX = { city = "Jacksonville" }
+JCL = { city = "České Budějovice" }
+JER = { city = "Jersey" }
+JFK = { city = "New York", name = "John F. Kennedy" }
+JIK = { city = "Ikaria", city_tr = "İkarya" }
+JKG = { city = "Jönköping" }
+JKH = { city = "Chios", city_tr = "Sakız" }
+JKL = { city = "Kalymnos" }
+JMK = { city = "Mykonos", city_tr = "Mikonos" }
+JNX = { city = "Naxos" }
+JOE = { city = "Joensuu" }
+JSH = { city = "Sitia" }
+JSI = { city = "Skiathos" }
+JSY = { city = "Syros" }
+JTR = { city = "Santorini" }
+JTY = { city = "Astypalaia" }
+JUI = { city = "Juist" }
+JYV = { city = "Jyväskylä" }
+KAC = { city = "Qamishli" }
+KAJ = { city = "Kajaani" }
+KAO = { city = "Kuusamo" }
+KCM = { city = "Kahramanmaraş" }
+KDL = { city = "Kärdla" }
+KEF = { city = "Reykjavík", name = "Keflavík" }
+KEJ = { city = "Kemerovo", name = "Alexei Leonov" }
+KEM = { city = "Kemi/Tornio" }
+KFS = { city = "Kastamonu" }
+KGD = { city = "Kaliningrad", name = "Khrabrovo" }
+KGS = { city = "Kos", city_tr = "İstanköy" }
+KIR = { city = "Kerry" }
+KIT = { city = "Kythira" }
+KJA = { city = "Krasnoyarsk" }
+KKN = { city = "Kirkenes" }
+KLR = { city = "Kalmar" }
+KLU = { city = "Klagenfurt" }
+KLV = { city = "Karlovy Vary", city_de = "Karlsbad" }
+KLX = { city = "Kalamata" }
+KOA = { city = "Kona" }
+KOI = { city = "Kirkwall" }
+KOK = { city = "Kokkola/Pietarsaari" }
+KRF = { city = "Kramfors" }
+KRK = { city = "Kraków", name = "John Paul II", city_de = "Krakau", city_tr = "Krakov" }
+KRN = { city = "Kiruna" }
+KRP = { city = "Karup" }
+KRR = { city = "Krasnodar", name = "Pashkovsky" }
+KRS = { city = "Kristiansand" }
+KSC = { city = "Košice" }
+KSD = { city = "Karlstad" }
+KSF = { city = "Kassel", name = "Calden" }
+KSJ = { city = "Kasos" }
+KSO = { city = "Kastoria" }
+KSU = { city = "Kristiansund" }
+KSY = { city = "Kars" }
+KTT = { city = "Kittilä" }
+KTW = { city = "Katowice" }
+KUF = { city = "Samara", name = "Kurumoch" }
+KUN = { city = "Kaunas" }
+KUO = { city = "Kuopio" }
+KUT = { city = "Kutaisi" }
+KVA = { city = "Kavala", name = "Alexander the Great" }
+KVO = { city = "Kraljevo", name = "Morava" }
+KYA = { city = "Konya" }
+KZI = { city = "Kozani" }
+KZN = { city = "Kazan" }
+KZR = { city = "Kütahya", name = "Zafer" }
+KZS = { city = "Kastellorizo", city_tr = "Meis" }
+LAQ = { city = "Al Bayda", name = "Al Abraq" }
+LAS = { city = "Las Vegas", name = "Harry Reid" }
+LAX = { city = "Los Angeles" }
+LBA = { city = "Leeds/Bradford" }
+LBC = { city = "Lübeck", name = "Blankensee" }
+LCA = { city = "Larnaca", city_tr = "Larnaka" }
+LCG = { city = "A Coruña" }
+LCJ = { city = "Łódź" }
+LCY = { city = "London", name = "City", city_tr = "Londra" }
+LDE = { city = "Tarbes/Lourdes" }
+LDY = { city = "Derry" }
+LED = { city = "Saint Petersburg", name = "Pulkovo", city_de = "Sankt Petersburg", city_tr = "St. Petersburg" }
+LEI = { city = "Almería" }
+LEJ = { city = "Leipzig/Halle" }
+LEN = { city = "León" }
+LEQ = { city = "Land's End" }
+LEU = { city = "La Seu d'Urgell", name = "Andorra–La Seu" }
+LGA = { city = "New York", name = "LaGuardia" }
+LGB = { city = "Long Beach" }
+LGG = { city = "Liège", city_de = "Lüttich" }
+LGW = { city = "London", name = "Gatwick", city_tr = "Londra" }
+LHL = { city = "Lachin" }
+LHR = { city = "London", name = "Heathrow", city_tr = "Londra" }
+LIG = { city = "Limoges" }
+LIH = { city = "Kauai", name = "Lihue" }
+LIL = { city = "Lille" }
+LIN = { city = "Milan", name = "Linate", city_de = "Mailand", city_tr = "Milano" }
+LIS = { city = "Lisbon", name = "Humberto Delgado", city_de = "Lissabon", city_tr = "Lizbon" }
+LJU = { city = "Ljubljana", name = "Jože Pučnik" }
+LKL = { city = "Lakselv" }
+LKN = { city = "Leknes" }
+LLA = { city = "Luleå" }
+LMP = { city = "Lampedusa" }
+LNZ = { city = "Linz" }
+LOO = { city = "Laghouat", name = "Molay Ahmed Medeghri" }
+LPA = { city = "Gran Canaria" }
+LPI = { city = "Linköping" }
+LPL = { city = "Liverpool", name = "John Lennon" }
+LPP = { city = "Lappeenranta" }
+LPY = { city = "Le Puy" }
+LRH = { city = "La Rochelle" }
+LRS = { city = "Leros" }
+LSI = { city = "Shetland", name = "Sumburgh" }
+LTD = { city = "Ghadames" }
+LTN = { city = "London", name = "Luton", city_tr = "Londra" }
+LTT = { city = "Saint-Tropez", name = "La Môle" }
+LUG = { city = "Lugano" }
+LUX = { city = "Luxembourg", name = "Findel", city_de = "Luxemburg", city_tr = "Lüksemburg" }
+LUZ = { city = "Lublin" }
+LWK = { city = "Lerwick", name = "Tingwall" }
+LWN = { city = "Gyumri", name = "Shirak" }
+LXR = { city = "Luxor", city_tr = "Luksor" }
+LXS = { city = "Lemnos", city_tr = "Limni" }
+LYC = { city = "Lycksele" }
+LYR = { city = "Longyearbyen", name = "Svalbard" }
+LYS = { city = "Lyon", name = "Saint-Exupéry" }
+MAD = { city = "Madrid", name = "Barajas" }
+MAH = { city = "Menorca", city_tr = "Minorka" }
+MAN = { city = "Manchester" }
+MBX = { city = "Maribor" }
+MCI = { city = "Kansas City" }
+MCO = { city = "Orlando" }
+MCX = { city = "Makhachkala", name = "Uytash" }
+MDW = { city = "Chicago", name = "Midway" }
+MEH = { city = "Mehamn" }
+MEM = { city = "Memphis", name = "Frederick W. Smith" }
+MHG = { city = "Mannheim", name = "City" }
+MHQ = { city = "Mariehamn" }
+MIA = { city = "Miami" }
+MIR = { city = "Monastir", name = "Habib Bourguiba" }
+MJF = { city = "Mosjøen" }
+MJI = { city = "Tripoli", name = "Mitiga", city_de = "Tripolis", city_tr = "Trablus" }
+MJT = { city = "Lesbos", name = "Mytilene", city_tr = "Midilli" }
+MKE = { city = "Milwaukee", name = "General Mitchell" }
+MLA = { city = "Malta" }
+MLN = { city = "Melilla" }
+MLO = { city = "Milos" }
+MLX = { city = "Malatya" }
+MME = { city = "Teesside" }
+MMK = { city = "Murmansk", name = "Emperor Nicholas II" }
+MMX = { city = "Malmö", name = "Sturup" }
+MOL = { city = "Molde" }
+MPL = { city = "Montpellier" }
+MQF = { city = "Magnitogorsk" }
+MQM = { city = "Mardin" }
+MQN = { city = "Mo i Rana" }
+MRS = { city = "Marseille", name = "Provence", city_tr = "Marsilya" }
+MRV = { city = "Mineralnye Vody" }
+MSP = { city = "Minneapolis/St. Paul" }
+MSQ = { city = "Minsk" }
+MSR = { city = "Muş" }
+MST = { city = "Maastricht", name = "Aachen" }
+MSY = { city = "New Orleans", name = "Louis Armstrong" }
+MUC = { city = "Munich", name = "Franz Josef Strauss", city_de = "München", city_tr = "Münih" }
+MUH = { city = "Marsa Matruh" }
+MVQ = { city = "Mogilev" }
+MXP = { city = "Milan", name = "Malpensa", city_de = "Mailand", city_tr = "Milano" }
+MXX = { city = "Mora" }
+MYR = { city = "Myrtle Beach" }
+MZH = { city = "Amasya", name = "Merzifon" }
+MZW = { city = "Mecheria" }
+NAJ = { city = "Nakhchivan", city_tr = "Nahçıvan" }
+NAP = { city = "Naples", name = "Capodichino", city_de = "Neapel", city_tr = "Napoli" }
+NAV = { city = "Nevşehir", name = "Kapadokya" }
+NBE = { city = "Enfidha", name = "Hammamet" }
+NCE = { city = "Nice", name = "Côte d'Azur", city_de = "Nizza" }
+NCL = { city = "Newcastle" }
+NCY = { city = "Annecy" }
+NDR = { city = "Nador" }
+NDY = { city = "Sanday" }
+NJC = { city = "Nizhnevartovsk" }
+NKT = { city = "Şırnak" }
+NNR = { city = "Connemara" }
+NOC = { city = "Knock", name = "Ireland West" }
+NOD = { city = "Norden", name = "Norddeich" }
+NOP = { city = "Sinop" }
+NQY = { city = "Newquay", name = "Cornwall" }
+NRD = { city = "Norderney" }
+NRK = { city = "Norrköping" }
+NRL = { city = "North Ronaldsay" }
+NRN = { city = "Weeze", name = "Niederrhein" }
+NSK = { city = "Norilsk", name = "Alykel" }
+NTE = { city = "Nantes" }
+NUE = { city = "Nuremberg", name = "Albrecht Dürer", city_de = "Nürnberg", city_tr = "Nürnberg" }
+NWI = { city = "Norwich" }
+NYO = { city = "Stockholm", name = "Skavsta", city_tr = "Stokholm" }
+OAK = { city = "Oakland", name = "San Francisco Bay" }
+OBN = { city = "Oban" }
+ODB = { city = "Córdoba" }
+ODE = { city = "Odense", name = "Hans Christian Andersen" }
+OER = { city = "Örnsköldsvik" }
+OGG = { city = "Maui", name = "Kahului" }
+OGU = { city = "Ordu/Giresun" }
+OGX = { city = "Ouargla", name = "Ain Beida" }
+OHD = { city = "Ohrid", name = "St. Paul the Apostle", city_tr = "Ohri" }
+OKC = { city = "Oklahoma City", name = "OKC Will Rogers World" }
+OLA = { city = "Ørland" }
+OLB = { city = "Olbia", name = "Costa Smeralda" }
+OMA = { city = "Omaha", name = "Eppley" }
+OMO = { city = "Mostar" }
+OMR = { city = "Oradea" }
+OMS = { city = "Omsk", name = "Central" }
+ONQ = { city = "Zonguldak" }
+ONT = { city = "Ontario" }
+OPO = { city = "Porto", name = "Francisco Sá Carneiro" }
+ORB = { city = "Örebro" }
+ORD = { city = "Chicago", name = "O'Hare" }
+ORF = { city = "Norfolk" }
+ORK = { city = "Cork" }
+ORN = { city = "Oran", name = "Ahmed Ben Bella", city_tr = "Vahran" }
+ORY = { city = "Paris", name = "Orly" }
+OSD = { city = "Östersund" }
+OSI = { city = "Osijek" }
+OSL = { city = "Oslo", name = "Gardermoen" }
+OSR = { city = "Ostrava", name = "Leoš Janáček" }
+OST = { city = "Ostend", city_de = "Ostende" }
+OSY = { city = "Namsos" }
+OTP = { city = "Bucharest", name = "Henri Coandă", city_de = "Bukarest", city_tr = "Bükreş" }
+OUD = { city = "Oujda" }
+OUI = { city = "Ouessant" }
+OUL = { city = "Oulu" }
+OVB = { city = "Novosibirsk", name = "Tolmachevo" }
+OVD = { city = "Asturias" }
+OZG = { city = "Zagora" }
+OZZ = { city = "Ouarzazate" }
+PAD = { city = "Paderborn/Lippstadt" }
+PAS = { city = "Paros" }
+PDL = { city = "Ponta Delgada", name = "João Paulo II" }
+PDV = { city = "Plovdiv", city_tr = "Filibe" }
+PDX = { city = "Portland" }
+PED = { city = "Pardubice" }
+PEE = { city = "Perm" }
+PEG = { city = "Perugia" }
+PEV = { city = "Pécs", name = "Pogány" }
+PFO = { city = "Paphos", city_tr = "Baf" }
+PGF = { city = "Perpignan" }
+PHL = { city = "Philadelphia" }
+PHX = { city = "Phoenix", name = "Sky Harbor" }
+PIE = { city = "St. Petersburg/Clearwater" }
+PIK = { city = "Glasgow", name = "Prestwick" }
+PIS = { city = "Poitiers" }
+PIT = { city = "Pittsburgh" }
+PIX = { city = "Pico" }
+PJA = { city = "Pajala" }
+PKC = { city = "Petropavlovsk-Kamchatsky", name = "Yelizovo" }
+PLQ = { city = "Palanga" }
+PMF = { city = "Parma" }
+PMI = { city = "Palma de Mallorca" }
+PMO = { city = "Palermo", name = "Falcone–Borsellino" }
+PNA = { city = "Pamplona" }
+PNL = { city = "Pantelleria" }
+PNS = { city = "Pensacola" }
+POR = { city = "Pori" }
+POZ = { city = "Poznań", name = "Ławica", city_de = "Posen" }
+PPW = { city = "Papa Westray" }
+PRG = { city = "Prague", name = "Václav Havel", city_de = "Prag", city_tr = "Prag" }
+PRM = { city = "Portimão" }
+PRN = { city = "Pristina", name = "Adem Jashari", city_tr = "Priştine" }
+PSA = { city = "Pisa", name = "Galileo Galilei" }
+PSD = { city = "Port Said" }
+PSP = { city = "Palm Springs" }
+PSR = { city = "Pescara", name = "Abruzzo" }
+PUF = { city = "Pau" }
+PUY = { city = "Pula" }
+PVD = { city = "Providence", name = "T. F. Green" }
+PVK = { city = "Preveza", name = "Aktion", city_tr = "Preveze" }
+PWM = { city = "Portland" }
+PXO = { city = "Porto Santo" }
+QSF = { city = "Sétif", name = "Ain Arnat" }
+QSR = { city = "Salerno", name = "Costa d'Amalfi" }
+RAK = { city = "Marrakesh", name = "Menara", city_de = "Marrakesch", city_tr = "Marakeş" }
+RBA = { city = "Rabat", name = "Salé" }
+RDO = { city = "Warsaw", name = "Radom", city_de = "Warschau", city_tr = "Varşova" }
+RDU = { city = "Raleigh/Durham" }
+RDZ = { city = "Rodez" }
+REG = { city = "Reggio Calabria" }
+RET = { city = "Røst" }
+REU = { city = "Reus" }
+RHO = { city = "Rhodes", name = "Diagoras", city_de = "Rhodos", city_tr = "Rodos" }
+RIC = { city = "Richmond" }
+RIX = { city = "Riga" }
+RJK = { city = "Rijeka", name = "Krk" }
+RJL = { city = "Logroño" }
+RKE = { city = "Roskilde" }
+RKV = { city = "Reykjavík", name = "City" }
+RLG = { city = "Rostock", name = "Laage" }
+RMF = { city = "Marsa Alam" }
+RMI = { city = "Rimini", name = "Federico Fellini" }
+RMO = { city = "Chișinău", city_tr = "Kişinev" }
+RMU = { city = "Murcia", name = "Corvera" }
+RNB = { city = "Ronneby" }
+RNN = { city = "Bornholm", name = "Rønne" }
+RNO = { city = "Reno", name = "Tahoe" }
+RNS = { city = "Rennes" }
+ROC = { city = "Rochester", name = "Frederick Douglass Greater" }
+RRS = { city = "Røros" }
+RSW = { city = "Fort Myers", name = "Southwest Florida" }
+RTM = { city = "Rotterdam/The Hague", city_de = "Rotterdam/Den Haag", city_tr = "Rotterdam/Lahey" }
+RVK = { city = "Rørvik" }
+RVN = { city = "Rovaniemi" }
+RZE = { city = "Rzeszów" }
+RZV = { city = "Rize/Artvin" }
+SAN = { city = "San Diego" }
+SAT = { city = "San Antonio" }
+SAV = { city = "Savannah", name = "Hilton Head" }
+SAW = { city = "Istanbul", name = "Sabiha Gökçen", city_tr = "İstanbul" }
+SBD = { city = "San Bernardino" }
+SBZ = { city = "Sibiu" }
+SCN = { city = "Saarbrücken" }
+SCQ = { city = "Santiago de Compostela", name = "Rosalía de Castro" }
+SCR = { city = "Sälen", name = "Scandinavian Mountains" }
+SCV = { city = "Suceava" }
+SDF = { city = "Louisville", name = "Muhammad Ali" }
+SDL = { city = "Sundsvall" }
+SDN = { city = "Sandane" }
+SDR = { city = "Santander", name = "Seve Ballesteros" }
+SEA = { city = "Seattle/Tacoma" }
+SEB = { city = "Sabha" }
+SEN = { city = "London", name = "Southend", city_tr = "Londra" }
+SFA = { city = "Sfax", city_tr = "Safakus" }
+SFB = { city = "Orlando", name = "Sanford" }
+SFO = { city = "San Francisco" }
+SFT = { city = "Skellefteå" }
+SGC = { city = "Surgut" }
+SGD = { city = "Sønderborg" }
+SJC = { city = "San Jose", name = "Mineta" }
+SJJ = { city = "Sarajevo", city_tr = "Saraybosna" }
+SJZ = { city = "São Jorge" }
+SKG = { city = "Thessaloniki", name = "Makedonia", city_tr = "Selanik" }
+SKN = { city = "Stokmarknes" }
+SKP = { city = "Skopje", city_tr = "Üsküp" }
+SKU = { city = "Skyros" }
+SKX = { city = "Saransk" }
+SLC = { city = "Salt Lake City" }
+SLD = { city = "Sliač" }
+SLM = { city = "Salamanca" }
+SMA = { city = "Santa Maria" }
+SMF = { city = "Sacramento" }
+SMI = { city = "Samos", city_tr = "Sisam" }
+SNA = { city = "Orange County", name = "John Wayne" }
+SNN = { city = "Shannon" }
+SOB = { city = "Hévíz", name = "Balaton" }
+SOF = { city = "Sofia", city_tr = "Sofya" }
+SOG = { city = "Sogndal" }
+SOJ = { city = "Sørkjosen" }
+SOU = { city = "Southampton" }
+SOY = { city = "Stronsay" }
+SPC = { city = "La Palma" }
+SPU = { city = "Split" }
+SPX = { city = "Cairo", name = "Sphinx", city_de = "Kairo", city_tr = "Kahire" }
+SRP = { city = "Stord" }
+SRQ = { city = "Sarasota/Bradenton" }
+SSH = { city = "Sharm El Sheikh", city_de = "Scharm El-Scheich", city_tr = "Şarm El-Şeyh" }
+SSJ = { city = "Sandnessjøen" }
+STL = { city = "St Louis", name = "St. Louis Lambert" }
+STN = { city = "London", name = "Stansted", city_tr = "Londra" }
+STR = { city = "Stuttgart", name = "Manfred Rommel" }
+SUF = { city = "Lamezia Terme" }
+SUI = { city = "Sukhumi", city_tr = "Suhum" }
+SUJ = { city = "Satu Mare" }
+SVG = { city = "Stavanger", name = "Sola" }
+SVJ = { city = "Svolvær" }
+SVL = { city = "Savonlinna" }
+SVO = { city = "Moscow", name = "Sheremetyevo", city_de = "Moskau", city_tr = "Moskova" }
+SVQ = { city = "Seville", city_de = "Sevilla", city_tr = "Sevilla" }
+SVX = { city = "Yekaterinburg", name = "Koltsovo" }
+SXB = { city = "Strasbourg", city_de = "Straßburg", city_tr = "Strazburg" }
+SYR = { city = "Syracuse", name = "Hancock" }
+SYY = { city = "Stornoway" }
+SZF = { city = "Samsun", name = "Çarşamba" }
+SZG = { city = "Salzburg", name = "W. A. Mozart" }
+SZY = { city = "Olsztyn", name = "Mazury" }
+SZZ = { city = "Szczecin", name = "Goleniów", city_de = "Stettin" }
+TAT = { city = "Poprad", name = "Tatry" }
+TAY = { city = "Tartu" }
+TBJ = { city = "Tabarka" }
+TBS = { city = "Tbilisi", city_de = "Tiflis", city_tr = "Tiflis" }
+TCP = { city = "Taba" }
+TEE = { city = "Tébessa" }
+TEQ = { city = "Tekirdağ", name = "Çorlu" }
+TER = { city = "Terceira", name = "Lajes" }
+TFN = { city = "Tenerife", name = "Norte" }
+TFS = { city = "Tenerife", name = "Sur" }
+TGD = { city = "Podgorica" }
+TGM = { city = "Târgu Mureș" }
+TGR = { city = "Touggourt", name = "Sidi Madhi" }
+THN = { city = "Trollhättan" }
+THO = { city = "Þórshöfn" }
+TIA = { city = "Tirana", name = "Mother Teresa", city_tr = "Tiran" }
+TIN = { city = "Tindouf" }
+TIV = { city = "Tivat" }
+TJK = { city = "Tokat" }
+TJM = { city = "Tyumen", name = "Roshchino" }
+TKU = { city = "Turku" }
+TLL = { city = "Tallinn", name = "Lennart Meri" }
+TLM = { city = "Tlemcen", name = "Zenata", city_tr = "Tilimsan" }
+TLN = { city = "Toulon", name = "Hyères" }
+TLS = { city = "Toulouse", name = "Blagnac" }
+TLV = { city = "Tel Aviv", name = "Ben Gurion" }
+TMP = { city = "Tampere", name = "Pirkkala" }
+TMR = { city = "Tamanrasset", name = "Aguenar – Hadj Bey Akhamok" }
+TMX = { city = "Timimoun" }
+TNG = { city = "Tangier", name = "Ibn Battuta", city_de = "Tanger", city_tr = "Tanca" }
+TOE = { city = "Tozeur" }
+TOF = { city = "Tomsk", name = "Kamov" }
+TOS = { city = "Tromsø" }
+TPA = { city = "Tampa" }
+TPS = { city = "Trapani" }
+TRD = { city = "Trondheim", name = "Værnes" }
+TRE = { city = "Tiree" }
+TRF = { city = "Oslo", name = "Torp Sandefjord" }
+TRN = { city = "Turin", name = "Caselle", city_de = "Turin", city_tr = "Torino" }
+TRS = { city = "Trieste", city_de = "Triest" }
+TSF = { city = "Venice", name = "Treviso", city_de = "Venedig", city_tr = "Venedik" }
+TSR = { city = "Timișoara", name = "Traian Vuia" }
+TTA = { city = "Tan-Tan" }
+TTU = { city = "Tétouan" }
+TUF = { city = "Tours" }
+TUL = { city = "Tulsa" }
+TUN = { city = "Tunis", name = "Carthage", city_tr = "Tunus" }
+TUS = { city = "Tucson" }
+TYF = { city = "Torsby" }
+TYS = { city = "Knoxville" }
+TZL = { city = "Tuzla" }
+TZX = { city = "Trabzon" }
+UAR = { city = "Bouarfa" }
+UFA = { city = "Ufa" }
+UME = { city = "Umeå" }
+URE = { city = "Kuressaare" }
+UUD = { city = "Ulan Ude", name = "Baikal" }
+UUS = { city = "Yuzhno-Sakhalinsk" }
+VAA = { city = "Vaasa" }
+VAN = { city = "Van", name = "Ferit Melen" }
+VAR = { city = "Varna" }
+VAS = { city = "Sivas", name = "Nuri Demirağ" }
+VAW = { city = "Vardø" }
+VBS = { city = "Brescia" }
+VBY = { city = "Visby" }
+VCE = { city = "Venice", name = "Marco Polo", city_de = "Venedig", city_tr = "Venedik" }
+VDE = { city = "El Hierro" }
+VDS = { city = "Vadsø" }
+VGO = { city = "Vigo" }
+VHM = { city = "Vilhelmina" }
+VIE = { city = "Vienna", name = "Schwechat", city_de = "Wien", city_tr = "Viyana" }
+VIT = { city = "Vitoria" }
+VKO = { city = "Moscow", name = "Vnukovo", city_de = "Moskau", city_tr = "Moskova" }
+VLC = { city = "Valencia" }
+VLL = { city = "Valladolid" }
+VNO = { city = "Vilnius" }
+VOG = { city = "Volgograd" }
+VOL = { city = "Volos", name = "Nea Anchialos" }
+VPN = { city = "Vopnafjörður" }
+VRL = { city = "Vila Real" }
+VRN = { city = "Verona", name = "Villafranca" }
+VSE = { city = "Viseu" }
+VST = { city = "Stockholm", name = "Västerås", city_tr = "Stokholm" }
+VVO = { city = "Vladivostok" }
+VVZ = { city = "Illizi", name = "Takhamalt" }
+VXO = { city = "Växjö" }
+WAW = { city = "Warsaw", name = "Chopin", city_de = "Warschau", city_tr = "Varşova" }
+WIC = { city = "Wick" }
+WMI = { city = "Warsaw", name = "Modlin", city_de = "Warschau", city_tr = "Varşova" }
+WRO = { city = "Wrocław", name = "Copernicus", city_de = "Breslau" }
+WRY = { city = "Westray" }
+XCR = { city = "Châlons", name = "Vatry" }
+XRY = { city = "Jerez" }
+YEI = { city = "Bursa", name = "Yenişehir" }
+YKO = { city = "Hakkâri", name = "Yüksekova" }
+YKS = { city = "Yakutsk", name = "Platon Oyunsky" }
+ZAD = { city = "Zadar" }
+ZAG = { city = "Zagreb", name = "Franjo Tuđman" }
+ZAZ = { city = "Zaragoza", city_de = "Saragossa" }
+ZIA = { city = "Moscow", name = "Zhukovsky", city_de = "Moskau", city_tr = "Moskova" }
+ZRH = { city = "Zurich", city_de = "Zürich", city_tr = "Zürih" }
+ZTH = { city = "Zakynthos", city_tr = "Zakintos" }
+
+# --- US regional airports: OurAirports data after automatic cleanup ---
+ABE = { city = "Allentown/Bethlehem", name = "Lehigh Valley" }
+ABI = { city = "Abilene" }
+ABL = { city = "Ambler" }
+ABR = { city = "Aberdeen" }
+ABY = { city = "Albany", name = "Southwest Georgia" }
+ACK = { city = "Nantucket", name = "Memorial" }
+ACT = { city = "Waco" }
+ACV = { city = "Arcata/Eureka", name = "California Redwood Coast-Humboldt County" }
+ACY = { city = "Atlantic City" }
+ADK = { city = "Adak" }
+ADQ = { city = "Kodiak" }
+AET = { city = "Allakaket" }
+AEX = { city = "Alexandria" }
+AGS = { city = "Augusta", name = "Regional At Bush Field" }
+AIA = { city = "Alliance" }
+AIN = { city = "Wainwright" }
+AKB = { city = "Atka" }
+AKI = { city = "Akiak" }
+AKK = { city = "Akhiok" }
+AKN = { city = "King Salmon" }
+AKP = { city = "Anaktuvuk Pass" }
+ALO = { city = "Waterloo" }
+ALS = { city = "Alamosa", name = "San Luis Valley" }
+ALW = { city = "Walla Walla" }
+AMA = { city = "Amarillo", name = "Rick Husband" }
+ANI = { city = "Aniak" }
+ANV = { city = "Anvik" }
+AOO = { city = "Altoona", name = "Blair County" }
+APF = { city = "Naples" }
+APN = { city = "Alpena", name = "County" }
+ARC = { city = "Arctic Village" }
+ART = { city = "Watertown" }
+ASE = { city = "Aspen", name = "Pitkin County" }
+ATK = { city = "Atqasuk", name = "Edward Burnell Sr Memorial" }
+ATT = { city = "Atmautluak" }
+ATW = { city = "Appleton" }
+ATY = { city = "Watertown" }
+AUG = { city = "Augusta", name = "State" }
+AUK = { city = "Alakanuk" }
+AVL = { city = "Asheville" }
+AVP = { city = "Wilkes-Barre/Scranton" }
+AZA = { city = "Mesa", name = "Gateway" }
+AZO = { city = "Kalamazoo", name = "Battle Creek" }
+BED = { city = "Bedford", name = "Laurence G Hanscom Field" }
+BET = { city = "Bethel" }
+BFD = { city = "Bradford" }
+BFF = { city = "Scottsbluff", name = "Western Neb. Rgnl/William B. Heilig" }
+BFI = { city = "Seattle", name = "King County" }
+BFL = { city = "Bakersfield", name = "Meadows Field" }
+BGM = { city = "Binghamton", name = "Greater Binghamton/Edwin A Link field" }
+BGR = { city = "Bangor" }
+BHB = { city = "Bar Harbor", name = "Hancock County" }
+BID = { city = "Block Island", name = "State" }
+BIH = { city = "Bishop", name = "Eastern Sierra" }
+BIL = { city = "Billings", name = "Logan" }
+BIS = { city = "Bismarck" }
+BKC = { city = "Buckland" }
+BKG = { city = "Branson" }
+BKW = { city = "Beaver", name = "Raleigh County Memorial" }
+BLD = { city = "Boulder City" }
+BLI = { city = "Bellingham" }
+BLV = { city = "Belleville", name = "Scott AFB/Midamerica" }
+BMI = { city = "Bloomington/Normal", name = "Central Illinois" }
+BPT = { city = "Beaumont/Port Arthur", name = "Jack Brooks" }
+BQK = { city = "Brunswick", name = "Golden Isles" }
+BRD = { city = "Brainerd", name = "Lakes" }
+BRL = { city = "Burlington", name = "Southeast Iowa" }
+BRO = { city = "Brownsville", name = "South Padre Island" }
+BRW = { city = "Utqiaġvik", name = "Wiley Post Will Rogers Memorial" }
+BTI = { city = "Barter Island", name = "Long Range Radar Station" }
+BTM = { city = "Butte", name = "Bert Mooney" }
+BTR = { city = "Baton Rouge", name = "Metropolitan" }
+BTT = { city = "Bettles" }
+BTV = { city = "Burlington", name = "Patrick Leahy" }
+BYW = { city = "Blakely Island" }
+BZN = { city = "Bozeman", name = "Yellowstone" }
+CAE = { city = "Columbia", name = "Metropolitan" }
+CAK = { city = "Akron", name = "Canton" }
+CCR = { city = "Concord", name = "Buchanan Field" }
+CDB = { city = "Cold Bay" }
+CDC = { city = "Cedar City" }
+CDR = { city = "Chadron" }
+CDV = { city = "Cordova", name = "Merle K (Mudhole) Smith" }
+CEC = { city = "Crescent City", name = "Jack Mc Namara Field" }
+CEM = { city = "Central" }
+CEZ = { city = "Cortez" }
+CGI = { city = "Cape Girardeau" }
+CHA = { city = "Chattanooga", name = "Metropolitan" }
+CHO = { city = "Charlottesville", name = "Albemarle" }
+CHU = { city = "Chuathbaluk" }
+CID = { city = "Cedar Rapids", name = "The Eastern Iowa" }
+CIK = { city = "Chalkyitsik" }
+CIU = { city = "Kincheloe", name = "Chippewa County" }
+CKB = { city = "Bridgeport", name = "North Central West Virginia" }
+CKD = { city = "Crooked Creek" }
+CKX = { city = "Chicken" }
+CLD = { city = "Carlsbad", name = "McClellan-Palomar" }
+CLL = { city = "College Station", name = "Easterwood Field" }
+CLP = { city = "Clarks Point" }
+CMI = { city = "Savoy", name = "University of Illinois Willard" }
+CMX = { city = "Hancock", name = "Houghton County Memorial" }
+CNM = { city = "Carlsbad", name = "Cavern City Air Terminal" }
+CNY = { city = "Moab", name = "Canyonlands" }
+COD = { city = "Cody", name = "Yellowstone" }
+COU = { city = "Columbia" }
+CPR = { city = "Casper", name = "Natrona County" }
+CRP = { city = "Corpus Christi" }
+CRW = { city = "Charleston", name = "Yeager" }
+CSG = { city = "Columbus" }
+CVN = { city = "Clovis" }
+CWA = { city = "Mosinee", name = "Central Wisconsin" }
+CWS = { city = "Center Island" }
+CYF = { city = "Chefornak" }
+CYS = { city = "Cheyenne", name = "Regional Jerry Olson Field" }
+CYT = { city = "Yakataga" }
+DAB = { city = "Daytona Beach" }
+DAY = { city = "Dayton", name = "James M. Cox" }
+DBQ = { city = "Dubuque" }
+DDC = { city = "Dodge City" }
+DEC = { city = "Decatur" }
+DHN = { city = "Dothan" }
+DIK = { city = "Dickinson", name = "Theodore Roosevelt" }
+DLG = { city = "Dillingham" }
+DLH = { city = "Duluth" }
+DOV = { city = "Dover", name = "Civil Air Terminal/Dover Air Force Base" }
+DRG = { city = "Deering" }
+DRO = { city = "Durango", name = "La Plata County" }
+DSI = { city = "Destin", name = "Executive" }
+DTR = { city = "Decatur", name = "Shores" }
+DUJ = { city = "Dubois" }
+DUT = { city = "Unalaska", name = "Tom Madsen (Dutch Harbor)" }
+DVL = { city = "Devils Lake" }
+EAA = { city = "Eagle" }
+EAR = { city = "Kearney" }
+EAT = { city = "Wenatchee", name = "Pangborn Memorial" }
+EAU = { city = "Eau Claire", name = "Chippewa Valley" }
+ECP = { city = "Panama City Beach", name = "Northwest Florida Beaches" }
+EEK = { city = "Eek" }
+EGE = { city = "Eagle", name = "County" }
+EGX = { city = "Egegik" }
+EKO = { city = "Elko" }
+ELD = { city = "El Dorado", name = "South Arkansas" }
+ELI = { city = "Elim" }
+ELM = { city = "Elmira/Corning" }
+EMK = { city = "Emmonak" }
+ENA = { city = "Kenai" }
+ERI = { city = "Erie", name = "International Tom Ridge Field" }
+ESC = { city = "Escanaba", name = "Delta County" }
+ESD = { city = "Eastsound", name = "Orcas Island" }
+EUG = { city = "Eugene" }
+EVV = { city = "Evansville" }
+EWB = { city = "New Bedford" }
+EWN = { city = "New Bern", name = "Coastal Carolina" }
+EYW = { city = "Key West" }
+FAI = { city = "Fairbanks" }
+FAR = { city = "Fargo", name = "Hector" }
+FAY = { city = "Fayetteville" }
+FCA = { city = "Kalispell", name = "Glacier Park" }
+FLG = { city = "Flagstaff", name = "Pulliam" }
+FLO = { city = "Florence" }
+FNT = { city = "Flint", name = "Bishop" }
+FOD = { city = "Fort Dodge" }
+FRD = { city = "Friday Harbor" }
+FSD = { city = "Sioux Falls" }
+FSM = { city = "Fort Smith" }
+FTW = { city = "Fort Worth", name = "Meacham" }
+FWA = { city = "Fort Wayne" }
+FYU = { city = "Fort Yukon" }
+GAL = { city = "Galena", name = "Edward G. Pitka Sr" }
+GAM = { city = "Gambell" }
+GCC = { city = "Gillette", name = "Northeast Wyoming" }
+GCK = { city = "Garden City" }
+GCN = { city = "Grand Canyon - Tusayan", name = "Canyon National Park" }
+GDV = { city = "Glendive", name = "Dawson Community" }
+GFK = { city = "Grand Forks" }
+GGG = { city = "Longview", name = "East Texas" }
+GGW = { city = "Glasgow", name = "Valley County" }
+GJT = { city = "Grand Junction" }
+GKN = { city = "Gulkana" }
+GLH = { city = "Greenville", name = "Mid Delta" }
+GLV = { city = "Golovin" }
+GNU = { city = "Goodnews" }
+GNV = { city = "Gainesville" }
+GPT = { city = "Gulfport", name = "Biloxi" }
+GRB = { city = "Green Bay", name = "Austin Straubel" }
+GRI = { city = "Grand Island", name = "Central Nebraska" }
+GRK = { city = "Fort Cavazos", name = "Killeen" }
+GSP = { city = "Greenville/Greer/Spartanburg", name = "Greenville-Spartanburg" }
+GST = { city = "Gustavus" }
+GTF = { city = "Great Falls" }
+GTR = { city = "Columbus/W Point/Starkville", name = "Golden Triangle" }
+GUC = { city = "Gunnison", name = "Crested Butte" }
+GUP = { city = "Gallup" }
+GYY = { city = "Gary", name = "Chicago" }
+HCR = { city = "Holy Cross" }
+HDN = { city = "Hayden", name = "Yampa Valley" }
+HGR = { city = "Hagerstown", name = "Regional Richard A Henson Field" }
+HHH = { city = "Hilton Head Island", name = "Head" }
+HHR = { city = "Hawthorne", name = "Jack Northrop Field" }
+HIB = { city = "Hibbing", name = "Range" }
+HII = { city = "Lake Havasu City" }
+HLN = { city = "Helena" }
+HNH = { city = "Hoonah" }
+HNM = { city = "Hana" }
+HNS = { city = "Haines" }
+HOB = { city = "Hobbs", name = "Lea County" }
+HOM = { city = "Homer" }
+HOT = { city = "Hot Springs", name = "Memorial Field" }
+HPB = { city = "Hooper Bay" }
+HPN = { city = "White Plains", name = "Westchester County" }
+HRL = { city = "Harlingen", name = "Valley" }
+HRO = { city = "Harrison", name = "Boone County" }
+HSL = { city = "Huslia" }
+HSV = { city = "Huntsville" }
+HTS = { city = "Huntington", name = "Tri-State" }
+HUS = { city = "Hughes" }
+HVN = { city = "New Haven", name = "Tweed" }
+HVR = { city = "Havre", name = "City County" }
+HYA = { city = "Hyannis", name = "Cape Cod Gateway" }
+HYS = { city = "Hays" }
+IAG = { city = "Niagara Falls" }
+IAN = { city = "Kiana", name = "Bob Baker Memorial" }
+ICT = { city = "Wichita", name = "Dwight D. Eisenhower" }
+IDA = { city = "Idaho Falls" }
+IGG = { city = "Igiugig" }
+IKO = { city = "Nikolski" }
+ILG = { city = "Wilmington" }
+ILI = { city = "Iliamna" }
+ILM = { city = "Wilmington" }
+IMT = { city = "Kingsford", name = "Ford" }
+INL = { city = "International Falls", name = "Falls" }
+IPL = { city = "Imperial", name = "County" }
+IPT = { city = "Williamsport" }
+IRC = { city = "Circle", name = "City (New)" }
+IRK = { city = "Kirksville" }
+ISP = { city = "Islip", name = "Long Island MacArthur" }
+ITH = { city = "Ithaca", name = "Tompkins" }
+ITO = { city = "Hilo" }
+IWD = { city = "Ironwood", name = "Gogebic Iron County" }
+JAC = { city = "Jackson", name = "Hole" }
+JAN = { city = "Jackson", name = "Medgar Wiley Evers" }
+JBR = { city = "Jonesboro" }
+JHM = { city = "Lahaina", name = "Kapalua" }
+JLN = { city = "Joplin" }
+JMS = { city = "Jamestown" }
+JNU = { city = "Juneau" }
+JST = { city = "Johnstown", name = "John Murtha Johnstown Cambria County" }
+KAL = { city = "Kaltag" }
+KBC = { city = "Birch Creek" }
+KCG = { city = "Chignik" }
+KCQ = { city = "Chignik Lake" }
+KEB = { city = "Nanwalek" }
+KFP = { city = "False Pass" }
+KGK = { city = "Koliganek" }
+KGX = { city = "Grayling" }
+KKA = { city = "Koyuk", name = "Alfred Adams" }
+KKH = { city = "Kongiganak" }
+KKI = { city = "Akiachak" }
+KLG = { city = "Kalskag" }
+KLN = { city = "Larsen Bay" }
+KLW = { city = "Klawock" }
+KMO = { city = "Manokotak" }
+KNK = { city = "Kokhanok" }
+KNW = { city = "New Stuyahok" }
+KOT = { city = "Kotlik" }
+KOZ = { city = "Ouzinkie" }
+KPN = { city = "Kipnuk" }
+KPV = { city = "Perryville" }
+KQA = { city = "Akutan" }
+KSM = { city = "St Mary's" }
+KTN = { city = "Ketchikan" }
+KTS = { city = "Brevig Mission" }
+KUK = { city = "Kasigluk" }
+KVC = { city = "King Cove" }
+KVL = { city = "Kivalina" }
+KWK = { city = "Kwigillingok" }
+KWN = { city = "Quinhagak" }
+KWT = { city = "Kwethluk" }
+KYK = { city = "Karluk" }
+KYU = { city = "Koyukuk" }
+LAF = { city = "West Lafayette", name = "Purdue University" }
+LAL = { city = "Lakeland", name = "Linder" }
+LAN = { city = "Lansing", name = "Capital Region" }
+LAR = { city = "Laramie" }
+LAW = { city = "Lawton", name = "Fort Sill" }
+LBB = { city = "Lubbock", name = "Preston Smith" }
+LBE = { city = "Latrobe", name = "Arnold Palmer" }
+LBF = { city = "North Platte" }
+LBL = { city = "Liberal", name = "Mid-America" }
+LCH = { city = "Lake Charles" }
+LCK = { city = "Columbus", name = "Rickenbacker" }
+LEB = { city = "Lebanon" }
+LEX = { city = "Lexington", name = "Blue Grass" }
+LFT = { city = "Lafayette" }
+LIT = { city = "Little Rock", name = "Bill & Hillary Clinton" }
+LMA = { city = "Minchumina" }
+LNK = { city = "Lincoln" }
+LNS = { city = "Lancaster" }
+LNY = { city = "Lanai City" }
+LPS = { city = "Lopez", name = "Island" }
+LRD = { city = "Laredo" }
+LRU = { city = "Las Cruces" }
+LSE = { city = "La Crosse" }
+LUK = { city = "Cincinnati" }
+LUP = { city = "Kalaupapa" }
+LUR = { city = "Cape Lisburne", name = "LRRS" }
+LWB = { city = "Lewisburg", name = "Greenbrier Valley" }
+LWS = { city = "Lewiston", name = "Nez Perce County" }
+LYH = { city = "Lynchburg" }
+MAF = { city = "Midland", name = "International Air and Space Port" }
+MBL = { city = "Manistee", name = "County Blacker" }
+MBS = { city = "Freeland", name = "MBS" }
+MCE = { city = "Merced", name = "Regional Macready Field" }
+MCG = { city = "McGrath" }
+MCK = { city = "McCook", name = "Ben Nelson" }
+MCN = { city = "Macon", name = "Middle Georgia" }
+MCW = { city = "Mason City" }
+MDT = { city = "Harrisburg" }
+MEI = { city = "Meridian", name = "Key Field" }
+MFE = { city = "McAllen", name = "Miller" }
+MFR = { city = "Medford", name = "Rogue Valley International" }
+MGC = { city = "Michigan City" }
+MGM = { city = "Montgomery", name = "Regional (Dannelly Field)" }
+MGW = { city = "Morgantown" }
+MHK = { city = "Manhattan" }
+MHT = { city = "Manchester", name = "Boston" }
+MKG = { city = "Muskegon", name = "County" }
+MKK = { city = "Kaunakakai", name = "Molokai" }
+MKL = { city = "Jackson", name = "McKellar-Sipes" }
+MLB = { city = "Melbourne", name = "Orlando" }
+MLI = { city = "Moline", name = "Quad City" }
+MLL = { city = "Marshall", name = "Don Hunter Sr" }
+MLU = { city = "Monroe" }
+MLY = { city = "Manley Hot Springs" }
+MMH = { city = "Mammoth Lakes", name = "Yosemite" }
+MNT = { city = "Minto", name = "Al Wright" }
+MOB = { city = "Mobile" }
+MOT = { city = "Minot" }
+MOU = { city = "Mountain Village" }
+MQT = { city = "Gwinn", name = "Marquette Sawyer" }
+MRI = { city = "Anchorage", name = "Merrill Field" }
+MRY = { city = "Monterey" }
+MSL = { city = "Muscle Shoals", name = "Northwest Alabama" }
+MSN = { city = "Madison", name = "Dane County Regional Truax Field" }
+MSO = { city = "Missoula", name = "Montana" }
+MSS = { city = "Massena" }
+MTJ = { city = "Montrose" }
+MTP = { city = "Montauk" }
+MUE = { city = "Waimea", name = "Kohala" }
+MVY = { city = "Martha's Vineyard" }
+MWA = { city = "Marion", name = "Veterans" }
+MWL = { city = "Mineral Wells" }
+MYK = { city = "May Creek" }
+MYL = { city = "McCall" }
+MYU = { city = "Mekoryuk" }
+NCN = { city = "Chenega", name = "Bay" }
+NIB = { city = "Nikolai" }
+NLG = { city = "Nelson Lagoon" }
+NME = { city = "Nightmute" }
+NPT = { city = "Newport", name = "State" }
+NUI = { city = "Nuiqsut" }
+NUL = { city = "Nulato" }
+NUP = { city = "Nunapitchuk" }
+OAJ = { city = "Richlands", name = "Albert J Ellis" }
+OBU = { city = "Kobuk" }
+OCE = { city = "Ocean City" }
+OGD = { city = "Ogden", name = "Hinckley" }
+OGS = { city = "Ogdensburg" }
+OLF = { city = "Wolf Point", name = "L M Clayton" }
+OLH = { city = "Old Harbor" }
+OLM = { city = "Olympia" }
+OME = { city = "Nome" }
+OOK = { city = "Toksook Bay" }
+OPF = { city = "Miami", name = "Opa Locka Executive" }
+ORH = { city = "Worcester" }
+ORI = { city = "Port Lions" }
+ORT = { city = "Northway" }
+ORV = { city = "Noorvik", name = "Robert (Bob) Curtis Memorial" }
+OTH = { city = "North Bend", name = "Southwest Oregon" }
+OTS = { city = "Anacortes" }
+OTZ = { city = "Kotzebue", name = "Ralph Wien Memorial" }
+OWB = { city = "Owensboro", name = "Daviess County" }
+PAE = { city = "Everett", name = "Seattle Paine Field" }
+PAH = { city = "Paducah", name = "Barkley" }
+PBG = { city = "Plattsburgh" }
+PDB = { city = "Pedro Bay" }
+PDK = { city = "Atlanta", name = "DeKalb Peachtree" }
+PDT = { city = "Pendleton", name = "Eastern Oregon" }
+PGA = { city = "Page" }
+PGD = { city = "Punta Gorda" }
+PGM = { city = "Port Graham" }
+PGV = { city = "Greenville", name = "Pitt" }
+PHF = { city = "Newport News", name = "Williamsburg" }
+PHO = { city = "Point Hope" }
+PIA = { city = "Peoria", name = "General Wayne A. Downing" }
+PIB = { city = "Moselle", name = "Hattiesburg Laurel" }
+PIH = { city = "Pocatello" }
+PIP = { city = "Pilot Point" }
+PIR = { city = "Pierre" }
+PIZ = { city = "Point Lay", name = "LRRS" }
+PKA = { city = "Napaskiak" }
+PKB = { city = "Parkersburg", name = "Mid Ohio Valley" }
+PLN = { city = "Pellston" }
+PQI = { city = "Presque Isle" }
+PQS = { city = "Pilot Station" }
+PRC = { city = "Prescott" }
+PSC = { city = "Pasco", name = "Tri Cities" }
+PSG = { city = "Petersburg", name = "James A Johnson" }
+PSM = { city = "Portsmouth" }
+PTA = { city = "Port Alsworth" }
+PTH = { city = "Port Heiden" }
+PTU = { city = "Platinum" }
+PUB = { city = "Pueblo", name = "Memorial" }
+PUW = { city = "Pullman", name = "Moscow" }
+PVU = { city = "Provo" }
+RAP = { city = "Rapid City" }
+RBY = { city = "Ruby" }
+RCE = { city = "Roche Harbor" }
+RDD = { city = "Redding" }
+RDM = { city = "Redmond", name = "Roberts Field" }
+RDV = { city = "Red Devil" }
+RFD = { city = "Chicago/Rockford" }
+RHI = { city = "Rhinelander", name = "Oneida County" }
+RIW = { city = "Riverton", name = "Central Wyoming" }
+RKD = { city = "Rockland", name = "Knox County" }
+RKS = { city = "Rock Springs", name = "Southwest Wyoming" }
+RMP = { city = "Rampart" }
+ROA = { city = "Roanoke", name = "Blacksburg" }
+ROW = { city = "Roswell", name = "Air Center" }
+RSH = { city = "Russian Mission" }
+RST = { city = "Rochester" }
+RUT = { city = "Rutland", name = "Southern Vermont" }
+SAF = { city = "Santa Fe" }
+SBA = { city = "Santa Barbara" }
+SBN = { city = "South Bend" }
+SBP = { city = "San Luis Obispo", name = "Luis County" }
+SBY = { city = "Salisbury", name = "Ocean City Wicomico" }
+SCC = { city = "Deadhorse" }
+SCE = { city = "State College" }
+SCK = { city = "Stockton", name = "Metropolitan" }
+SCM = { city = "Scammon Bay" }
+SDP = { city = "Sand Point" }
+SDY = { city = "Sidney", name = "Richland" }
+SGF = { city = "Springfield", name = "Branson" }
+SGU = { city = "St George" }
+SGY = { city = "Skagway" }
+SHD = { city = "Weyers Cave", name = "Shenandoah Valley" }
+SHG = { city = "Shungnak" }
+SHH = { city = "Shishmaref" }
+SHR = { city = "Sheridan", name = "County" }
+SHV = { city = "Shreveport" }
+SIT = { city = "Sitka", name = "Rocky Gutierrez" }
+SJT = { city = "San Angelo", name = "Regional Mathis Field" }
+SKK = { city = "Shaktoolik" }
+SLE = { city = "Salem", name = "Willamette Valley" }
+SLK = { city = "Saranac Lake", name = "Adirondack" }
+SLN = { city = "Salina" }
+SLQ = { city = "Sleetmute" }
+SMK = { city = "St Michael" }
+SMN = { city = "Salmon", name = "Lemhi County" }
+SMX = { city = "Santa Maria", name = "Public" }
+SNP = { city = "St Paul Island" }
+SOV = { city = "Seldovia" }
+SOW = { city = "Show Low" }
+SPI = { city = "Springfield", name = "Abraham Lincoln Capital" }
+SPS = { city = "Wichita Falls" }
+SQL = { city = "San Carlos" }
+SRV = { city = "Stony River", name = "2" }
+SSW = { city = "Friday Harbor", name = "Stuart Island" }
+STC = { city = "Saint Cloud" }
+STG = { city = "St George" }
+STS = { city = "Santa Rosa", name = "Charles M. Schulz Sonoma County" }
+SUN = { city = "Hailey", name = "Friedman Memorial" }
+SUX = { city = "Sioux City", name = "Gateway" }
+SVA = { city = "Savoonga" }
+SVC = { city = "Silver City", name = "Grant County" }
+SVS = { city = "Stevens Village" }
+SWF = { city = "Newburgh", name = "New York Stewart" }
+SWO = { city = "Stillwater" }
+SXP = { city = "Nunam Iqua" }
+TAL = { city = "Tanana", name = "Ralph M Calhoun Memorial" }
+TBN = { city = "Fort Leonard Wood", name = "Waynesville-St. Robert" }
+TCT = { city = "Takotna" }
+TEB = { city = "Teterboro" }
+TEK = { city = "Tatitlek" }
+TEX = { city = "Telluride" }
+TIW = { city = "Tacoma", name = "Narrows" }
+TKF = { city = "Truckee", name = "Tahoe" }
+TKJ = { city = "Tok", name = "Junction" }
+TLA = { city = "Teller" }
+TLH = { city = "Tallahassee" }
+TLT = { city = "Tuluksak" }
+TNC = { city = "Tin City", name = "Long Range Radar Station" }
+TNK = { city = "Tununak" }
+TOG = { city = "Togiak Village" }
+TOL = { city = "Toledo", name = "Eugene F. Kranz Toledo Express" }
+TRI = { city = "Blountville", name = "Tri-Cities Regional TN/VA" }
+TSM = { city = "Taos" }
+TTN = { city = "Ewing Township", name = "Trenton Mercer" }
+TUP = { city = "Tupelo" }
+TVC = { city = "Traverse City", name = "Cherry Capital" }
+TVF = { city = "Thief River Falls" }
+TWA = { city = "Twin Hills" }
+TWF = { city = "Twin Falls", name = "Joslin Field Magic Valley" }
+TXK = { city = "Texarkana" }
+TYR = { city = "Tyler", name = "Pounds" }
+UIN = { city = "Quincy" }
+UNK = { city = "Unalakleet" }
+USA = { city = "Concord", name = "Padgett" }
+UST = { city = "St Augustine", name = "Northeast Florida" }
+UTO = { city = "Utopia Creek", name = "Indian Mountain LRRS" }
+VAK = { city = "Chevak" }
+VCT = { city = "Victoria" }
+VDZ = { city = "Valdez", name = "Pioneer Field" }
+VEE = { city = "Venetie" }
+VEL = { city = "Vernal" }
+VLD = { city = "Valdosta" }
+VPS = { city = "Valparaiso", name = "Destin-Fort Walton Beach" }
+VRB = { city = "Vero Beach" }
+WAA = { city = "Wales" }
+WBB = { city = "Stebbins" }
+WBQ = { city = "Beaver" }
+WDN = { city = "Eastsound", name = "Waldron" }
+WKK = { city = "Aleknagik", name = "New" }
+WLK = { city = "Selawik" }
+WMO = { city = "White Mountain" }
+WNA = { city = "Napakiak" }
+WRG = { city = "Wrangell" }
+WSN = { city = "South Naknek", name = "Number 2" }
+WST = { city = "Westerly", name = "State" }
+WTK = { city = "Noatak" }
+WTL = { city = "Tuntutuliak" }
+WWT = { city = "Mertarvik" }
+WYS = { city = "West Yellowstone", name = "Yellowstone" }
+XNA = { city = "Fayetteville/Springdale/Rogers", name = "Northwest Arkansas" }
+XWA = { city = "Williston", name = "Basin" }
+YAK = { city = "Yakutat" }
+YKM = { city = "Yakima", name = "Air Terminal McAllister Field" }
+YUM = { city = "Yuma" }
