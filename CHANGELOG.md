@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-24
+
+### Added
+
+- One-line installers for Windows (`install.ps1`) and macOS (`install.sh`).
+  They install bridgeday with its own Python in one folder, without
+  administrator rights, Git or changes to PATH, put a `bridgeday` file on the
+  desktop and open the web UI. Running the line again updates it.
+
+### Changed
+
+- The web UI opens in the computer's language if that is English, Turkish or
+  German, otherwise in English. A language chosen in the page still wins.
+
 ## [1.2.0] - 2026-12-12
 
 ### Added

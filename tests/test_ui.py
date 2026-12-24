@@ -35,8 +35,9 @@ FORM = {
 
 
 @pytest.fixture(autouse=True)
-def fixed_today(monkeypatch):
+def fixed_today_and_language(monkeypatch):
     monkeypatch.setattr(search, "today", lambda: date(2026, 12, 1))
+    monkeypatch.setattr(ui, "system_lang", lambda: "en")
 
 
 @pytest.fixture(scope="module")
@@ -232,6 +233,13 @@ def test_language_setting_is_stored(app):
     assert app.lang() == "tr"
     assert app.set_lang("fr") == "en"
     assert "settings.json" in {p.name for p in app.state_dir.iterdir()}
+
+
+def test_page_opens_in_the_system_language_until_one_is_chosen(app, monkeypatch):
+    monkeypatch.setattr(ui, "system_lang", lambda: "tr")
+    assert app.lang() == "tr" and '<html lang="tr"' in app.page()
+    app.set_lang("en")
+    assert app.lang() == "en" and '<html lang="en"' in app.page()
 
 
 def test_suggestions_carry_labels_in_every_language(app):

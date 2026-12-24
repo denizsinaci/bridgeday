@@ -38,7 +38,7 @@ from urllib.parse import parse_qs, urlsplit
 from bridgeday import __version__
 from bridgeday.airports import AirportDB
 from bridgeday.config import ConfigError, SearchConfig, build_config, parse_time
-from bridgeday.i18n import DEFAULT_LANG, LANGS, Translator, bundle, normalize_lang
+from bridgeday.i18n import DEFAULT_LANG, LANGS, Translator, bundle, normalize_lang, system_lang
 from bridgeday.names import Names
 from bridgeday.search import PHASE_KEYS, SearchEngine, SearchPlan, build_plan, make_rules
 
@@ -734,8 +734,10 @@ class UIApp:
             self._write(self.recent_path, recent)
 
     def lang(self) -> str:
+        """The language chosen in the page; until then, the system's."""
         settings = self._read(self.settings_path, {})
-        return normalize_lang(settings.get("lang") if isinstance(settings, dict) else None)
+        chosen = settings.get("lang") if isinstance(settings, dict) else None
+        return normalize_lang(chosen) if chosen else system_lang()
 
     def set_lang(self, lang: str) -> str:
         chosen = normalize_lang(lang)

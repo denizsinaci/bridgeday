@@ -47,3 +47,46 @@ jobs:
         run: pytest -q
       - name: CLI smoke
         run: bridgeday --help
+
+  installer:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    env:
+      BRIDGEDAY_SOURCE: ${{ github.workspace }}
+      BRIDGEDAY_INSTALL_ONLY: "1"
+    steps:
+      - uses: actions/checkout@v7
+      # Windows PowerShell 5.1, which is what every Windows computer has.
+      - name: Install, update and open (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $path = [Environment]::GetEnvironmentVariable('Path', 'User')
+          foreach ($run in 1, 2) { Get-Content -Raw install.ps1 | Invoke-Expression }
+          if ([Environment]::GetEnvironmentVariable('Path', 'User') -ne $path) { throw 'PATH was changed' }
+          if (Get-ChildItem Env:UV_*) { throw 'UV_ variables were left behind' }
+          $file = Join-Path ([Environment]::GetFolderPath('Desktop')) 'bridgeday.cmd'
+          $ui = Start-Process $file '--no-browser --port 8799' -PassThru -RedirectStandardError ui.log
+          foreach ($try in 1..60) {
+            Start-Sleep -Milliseconds 500
+            $url = [regex]::Match((Get-Content -Raw ui.log), 'http://127\.0\.0\.1:8799/\S+').Value
+            if ($url) { break }
+          }
+          $page = Invoke-WebRequest -UseBasicParsing $url -SessionVariable session
+          if ($page.Content -notmatch '<html lang="en"') { throw 'the page did not open in English' }
+          taskkill /T /F /PID $ui.Id
+      - name: Install, update and open (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          sh < install.sh
+          sh < install.sh
+          "$HOME/Desktop/bridgeday.command" --no-browser --port 8799 2> ui.log &
+          for try in $(seq 60); do
+            url=$(grep -oE '^http://127\.0\.0\.1:8799/.+' ui.log) && break
+            sleep 0.5
+          done
+          curl -fsS -L -c cookies "$url" | grep -q '<html lang="en"'
+          kill $!

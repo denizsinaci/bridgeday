@@ -50,9 +50,44 @@ English, Turkish and German.
 
 ## Install
 
-bridgeday needs Python 3.10 or newer and
-[pipx](https://pipx.pypa.io/), which installs command-line tools in their own
-environment so they don't interfere with anything else.
+### Windows and Mac: one line
+
+You don't need Python or anything else beforehand. The line installs
+bridgeday together with its own Python and opens the [web UI](#web-ui) in your
+browser, in your computer's language (English, Turkish or German; English for
+any other).
+
+**Windows 10 / 11:** open the Start menu, type `PowerShell`, press Enter,
+paste this line and press Enter:
+
+```powershell
+irm https://raw.githubusercontent.com/denizsinaci/bridgeday/main/install.ps1 | iex
+```
+
+**Mac:** press Cmd + Space, type `Terminal`, press Enter, paste this line and
+press Enter:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/denizsinaci/bridgeday/main/install.sh | sh
+```
+
+Next time, double-click **bridgeday** on your desktop. Keep the window that
+opens with it open while you use the page. To update, run the line again.
+
+The scripts ([install.ps1](install.ps1), [install.sh](install.sh)) need no
+administrator rights and don't change your PATH or any settings. They put
+everything (about 170 MB, with Python and [uv](https://docs.astral.sh/uv/),
+which downloads it) in one folder. To uninstall, delete the `bridgeday` file
+on the desktop and that folder:
+
+- Windows: `%LOCALAPPDATA%\Programs\bridgeday`
+- Mac: `~/Library/Application Support/bridgeday`
+
+### With pipx: for the command line, and for Linux
+
+This gives you the `bridgeday` command in every terminal. It needs Python 3.10
+or newer, Git and [pipx](https://pipx.pypa.io/), which installs command-line
+tools in their own environment so they don't interfere with anything else.
 
 **1. Install pipx** (once), with the line for your system:
 
@@ -292,7 +327,8 @@ the path is printed after the search. It is built from the same data as
 
 ## Languages and airport names
 
-The web UI and the HTML report come in **English, Turkish and German**. Switch
+The web UI and the HTML report come in **English, Turkish and German**. The web
+UI opens in your computer's language, or in English if it is another one. Switch
 with **EN | TR | DE** at the top; the page changes at once, without searching
 again, and remembers your choice. `--lang tr` (or `lang = "tr"` in TOML) sets
 the language a report from the command line opens in. Dates, prices, the

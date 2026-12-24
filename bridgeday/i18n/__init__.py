@@ -9,6 +9,10 @@ any key a language lacks.
 from __future__ import annotations
 
 import json
+import os
+import re
+import subprocess
+import sys
 from datetime import date, datetime
 from functools import cache
 from importlib.resources import files
@@ -32,6 +36,30 @@ def normalize_lang(lang: str | None) -> str:
     """``"de-DE"`` → ``"de"``; anything unknown → English."""
     code = (lang or "").lower().replace("_", "-").split("-")[0]
     return code if code in LANGS else DEFAULT_LANG
+
+
+def system_lang() -> str:
+    """The computer's display language if bridgeday has it, otherwise English."""
+    return normalize_lang(_system_locale())
+
+
+def _system_locale() -> str | None:
+    if sys.platform == "win32":
+        import ctypes
+        import locale
+
+        return locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage())
+    if sys.platform == "darwin":
+        # The language list from System Settings. LANG follows the region and is often unset.
+        command = ["/usr/bin/defaults", "read", "-g", "AppleLanguages"]
+        try:
+            listed = subprocess.run(command, capture_output=True, text=True, timeout=5).stdout
+        except (OSError, subprocess.SubprocessError):
+            listed = ""
+        first = re.search(r"[A-Za-z]{2,}", listed)
+        if first:
+            return first[0]
+    return next(filter(None, map(os.environ.get, ("LC_ALL", "LC_MESSAGES", "LANG"))), None)
 
 
 def flat_keys(data: dict[str, Any], prefix: str = "") -> set[str]:

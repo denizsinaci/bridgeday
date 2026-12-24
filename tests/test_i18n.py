@@ -1,15 +1,19 @@
 """Translations: every key in every language, localized formats and holiday names."""
 
+import ctypes
 import re
 import string
+import subprocess
+import sys
 from datetime import date, datetime
 from html.parser import HTMLParser
 from importlib.resources import files
+from types import SimpleNamespace
 
 import pytest
 
 from bridgeday.calendar import holiday_names
-from bridgeday.i18n import LANGS, Translator, bundle, flat_keys, normalize_lang
+from bridgeday.i18n import LANGS, Translator, bundle, flat_keys, normalize_lang, system_lang
 
 
 def lookup(data, key):
@@ -83,6 +87,46 @@ def test_unknown_language_falls_back_to_english():
     assert normalize_lang("fr") == "en"
     assert normalize_lang(None) == "en"
     assert Translator("xx").t("report.from") == "From"
+
+
+@pytest.mark.parametrize(
+    ("langid", "expected"),
+    [(0x041F, "tr"), (0x0407, "de"), (0x0C07, "de"), (0x0409, "en"), (0x040C, "en"), (0, "en")],
+)
+def test_system_language_on_windows(monkeypatch, langid, expected):
+    kernel32 = SimpleNamespace(GetUserDefaultUILanguage=lambda: langid)
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(ctypes, "windll", SimpleNamespace(kernel32=kernel32), raising=False)
+    assert system_lang() == expected
+
+
+@pytest.mark.parametrize(
+    ("listed", "expected"),
+    [
+        ('(\n    "tr-DE",\n    "de-DE"\n)\n', "tr"),
+        ("(\n    de\n)\n", "de"),
+        ('(\n    "fr-FR",\n    "tr-FR"\n)\n', "en"),  # only the first one counts
+    ],
+)
+def test_system_language_on_a_mac(monkeypatch, listed, expected):
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=listed))
+    assert system_lang() == expected
+
+
+def test_system_language_from_the_environment(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "linux")
+    for name in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        monkeypatch.delenv(name, raising=False)
+    assert system_lang() == "en"
+    monkeypatch.setenv("LANG", "de_DE.UTF-8")
+    assert system_lang() == "de"
+    monkeypatch.setenv("LC_ALL", "tr_TR.UTF-8")
+    assert system_lang() == "tr"
+
+
+def test_system_language_of_this_computer_is_supported():
+    assert system_lang() in LANGS
 
 
 def test_holiday_names_in_each_language_with_english_fallback():
