@@ -72,7 +72,7 @@ jobs:
           $ui = Start-Process $file '--no-browser --port 8799' -PassThru -RedirectStandardError ui.log
           foreach ($try in 1..60) {
             Start-Sleep -Milliseconds 500
-            $url = [regex]::Match((Get-Content -Raw ui.log), 'http://127\.0\.0\.1:8799/\S+').Value
+            $url = [regex]::Match([string](Get-Content -Raw ui.log), 'http://127\.0\.0\.1:8799/\S+').Value
             if ($url) { break }
           }
           $page = Invoke-WebRequest -UseBasicParsing $url -SessionVariable session
